@@ -1,5 +1,5 @@
 // Çevrimdışı çalışma ve bildirimler. Dosyalar değişince sürümü artır.
-const SURUM = 'ufuk-2', VERI = 'ufuk-veri';
+const SURUM = 'ufuk-3', VERI = 'ufuk-veri';
 const API = new URL(location.href).searchParams.get('api') || self.registration.scope.replace(/\/$/, '');
 const DOSYALAR = ['./', 'stil.css', 'manifest.webmanifest', 'js/app.js', 'js/ayar.js', 'js/vakit.js', 'js/sunnet.js', 'js/hatirlat.js', 'js/iller.js', 'js/ayet.js', 'js/sahne.js', 'js/kible.js', 'js/zikir.js', 'js/daha.js', 'js/kuran.js', 'js/dalga.js', 'js/deniz.js', 'kuran/liste.json',
   'vendor/adhan.js', 'vendor/sapma.js', 'fonts/metin.woff2', 'fonts/metin-ext.woff2', 'fonts/arapca.woff2', 'fonts/ayet.woff2', 'simge/simge.svg', 'simge/192.png'];
