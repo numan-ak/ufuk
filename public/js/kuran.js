@@ -108,10 +108,13 @@ export function kuranKur({ $, el, oku, yaz, ileti }) {
       const g = l.filter(x => x.isIntersecting).map(x => +x.target.id.slice(1));
       if (!g.length) return;
       const n = Math.min(...g); d.son = [no, n]; yaz('kuran', d);
-      $('okuma-yer').textContent = `Sayfa ${sayfaNo(ilk + n)}, ${cuzNo(no, n)}. cüz`;
-      $('okuma').style.setProperty('--ilerle', n / metin.length);
+      yerYaz(n);
     }, { root: kutu, rootMargin: '-72px 0px -55% 0px' });
     kok.querySelectorAll('.ay').forEach(a => gozcu.observe(a));
+  }
+  function yerYaz(n) {
+    $('okuma-yer').textContent = `Sayfa ${sayfaNo(kimlik(acik, n))}, ${cuzNo(acik, n)}. cüz`;
+    $('okuma').style.setProperty('--ilerle', n / metin.length);
   }
   function kaydir(n) { if (n > 1) $('a' + Math.min(n, metin.length)).scrollIntoView(); else kutu.scrollTop = 0; }
 
@@ -140,7 +143,7 @@ export function kuranKur({ $, el, oku, yaz, ileti }) {
     // Telefonun geri tuşu uygulamadan çıkmasın, sure listesine dönsün.
     if (!geriVar) { history.pushState({ okuma: true }, ''); geriVar = true; }
     $('kuran-liste').hidden = true; $('okuma').hidden = false; document.body.dataset.okuma = '';
-    $('okuma-ad').textContent = s[0]; $('okuma-yer').textContent = '';
+    $('okuma-ad').textContent = s[0]; yerYaz(d.son[1]);
     $('sure-adi').textContent = `${s[0]} suresi`; $('sure-bilgi').textContent = `${s[2]} ayet, ${s[4]} döneminde indi`; $('sure-arapca').textContent = s[1];
     $('besmele').hidden = no === 1 || no === 9;
     $('onceki').hidden = no === 1; $('sonraki').hidden = no === 114;
