@@ -1,0 +1,46 @@
+// Çevrimdışı çalışma ve bildirimler. Dosyalar değişince sürümü artır.
+const SURUM = 'ufuk-2', VERI = 'ufuk-veri';
+const API = new URL(location.href).searchParams.get('api') || self.registration.scope.replace(/\/$/, '');
+const DOSYALAR = ['./', 'stil.css', 'manifest.webmanifest', 'js/app.js', 'js/ayar.js', 'js/vakit.js', 'js/sunnet.js', 'js/hatirlat.js', 'js/iller.js', 'js/ayet.js', 'js/sahne.js', 'js/kible.js', 'js/zikir.js', 'js/daha.js', 'js/kuran.js', 'js/dalga.js', 'js/deniz.js', 'kuran/liste.json',
+  'vendor/adhan.js', 'vendor/sapma.js', 'fonts/metin.woff2', 'fonts/metin-ext.woff2', 'fonts/arapca.woff2', 'fonts/ayet.woff2', 'simge/simge.svg', 'simge/192.png'];
+self.addEventListener('install', e => { e.waitUntil(caches.open(SURUM).then(c => c.addAll(DOSYALAR.map(d => new Request(d, { cache: 'reload' })))).then(() => self.skipWaiting())); });
+// Aynı adreste başka uygulamalar olabilir: yalnızca kendi eski sürümlerini sil.
+self.addEventListener('activate', e => { e.waitUntil(caches.keys().then(k => Promise.all(k.filter(x => /^ufuk-\d+$/.test(x) && x !== SURUM).map(x => caches.delete(x)))).then(() => self.clients.claim())); });
+self.addEventListener('fetch', e => {
+  const u = new URL(e.request.url);
+  if (e.request.method !== 'GET' || u.origin !== location.origin || !u.href.startsWith(self.registration.scope) || u.pathname.includes('/api/') || u.pathname.endsWith('.mp3')) return;
+  // Önce ağ (en çok 3 saniye), olmazsa saklanan kopya.
+  e.respondWith((async () => {
+    const c = await caches.open(SURUM), anahtar = e.request.mode === 'navigate' ? './' : e.request, eski = await c.match(anahtar);
+    const ag = fetch(e.request).then(r => { if (r.ok) c.put(anahtar, r.clone()); return r; });
+    if (!eski) return ag;
+    ag.catch(() => {});
+    return Promise.race([ag, new Promise(t => setTimeout(t, 3000, eski))]).catch(() => eski);
+  })());
+});
+self.addEventListener('push', e => {
+  let b = {};
+  try { b = e.data.json(); } catch { /* boş bildirim */ }
+  e.waitUntil(self.registration.showNotification(b.baslik || 'Ufuk', {
+    body: b.metin || '', tag: b.etiket || 'ufuk', renotify: true, icon: 'simge/192.png', badge: 'simge/rozet.png', lang: 'tr', vibrate: [80, 60, 80],
+    requireInteraction: !!b.namaz, actions: b.namaz ? [{ action: 'kildi', title: 'Kıldım' }] : [],
+    data: { sekme: b.sekme || 'vakit', namaz: b.namaz, gun: b.gun, ezan: b.ezan, an: b.an }
+  }));
+});
+async function kildi({ namaz, gun }) {
+  const c = await caches.open(VERI), eski = await (await c.match('kildi'))?.json() || [];
+  await c.put('kildi', new Response(JSON.stringify([...eski, { namaz, gun }].slice(-30))));
+  for (const p of await self.clients.matchAll({ type: 'window' })) p.postMessage({ kildi: true });
+  const ab = await self.registration.pushManager.getSubscription();
+  if (ab) await fetch(API + '/api/kildi', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ endpoint: ab.endpoint, gun, namaz: [namaz], ekle: true }) }).catch(() => {});
+}
+self.addEventListener('notificationclick', e => {
+  e.notification.close();
+  const d = e.notification.data || {};
+  if (e.action === 'kildi') { e.waitUntil(kildi(d)); return; }
+  e.waitUntil(self.clients.matchAll({ type: 'window' }).then(l => {
+    const p = l.find(x => x.url.startsWith(self.registration.scope));
+    if (p) { p.postMessage({ sekme: d.sekme }); return p.focus(); }
+    return self.clients.openWindow(self.registration.scope + (d.sekme && d.sekme !== 'vakit' ? '#' + d.sekme : ''));
+  }));
+});

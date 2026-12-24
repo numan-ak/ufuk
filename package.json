@@ -1,0 +1,15 @@
+{
+  "name": "ufuk",
+  "version": "2.0.0",
+  "description": "Gökyüzünden okunan namaz vakitleri, kıble ve zikir",
+  "type": "module",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "test": "node --test test/*.test.js",
+    "anahtar": "node -e \"import('web-push').then(w=>{const k=w.generateVAPIDKeys();console.log('VAPID_PUBLIC_KEY='+k.publicKey);console.log('VAPID_PRIVATE_KEY='+k.privateKey)})\""
+  },
+  "engines": { "node": ">=20" },
+  "license": "MIT",
+  "dependencies": { "web-push": "^4.0.0" }
+}

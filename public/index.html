@@ -1,0 +1,192 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Ufuk: namaz vakitleri, kıble, zikir</title>
+<meta name="description" content="Namaz vakitlerini güneşin ufuktaki yerinden okuyan, ücretsiz ve reklamsız uygulama.">
+<meta name="theme-color" content="#0b1030">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="simge/simge.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="simge/192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Ufuk">
+<link rel="preload" href="fonts/metin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="stil.css">
+</head>
+<body data-sekme="vakit">
+<canvas id="sahne" aria-hidden="true"></canvas>
+
+<header>
+  <button id="yer" class="yazi-dugme" type="button"><span id="yer-ad">İstanbul</span></button>
+  <button id="tarih" class="yazi-dugme" type="button"><span id="tarih-hicri"></span><span id="tarih-miladi"></span></button>
+</header>
+
+<main>
+  <section id="vakit" aria-label="Vakit">
+    <div class="baslik" aria-live="off">
+      <h1><span id="hedef"></span><span id="kalan"></span></h1>
+      <p id="durum"></p>
+      <div class="dugmeler"><button id="kildim" type="button" aria-pressed="false" hidden></button><button id="deniz-ses" class="yazi-dugme" type="button" aria-pressed="false">Denizi dinle</button></div>
+    </div>
+    <div id="gok" role="slider" tabindex="0" aria-label="Günün saati, güneşi sürükle" aria-valuemin="0" aria-valuemax="1439"></div>
+    <div id="deniz">
+      <ol id="vakitler"></ol>
+      <button id="not" class="yazi-dugme" type="button"></button>
+    </div>
+  </section>
+
+  <section id="kible" aria-label="Kıble" hidden>
+    <div class="baslik"><h2 id="kible-yon"></h2><p id="kible-alt"></p></div>
+    <div id="pusula"></div>
+    <div class="kible-ayak">
+      <button id="pusula-ac" class="dugme" type="button" hidden>Pusulayı aç</button>
+      <p id="kible-saat"></p>
+    </div>
+  </section>
+
+  <section id="zikir" aria-label="Zikir" hidden>
+    <div class="zikir-ust">
+      <div id="zikir-sec" role="group" aria-label="Zikir seç"></div>
+      <p id="zikir-arapca" lang="ar" dir="rtl"></p>
+      <h2 id="zikir-ad"></h2>
+    </div>
+    <button id="cek" type="button" aria-label="Çek"><canvas id="tesbih"></canvas><span id="sayi">0</span><span id="hedef-sayi"></span></button>
+    <div class="zikir-ayak">
+      <button id="zikir-geri" class="yazi-dugme" type="button">Geri al</button>
+      <button id="zikir-sifir" class="yazi-dugme" type="button">Sıfırla</button>
+      <button id="zikir-ses" class="yazi-dugme" type="button" aria-pressed="false">Ses kapalı</button>
+    </div>
+  </section>
+
+  <section id="sunnet" aria-label="Sünnet" hidden>
+    <div class="kaydir">
+      <h2 id="sunnet-baslik">Şu an yapılabilecekler</h2>
+      <div id="sunnet-simdi"></div>
+      <div id="sunnet-hepsi"></div>
+    </div>
+  </section>
+
+  <section id="kuran" aria-label="Kur’an" hidden>
+    <div class="kaydir">
+      <div id="kuran-liste">
+        <input id="sure-ara" type="search" placeholder="Sure adı ya da 2:255" aria-label="Sure ara" autocomplete="off">
+        <button id="kaldigin" type="button" hidden></button>
+        <ol id="sureler"></ol>
+      </div>
+      <div id="okuma" hidden>
+        <div class="okuma-ust"><button id="sureler-don" class="yazi-dugme" type="button">Sureler</button><select id="meal-sec" aria-label="Meal seç"></select></div>
+        <header class="sure-bas"><p id="sure-arapca" lang="ar" dir="rtl"></p><h2 id="sure-adi"></h2><p id="sure-bilgi"></p></header>
+        <p id="besmele" lang="ar" dir="rtl">بِسۡمِ ٱللَّهِ ٱلرَّحۡمَٰنِ ٱلرَّحِيمِ</p>
+        <div id="ayetler"></div>
+        <p id="meal-kaynak" class="kaynak" role="status"></p>
+        <div class="okuma-alt"><button id="onceki" class="cizgili" type="button"></button><button id="sonraki" class="cizgili" type="button"></button></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="daha" aria-label="Daha" hidden>
+    <div class="kaydir">
+      <div id="ayet"></div>
+      <h3>Bugünün namazları</h3>
+      <div id="bugun-namaz" role="group" aria-label="Kıldığın namazlar"></div>
+      <div id="dun" hidden></div>
+      <div class="satirlar">
+        <button type="button" id="ac-dalga"><b>Ezan dalgası</b><span id="dalga-ozet"></span></button>
+        <button type="button" data-git="sunnet"><b>Sünnetler</b><span>Vaktine göre, hadis kaynağıyla</span></button>
+        <button type="button" id="ac-hatirlat"><b>Hatırlatıcılar ve ezan</b><span id="hatirlat-ozet"></span></button>
+        <button type="button" id="ac-kaza"><b>Kaza borcu</b><span id="kaza-ozet"></span></button>
+        <button type="button" id="ac-ramazan"><b>Ramazan</b><span id="ramazan-ozet"></span></button>
+        <button type="button" id="ac-cami"><b>Yakındaki camiler</b><span>Uzaklık ve yol tarifi</span></button>
+        <button type="button" id="ac-takvim"><b>Takvim</b><span>30 günlük vakitler, dini günler</span></button>
+      </div>
+      <h3>Görünüm</h3>
+      <div class="h"><span>Arka plan</span><select id="g-gorunum" aria-label="Arka plan"><option value="gok">Gökyüzü</option><option value="sade">Sade koyu</option></select></div>
+      <div class="h"><span>Yazı boyutu</span><select id="g-yazi" aria-label="Yazı boyutu"><option value="">Normal</option><option value="buyuk">Büyük</option></select></div>
+    </div>
+  </section>
+</main>
+
+<nav aria-label="Bölümler">
+  <button type="button" data-git="vakit" aria-current="page">Vakit</button>
+  <button type="button" data-git="kuran">Kur’an</button>
+  <button type="button" data-git="zikir">Zikir</button>
+  <button type="button" data-git="kible">Kıble</button>
+  <button type="button" data-git="daha">Daha</button>
+  <i id="nav-gunes" aria-hidden="true"></i>
+</nav>
+
+<dialog id="d-yer" aria-labelledby="d-yer-b">
+  <form method="dialog"><h2 id="d-yer-b" tabindex="-1" autofocus>Neredesin?</h2><button class="kapat">Kapat</button></form>
+  <p>Vakitler bulunduğun yere göre hesaplanır.</p>
+  <button id="konum" class="dugme" type="button">Konumumu kullan</button>
+  <p id="konum-durum" role="status"></p>
+  <input id="il-ara" type="search" placeholder="İl ara" aria-label="İl ara" autocomplete="off">
+  <ul id="iller"></ul>
+</dialog>
+
+<dialog id="d-takvim" aria-labelledby="d-takvim-b">
+  <form method="dialog"><h2 id="d-takvim-b" tabindex="-1" autofocus>Önümüzdeki 30 gün</h2><button class="kapat">Kapat</button></form>
+  <div class="tablo"><table><thead></thead><tbody></tbody></table></div>
+  <h3>Dini günler</h3>
+  <ul id="dini"></ul>
+  <p class="kucuk">Vakitler Diyanet yöntemiyle hesaplanır. Resmî takvimle arasında 1 ya da 2 dakika fark olabilir, imsak ve iftarda resmî takvimi esas al.</p>
+</dialog>
+
+<dialog id="d-hatirlat" aria-labelledby="d-hatirlat-b">
+  <form method="dialog"><h2 id="d-hatirlat-b" tabindex="-1" autofocus>Hatırlatıcılar</h2><button class="kapat">Kapat</button></form>
+  <p id="bildirim-durum" role="status"></p>
+  <div class="yan"><button id="bildirim-ac" class="dugme" type="button">Bildirimleri aç</button><button id="bildirim-dene" class="yazi-dugme" type="button" hidden>Deneme gönder</button></div>
+  <h3>Namazı kaçırma</h3>
+  <div class="h"><span>Vakit çıkmadan uyar<small>Kıldım dediğin namaz için uyarmaz</small></span><select id="h-once" aria-label="Vakit çıkmadan ne kadar önce uyarılsın"></select></div>
+  <h3>Vakit girince haber ver</h3>
+  <div id="h-vakit"></div>
+  <h3>Ezan sesi</h3>
+  <div class="h"><span>Vakit girince ezan oku<small>Uygulama ekranda açıkken çalar</small></span><label class="anahtar"><input id="h-ezan" type="checkbox" role="switch" aria-label="Vakit girince ezan oku"></label></div>
+  <div class="h"><span>Ekranı açık tut<small>Evde ezan saati olarak kullanmak için</small></span><label class="anahtar"><input id="h-ekran" type="checkbox" role="switch" aria-label="Ekranı açık tut"></label></div>
+  <button id="ezan-dene" class="yazi-dugme" type="button">Sesi dinle</button>
+  <h3>Sünnetler</h3>
+  <div id="h-sunnet"></div>
+  <p class="kucuk">Uygulama kapalıyken de bildirim gelebilmesi için yaklaşık konumun (1 km hassasiyetle) ve seçimlerin sunucuda tutulur. Bildirimleri kapattığında silinir.</p>
+</dialog>
+
+<dialog id="d-dalga" aria-labelledby="d-dalga-b">
+  <form method="dialog"><h2 id="d-dalga-b" tabindex="-1" autofocus>Ezan dalgası</h2><button class="kapat">Kapat</button></form>
+  <p>Güneş doğudan batıya yürürken ezan da il il ilerler. Her nokta bir il.</p>
+  <canvas id="dalga-tuval" role="img" aria-label="Ezanın okunduğu illeri gösteren harita"></canvas>
+  <p id="dalga-saat"></p>
+  <p id="dalga-metin"></p>
+  <button id="dalga-oynat" class="cizgili" type="button">Dalgayı izle</button>
+</dialog>
+
+<dialog id="d-kaza" aria-labelledby="d-kaza-b">
+  <form method="dialog"><h2 id="d-kaza-b" tabindex="-1" autofocus>Kaza borcu</h2><button class="kapat">Kapat</button></form>
+  <p>Sayılar yalnızca bu cihazda durur, hiçbir yere gönderilmez.</p>
+  <div id="kaza-liste"></div>
+  <h3>Yıl olarak ekle</h3>
+  <form id="kaza-yil" class="yan"><input id="yil" type="number" min="0.1" max="100" step="0.1" inputmode="decimal" placeholder="Kaç yıl?" aria-label="Kaç yıl"><button class="cizgili">Ekle</button></form>
+  <p class="kucuk">Bir hicri yıl 354 gün sayılır, her namaza ve vitre eklenir.</p>
+</dialog>
+
+<dialog id="d-ramazan" aria-labelledby="d-ramazan-b">
+  <form method="dialog"><h2 id="d-ramazan-b" tabindex="-1" autofocus>Ramazan imsakiyesi</h2><button class="kapat">Kapat</button></form>
+  <p id="ramazan-sayac" role="status"></p>
+  <div class="tablo"><table id="imsakiye"><thead><tr><th scope="col"></th><th scope="col">Gün</th><th scope="col">İmsak</th><th scope="col">Güneş</th><th scope="col">İftar</th><th scope="col">Yatsı</th><th scope="col">Oruç</th></tr></thead><tbody></tbody></table></div>
+  <p class="kucuk">Resmî imsakiyeyle arasında 1 ya da 2 dakika fark olabilir. Oruca başlarken ve iftarda resmî imsakiyeyi esas al.</p>
+</dialog>
+
+<dialog id="d-cami" aria-labelledby="d-cami-b">
+  <form method="dialog"><h2 id="d-cami-b" tabindex="-1" autofocus>Yakındaki camiler</h2><button class="kapat">Kapat</button></form>
+  <p id="cami-durum" role="status"></p>
+  <button id="cami-bul" class="dugme" type="button">Yakınımda ara</button>
+  <ul id="cami-liste"></ul>
+  <p class="kucuk">Cami bilgisi: © OpenStreetMap katkıda bulunanlar</p>
+</dialog>
+
+<div id="ezan-kutu" hidden><span id="ezan-ad"></span><button id="ezan-dugme" class="dugme" type="button">Ezanı dinle</button><button id="ezan-kapat" class="yazi-dugme" type="button">Kapat</button></div>
+<div id="ileti" role="status"></div>
+<noscript>Ufuk’un çalışması için JavaScript açık olmalı.</noscript>
+<script type="module" src="js/app.js"></script>
+</body>
+</html>

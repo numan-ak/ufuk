@@ -1,0 +1,227 @@
+// Gökyüzü: renkler güneşin o anki gerçek yüksekliğinden hesaplanır.
+import { gunes, ayEvresi, gunBasi, GUN } from './vakit.js';
+
+// yükseklik, gök üstü, gök ortası, ufuk, deniz üstü, deniz altı
+const RENK = [
+  [-24, '050818', '0b1233', '1a2450', '0a1130', '060a1e'],
+  [-17, '080d2a', '141c4a', '33346b', '0f1638', '080c24'],
+  [-10, '101a48', '30397a', '8a5f8f', '171d46', '0b1130'],
+  [-5, '1c2e68', '5a5490', 'd98276', '222654', '0f1538'],
+  [-0.8, '27457f', '8d7196', 'f3a66c', '2d3560', '131a40'],
+  [5, '2a5793', '6f8fb4', 'f6cc93', '27466f', '122447'],
+  [15, '1f5c9c', '4a8cbf', 'b9d3df', '1c4f7c', '0f2c50'],
+  [40, '165296', '3480c0', '98c6e2', '16517f', '0c2d52'],
+  [90, '11498c', '2b77bb', '8dbfe0', '124d7c', '0a2b50']
+].map(([a, ...r]) => [a, ...r.map(h => [0, 2, 4].map(i => parseInt(h.slice(i, i + 2), 16)))]);
+// Sade görünüm: günün her saatinde aynı, sıcak ve düşük parlaklıklı renkler.
+const SADE = ['14171d', '171b22', '1c2129', '12151a', '101317'].map(h => [0, 2, 4].map(i => parseInt(h.slice(i, i + 2), 16)));
+const css = c => `rgb(${c.map(Math.round).join(',')})`;
+function renkler(y) {
+  let i = RENK.findIndex(r => r[0] >= y);
+  if (i < 0) i = RENK.length - 1;
+  if (i === 0) return RENK[0].slice(1);
+  const a = RENK[i - 1], b = RENK[i], t = Math.min(1, Math.max(0, (y - a[0]) / (b[0] - a[0])));
+  return a.slice(1).map((c, k) => c.map((v, j) => v + (b[k + 1][j] - v) * t));
+}
+const YILDIZ = Array.from({ length: 150 }, (_, i) => {
+  const r = n => { const x = Math.sin(i * 127.1 + n * 311.7) * 43758.5453; return x - Math.floor(x); };
+  return [r(1), r(2) ** 1.3, .4 + r(3) ** 3 * 1.3, r(4)];
+});
+// Alçak açıları açan eğri: kışın bile gün yayı okunur kalır.
+const egri = y => { const f = (a, k, p) => ((a + k) ** p - k ** p) / ((75 + k) ** p - k ** p); return y >= 0 ? f(y, 5, .72) : -f(-y, 7, .55); };
+
+/* Mahya: kandil, Ramazan ve bayram gecelerinde minareler arasına gerilen ışıklı yazı */
+// Her harf 7 satır, her satır 5 kandil (ikili sayı). Usta işi gibi eşit aralıklı dursun diye yazı tipinden örneklenmez.
+const HARF = {
+  A: [14, 17, 17, 31, 17, 17, 17], B: [30, 17, 17, 30, 17, 17, 30], C: [14, 17, 16, 16, 16, 17, 14], D: [30, 17, 17, 17, 17, 17, 30],
+  E: [31, 16, 16, 30, 16, 16, 31], F: [31, 16, 16, 30, 16, 16, 16], G: [14, 17, 16, 23, 17, 17, 14], H: [17, 17, 17, 31, 17, 17, 17],
+  I: [4, 4, 4, 4, 4, 4, 4], K: [17, 18, 20, 24, 20, 18, 17], L: [16, 16, 16, 16, 16, 16, 31], M: [17, 27, 21, 21, 17, 17, 17],
+  N: [17, 25, 21, 21, 19, 17, 17], O: [14, 17, 17, 17, 17, 17, 14], P: [30, 17, 17, 30, 16, 16, 16], R: [30, 17, 17, 30, 20, 18, 17],
+  S: [15, 16, 16, 14, 1, 1, 30], T: [31, 4, 4, 4, 4, 4, 4], U: [17, 17, 17, 17, 17, 17, 14], V: [17, 17, 17, 17, 17, 10, 4],
+  Y: [17, 17, 10, 4, 4, 4, 4], Z: [31, 1, 2, 4, 8, 16, 31], '’': [4, 4, 0, 0, 0, 0, 0]
+};
+const EK = { İ: ['I', [[2, -2]]], Ü: ['U', [[1, -2], [3, -2]]], Ö: ['O', [[1, -2], [3, -2]]], Ğ: ['G', [[1, -2], [2, -1.6], [3, -2]]], Ç: ['C', [[2, 7], [2, 8]]], Ş: ['S', [[2, 7], [2, 8]]] };
+const DAR = { I: 1, İ: 1, '’': 1, ' ': 3 };
+const mahyaBellek = new Map();
+function mahyaNokta(yazi, W) {
+  const k = yazi + W;
+  if (mahyaBellek.has(k)) return mahyaBellek.get(k);
+  const satirlar = yazi.split('|'), genis = t => [...t].reduce((a, h) => a + (DAR[h] || 5) + 1.4, -1.4);
+  const a = Math.min(W < 760 ? 5 : 7.5, (W - 36) / Math.max(...satirlar.map(genis))), n = [];
+  satirlar.forEach((t, i) => {
+    let X = -genis(t) / 2;
+    const Y0 = 2 + i * 12;
+    for (const h of t) {
+      const [g, ek] = EK[h] || [h, []], dar = DAR[h];
+      if (HARF[g]) HARF[g].forEach((b, y) => { for (let x = 0; x < 5; x++) if (b >> (4 - x) & 1) n.push([(X + (dar ? 0 : x) + .5) * a, (Y0 + y) * a]); });
+      for (const [x, y] of ek) n.push([(X + (dar ? 0 : x) + .5) * a, (Y0 + y) * a]);
+      X += (dar || 5) + 1.4;
+    }
+  });
+  const r = { n, boy: ((satirlar.length - 1) * 12 + 11) * a, r: a * .31 };
+  mahyaBellek.set(k, r);
+  return r;
+}
+
+export function sahneKur(tuval, { sakin: sakinIstek }) {
+  const c = tuval.getContext('2d');
+  let W = 0, H = 0, d = 1;
+  const s = { yer: null, an: Date.now(), simdi: Date.now(), sade: false, mahya: null, vakitler: [], ufuk: 0, ufukHedef: 0, egri: 1, egriHedef: 1, gokUst: 0, denizAlt: 0, secili: null, isik: 0, isikHedef: 0 };
+  let temel = '';
+
+  function boyut() {
+    d = Math.min(2, devicePixelRatio || 1);
+    W = innerWidth; H = innerHeight;
+    tuval.width = W * d; tuval.height = H * d;
+  }
+  const xOf = an => (an - s.bas) / GUN * W;
+  const yOf = y => { const e = egri(y); return s.ufuk - e * (e >= 0 ? s.gokOda : s.denizOda); };
+
+  function ay(x, y, r, saydam) {
+    const f = ayEvresi(s.an), k = Math.cos(2 * Math.PI * f), sag = f < .5;
+    c.save(); c.globalAlpha = saydam; c.translate(x, y); c.rotate(-.35);
+    c.fillStyle = 'rgba(255,255,255,.09)';
+    c.beginPath(); c.arc(0, 0, r, 0, 7); c.fill();
+    c.fillStyle = '#f4ecd8'; c.beginPath();
+    c.arc(0, 0, r, -Math.PI / 2, Math.PI / 2, !sag);
+    c.ellipse(0, 0, Math.abs(k) * r, r, 0, Math.PI / 2, -Math.PI / 2, sag ? k > 0 : k <= 0);
+    c.fill(); c.restore();
+  }
+
+  function ciz(ms = 0) {
+    if (!s.yer || !W) return;
+    c.setTransform(d, 0, 0, d, 0, 0);
+    s.bas = gunBasi(s.an, s.yer.tz);
+    const g = gunes(s.an, s.yer.lat, s.yer.lng);
+    const [ust, orta, ufukR, dUst, dAlt] = s.sade ? SADE : renkler(g.yukseklik);
+    const sakin = sakinIstek || s.sade;
+    const u = s.ufuk;
+    s.gokOda = Math.max(60, u - s.gokUst - 24);
+    s.denizOda = Math.max(40, s.denizAlt - u - 8);
+    const yeni = css(dUst);
+    if (yeni !== temel) { temel = yeni; document.documentElement.style.setProperty('--deniz', css(dAlt)); }
+
+    let gr = c.createLinearGradient(0, 0, 0, u);
+    gr.addColorStop(0, css(ust)); gr.addColorStop(.58, css(orta)); gr.addColorStop(1, css(ufukR));
+    c.fillStyle = gr; c.fillRect(0, 0, W, u + 1);
+
+    const gece = Math.min(1, Math.max(0, (-g.yukseklik - 6) / 10));
+    if (gece > 0 && !s.sade) {
+      c.fillStyle = '#fff';
+      for (const [x, y, r, f] of YILDIZ) {
+        c.globalAlpha = gece * (.35 + .5 * f) * (1 - y * .7) * (sakin ? 1 : .8 + .2 * Math.sin(ms / 2200 + f * 40));
+        c.beginPath(); c.arc(x * W, y * u, r, 0, 7); c.fill();
+      }
+      c.globalAlpha = 1;
+      const dar = W < 760;
+      ay(dar ? 50 : W * .8, dar ? (s.mahya ? u - 30 : s.gokUst + 48) : u * .3, dar ? (s.mahya ? 17 : 24) : 34, gece * s.egri);
+      if (s.mahya && s.egri > .3) {
+        const m = mahyaNokta(s.mahya, W), mx = dar ? W / 2 : W * .5, my = dar ? s.gokUst + 30 : u - m.boy - 46;
+        const sark = X => 16 * (1 - (X / (W / 2)) ** 2) + (sakin ? 0 : Math.sin(ms / 2600 + X / 160) * 1.6);
+        c.globalAlpha = gece * s.egri;
+        c.strokeStyle = 'rgba(255,255,255,.22)'; c.lineWidth = 1;
+        for (const uc of [-8, m.boy + 4]) { c.beginPath(); for (let X = -W / 2; X <= W / 2; X += 12) { const Y = my + uc + sark(X); X === -W / 2 ? c.moveTo(mx + X, Y) : c.lineTo(mx + X, Y); } c.stroke(); }
+        c.fillStyle = 'rgba(255,190,100,.2)';
+        for (const [X, Y] of m.n) { c.beginPath(); c.arc(mx + X, my + Y + sark(X), m.r * 2.1, 0, 7); c.fill(); }
+        c.fillStyle = '#ffe2ad';
+        for (const [X, Y] of m.n) { c.beginPath(); c.arc(mx + X, my + Y + sark(X), m.r, 0, 7); c.fill(); }
+      }
+    }
+
+    const gx = s.egri > .02 ? xOf(s.an) : W * .5, gy = yOf(g.yukseklik), dogdu = g.yukseklik > -.8;
+    // Ufuk parıltısı
+    const yakin = s.sade ? s.isik * .5 : Math.exp(-((g.yukseklik + 1) ** 2) / 90) + s.isik * .6;
+    if (yakin > .02) {
+      const gl = c.createRadialGradient(gx, u, 0, gx, u, Math.max(W * .6, 260));
+      gl.addColorStop(0, `rgba(255,190,110,${Math.min(.6, .45 * yakin)})`); gl.addColorStop(1, 'rgba(255,170,100,0)');
+      c.fillStyle = gl; c.fillRect(0, 0, W, u);
+    }
+    if (dogdu && s.egri > .02 && !s.sade) {
+      c.globalAlpha = s.egri;
+      const h = c.createRadialGradient(gx, gy, 0, gx, gy, 90);
+      h.addColorStop(0, 'rgba(255,240,205,.5)'); h.addColorStop(.25, 'rgba(255,226,170,.2)'); h.addColorStop(1, 'rgba(255,220,160,0)');
+      c.fillStyle = h; c.fillRect(gx - 90, gy - 90, 180, 180);
+      c.globalAlpha = 1;
+    }
+    const cizgi = (alttan) => {
+      c.beginPath();
+      for (let i = 0; i <= 144; i++) {
+        const an = s.bas + i * 600000, y = s.yol[i];
+        const X = xOf(an), Y = yOf(y);
+        i ? c.lineTo(X, Y) : c.moveTo(X, Y);
+      }
+      c.strokeStyle = alttan ? 'rgba(255,255,255,.3)' : 'rgba(255,255,255,.62)';
+      c.lineWidth = 1.5; c.setLineDash(alttan ? [2, 6] : []); c.stroke(); c.setLineDash([]);
+    };
+    if (s.yolBas !== s.bas || s.yolYer !== s.yer) {
+      s.yolBas = s.bas; s.yolYer = s.yer;
+      s.yol = Array.from({ length: 145 }, (_, i) => gunes(s.bas + i * 600000, s.yer.lat, s.yer.lng).yukseklik);
+    }
+    const mahyali = s.mahya && !s.sade ? gece : 0; // mahya asılıyken gündüz yayı geri çekilir
+    c.globalAlpha = s.egri * (1 - mahyali); c.save(); c.beginPath(); c.rect(0, 0, W, u); c.clip(); cizgi(false);
+    if (dogdu) { c.fillStyle = '#fff6df'; c.beginPath(); c.arc(gx, gy, 15, 0, 7); c.fill(); }
+    c.restore(); c.globalAlpha = 1;
+
+    // Diğer bölümlerde yazı okunsun diye gök koyulaşır.
+    if (s.egri < .98 && !s.sade) {
+      gr = c.createLinearGradient(0, 0, 0, u);
+      gr.addColorStop(0, `rgba(5,11,38,${.38 * (1 - s.egri)})`); gr.addColorStop(1, `rgba(5,11,38,${.6 * (1 - s.egri)})`);
+      c.fillStyle = gr; c.fillRect(0, 0, W, u);
+    }
+
+    // Deniz
+    gr = c.createLinearGradient(0, u, 0, H);
+    gr.addColorStop(0, css(dUst)); gr.addColorStop(.75, css(dAlt)); gr.addColorStop(1, css(dAlt));
+    c.fillStyle = gr; c.fillRect(0, u, W, H - u);
+    // Güneşin ya da alacanın sudaki yansıması
+    const yan = s.sade ? 0 : Math.max(dogdu ? .4 : 0, Math.min(.8, yakin * .8));
+    if (yan > .03) {
+      const [r, gg, b] = ufukR;
+      for (let i = 0; i < 15; i++) {
+        const t = i / 15, Y = u + 3 + t * t * Math.min(120, s.denizOda);
+        const en = (10 + 46 * t) * (sakin ? 1 : .72 + .28 * Math.sin(ms / 1100 + i * 1.9));
+        c.fillStyle = `rgba(${r | 0},${gg | 0},${b | 0},${yan * (1 - t) * .75})`;
+        c.fillRect(gx - en + (sakin ? 0 : Math.sin(ms / 1500 + i * 2.3) * 4 * t), Y, en * 2, 1.6);
+      }
+    }
+    c.fillStyle = 'rgba(255,255,255,.5)'; c.fillRect(0, u, W, 1);
+
+    if (s.egri > .02) {
+      c.globalAlpha = s.egri;
+      c.save(); c.beginPath(); c.rect(0, u + 1, W, H); c.clip(); cizgi(true);
+      if (!dogdu) {
+        c.strokeStyle = '#f2b861'; c.lineWidth = 2; c.fillStyle = 'rgba(242,184,97,.25)';
+        c.beginPath(); c.arc(gx, gy, 10, 0, 7); c.fill(); c.stroke();
+      }
+      c.restore();
+      for (const v of s.vakitler) {
+        const X = xOf(v.an), Y = yOf(v.yukseklik), gecti = v.an <= s.simdi;
+        c.globalAlpha = s.egri * (v.yukseklik > 0 ? 1 - mahyali : 1);
+        c.beginPath(); c.arc(X, Y, v.id === s.secili ? 6 : 4, 0, 7);
+        c.fillStyle = v.id === s.secili ? '#f2b861' : gecti ? 'rgba(255,255,255,.75)' : '#fff';
+        c.fill();
+      }
+      c.globalAlpha = 1;
+    }
+  }
+
+  let son = 0, calisiyor = false, birDaha = false;
+  function kare(t) {
+    calisiyor = false;
+    if (document.hidden) return;
+    const f1 = s.ufukHedef - s.ufuk, f2 = s.egriHedef - s.egri, f3 = s.isikHedef - s.isik;
+    const oynuyor = Math.abs(f1) > .5 || Math.abs(f2) > .01 || Math.abs(f3) > .01;
+    if (oynuyor || birDaha || t - son > 66) {
+      birDaha = false; son = t;
+      const k = sakinIstek ? 1 : .14;
+      s.ufuk += f1 * k; s.egri += f2 * k; s.isik += f3 * k;
+      ciz(t);
+    }
+    if (!(sakinIstek || s.sade) || oynuyor) basla();
+  }
+  function basla() { if (!calisiyor) { calisiyor = true; requestAnimationFrame(kare); } }
+  addEventListener('resize', () => { boyut(); birDaha = true; basla(); });
+  document.addEventListener('visibilitychange', () => { birDaha = true; basla(); });
+  boyut();
+  return { s, yenile() { birDaha = true; basla(); }, msOf: dx => dx / W * GUN };
+}
