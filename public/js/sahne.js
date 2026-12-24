@@ -8,10 +8,10 @@ const RENK = [
   [-10, '101a48', '30397a', '8a5f8f', '171d46', '0b1130'],
   [-5, '1c2e68', '5a5490', 'd98276', '222654', '0f1538'],
   [-0.8, '27457f', '8d7196', 'f3a66c', '2d3560', '131a40'],
-  [5, '2a5793', '6f8fb4', 'f6cc93', '27466f', '122447'],
-  [15, '1f5c9c', '4a8cbf', 'b9d3df', '1c4f7c', '0f2c50'],
-  [40, '165296', '3480c0', '98c6e2', '16517f', '0c2d52'],
-  [90, '11498c', '2b77bb', '8dbfe0', '124d7c', '0a2b50']
+  [5, '2a5793', '54779f', 'f6cc93', '27466f', '122447'],
+  [15, '1f5c9c', '3a78aa', 'b9d3df', '1c4f7c', '0f2c50'],
+  [40, '165296', '2b70ab', '98c6e2', '16517f', '0c2d52'],
+  [90, '11498c', '2569a9', '8dbfe0', '124d7c', '0a2b50']
 ].map(([a, ...r]) => [a, ...r.map(h => [0, 2, 4].map(i => parseInt(h.slice(i, i + 2), 16)))]);
 // Sade görünüm: günün her saatinde aynı, sıcak ve düşük parlaklıklı renkler.
 const SADE = ['14171d', '171b22', '1c2129', '12151a', '101317'].map(h => [0, 2, 4].map(i => parseInt(h.slice(i, i + 2), 16)));
@@ -66,7 +66,7 @@ function mahyaNokta(yazi, W) {
 export function sahneKur(tuval, { sakin: sakinIstek }) {
   const c = tuval.getContext('2d');
   let W = 0, H = 0, d = 1;
-  const s = { yer: null, an: Date.now(), simdi: Date.now(), sade: false, mahya: null, vakitler: [], ufuk: 0, ufukHedef: 0, egri: 1, egriHedef: 1, gokUst: 0, denizAlt: 0, secili: null, isik: 0, isikHedef: 0 };
+  const s = { yer: null, an: Date.now(), simdi: Date.now(), sade: false, mahya: null, vakitler: [], ufuk: 0, ufukHedef: 0, egri: 1, egriHedef: 1, gokUst: 0, denizAlt: 0, secili: null, isik: 0, isikHedef: 0, koyu: 0, koyuHedef: 0 };
   let temel = '';
 
   function boyut() {
@@ -74,7 +74,8 @@ export function sahneKur(tuval, { sakin: sakinIstek }) {
     W = innerWidth; H = innerHeight;
     tuval.width = W * d; tuval.height = H * d;
   }
-  const xOf = an => (an - s.bas) / GUN * W;
+  const en = () => s.en || W;
+  const xOf = an => (an - s.bas) / GUN * en();
   const yOf = y => { const e = egri(y); return s.ufuk - e * (e >= 0 ? s.gokOda : s.denizOda); };
 
   function ay(x, y, r, saydam) {
@@ -93,7 +94,8 @@ export function sahneKur(tuval, { sakin: sakinIstek }) {
     c.setTransform(d, 0, 0, d, 0, 0);
     s.bas = gunBasi(s.an, s.yer.tz);
     const g = gunes(s.an, s.yer.lat, s.yer.lng);
-    const [ust, orta, ufukR, dUst, dAlt] = s.sade ? SADE : renkler(g.yukseklik);
+    const [ust, orta, ufukHam, dUst, dAlt] = s.sade ? SADE : renkler(g.yukseklik);
+    const ufukR = ufukHam.map((v, i) => v + (orta[i] - v) * s.koyu * .85);
     const sakin = sakinIstek || s.sade;
     const u = s.ufuk;
     s.gokOda = Math.max(60, u - s.gokUst - 24);
@@ -113,10 +115,10 @@ export function sahneKur(tuval, { sakin: sakinIstek }) {
         c.beginPath(); c.arc(x * W, y * u, r, 0, 7); c.fill();
       }
       c.globalAlpha = 1;
-      const dar = W < 760;
-      ay(dar ? 50 : W * .8, dar ? (s.mahya ? u - 30 : s.gokUst + 48) : u * .3, dar ? (s.mahya ? 17 : 24) : 34, gece * s.egri);
-      if (s.mahya && s.egri > .3) {
-        const m = mahyaNokta(s.mahya, W), mx = dar ? W / 2 : W * .5, my = dar ? s.gokUst + 30 : u - m.boy - 46;
+      const dar = W < 900;
+      if (s.egri > .02 && s.ayGoster) ay(dar ? W - 62 : en() * .8, dar ? (s.mahya ? u - 26 : u - 46) : u * .3, dar ? (s.mahya ? 15 : 24) : 34, gece * s.egri);
+      if (s.mahya && s.egri > .3 && (!dar || u - s.gokUst > mahyaNokta(s.mahya, en()).boy + 44)) {
+        const m = mahyaNokta(s.mahya, en()), mx = en() / 2, my = dar ? s.gokUst + 30 : u - m.boy - 46;
         const sark = X => 16 * (1 - (X / (W / 2)) ** 2) + (sakin ? 0 : Math.sin(ms / 2600 + X / 160) * 1.6);
         c.globalAlpha = gece * s.egri;
         c.strokeStyle = 'rgba(255,255,255,.22)'; c.lineWidth = 1;
@@ -130,7 +132,7 @@ export function sahneKur(tuval, { sakin: sakinIstek }) {
 
     const gx = s.egri > .02 ? xOf(s.an) : W * .5, gy = yOf(g.yukseklik), dogdu = g.yukseklik > -.8;
     // Ufuk parıltısı
-    const yakin = s.sade ? s.isik * .5 : Math.exp(-((g.yukseklik + 1) ** 2) / 90) + s.isik * .6;
+    const yakin = s.sade ? s.isik * .5 : Math.exp(-((g.yukseklik + 1) ** 2) / 90) * (1 - s.koyu * .7) + s.isik * .6;
     if (yakin > .02) {
       const gl = c.createRadialGradient(gx, u, 0, gx, u, Math.max(W * .6, 260));
       gl.addColorStop(0, `rgba(255,190,110,${Math.min(.6, .45 * yakin)})`); gl.addColorStop(1, 'rgba(255,170,100,0)');
@@ -163,9 +165,9 @@ export function sahneKur(tuval, { sakin: sakinIstek }) {
     c.restore(); c.globalAlpha = 1;
 
     // Diğer bölümlerde yazı okunsun diye gök koyulaşır.
-    if (s.egri < .98 && !s.sade) {
+    if (s.koyu > .02 && !s.sade) {
       gr = c.createLinearGradient(0, 0, 0, u);
-      gr.addColorStop(0, `rgba(5,11,38,${.38 * (1 - s.egri)})`); gr.addColorStop(1, `rgba(5,11,38,${.6 * (1 - s.egri)})`);
+      gr.addColorStop(0, `rgba(5,11,38,${.38 * s.koyu})`); gr.addColorStop(1, `rgba(5,11,38,${.55 * s.koyu})`);
       c.fillStyle = gr; c.fillRect(0, 0, W, u);
     }
 
@@ -174,7 +176,7 @@ export function sahneKur(tuval, { sakin: sakinIstek }) {
     gr.addColorStop(0, css(dUst)); gr.addColorStop(.75, css(dAlt)); gr.addColorStop(1, css(dAlt));
     c.fillStyle = gr; c.fillRect(0, u, W, H - u);
     // Güneşin ya da alacanın sudaki yansıması
-    const yan = s.sade ? 0 : Math.max(dogdu ? .4 : 0, Math.min(.8, yakin * .8));
+    const yan = s.sade ? 0 : Math.max(dogdu ? .4 * (1 - s.koyu) : 0, Math.min(.8, yakin * .8));
     if (yan > .03) {
       const [r, gg, b] = ufukR;
       for (let i = 0; i < 15; i++) {
@@ -194,7 +196,7 @@ export function sahneKur(tuval, { sakin: sakinIstek }) {
         c.beginPath(); c.arc(gx, gy, 10, 0, 7); c.fill(); c.stroke();
       }
       c.restore();
-      for (const v of s.vakitler) {
+      if (s.nokta) for (const v of s.vakitler) {
         const X = xOf(v.an), Y = yOf(v.yukseklik), gecti = v.an <= s.simdi;
         c.globalAlpha = s.egri * (v.yukseklik > 0 ? 1 - mahyali : 1);
         c.beginPath(); c.arc(X, Y, v.id === s.secili ? 6 : 4, 0, 7);
@@ -209,12 +211,12 @@ export function sahneKur(tuval, { sakin: sakinIstek }) {
   function kare(t) {
     calisiyor = false;
     if (document.hidden) return;
-    const f1 = s.ufukHedef - s.ufuk, f2 = s.egriHedef - s.egri, f3 = s.isikHedef - s.isik;
-    const oynuyor = Math.abs(f1) > .5 || Math.abs(f2) > .01 || Math.abs(f3) > .01;
+    const f1 = s.ufukHedef - s.ufuk, f2 = s.egriHedef - s.egri, f3 = s.isikHedef - s.isik, f4 = s.koyuHedef - s.koyu;
+    const oynuyor = Math.abs(f1) > .5 || Math.abs(f2) > .01 || Math.abs(f3) > .01 || Math.abs(f4) > .01;
     if (oynuyor || birDaha || t - son > 66) {
       birDaha = false; son = t;
       const k = sakinIstek ? 1 : .14;
-      s.ufuk += f1 * k; s.egri += f2 * k; s.isik += f3 * k;
+      s.ufuk += f1 * k; s.egri += f2 * k; s.isik += f3 * k; s.koyu += f4 * k;
       ciz(t);
     }
     if (!(sakinIstek || s.sade) || oynuyor) basla();
@@ -223,5 +225,5 @@ export function sahneKur(tuval, { sakin: sakinIstek }) {
   addEventListener('resize', () => { boyut(); birDaha = true; basla(); });
   document.addEventListener('visibilitychange', () => { birDaha = true; basla(); });
   boyut();
-  return { s, yenile() { birDaha = true; basla(); }, msOf: dx => dx / W * GUN };
+  return { s, yenile() { birDaha = true; basla(); }, msOf: dx => dx / en() * GUN };
 }

@@ -22,7 +22,7 @@ async function sakla(url) {
 const sade = s => s.toLocaleLowerCase('tr').normalize('NFD').replace(/[\u0300-\u036f’'\s-]/g, '').replace(/ı/g, 'i');
 
 export function kuranKur({ $, el, oku, yaz, ileti }) {
-  const d = oku('kuran', { meal: 'turkish_rwwad', goster: true, son: null });
+  const d = oku('kuran', { meal: 'turkish_rwwad', goster: true, son: null, boy: 0 });
   let liste = null, acik = null, gozcu = null, calan = null;
   const ses = new Audio();
   const kok = $('kuran');
@@ -32,7 +32,7 @@ export function kuranKur({ $, el, oku, yaz, ileti }) {
     const a = $('sure-ara').value.trim(), yer = a.match(/^(\d{1,3})(?:\s*[:/. ]\s*(\d{1,3}))?$/);
     const bul = liste.map((s, i) => ({ s, no: i + 1 })).filter(({ s, no }) => !a || (yer ? no === +yer[1] : sade(s[0]).includes(sade(a))));
     $('sure-ara').dataset.ayet = yer?.[2] || '';
-    $('kaldigin').hidden = !d.son || !!a;
+    $('kaldigin').hidden = !d.son || !!a; $('kisayol').hidden = !!a;
     if (d.son) $('kaldigin').replaceChildren(el('small', { textContent: 'Kaldığın yer' }), el('b', { textContent: `${liste[d.son[0] - 1][0]}, ${d.son[1]}. ayet` }));
     $('sureler').replaceChildren(...(bul.length ? bul.map(({ s, no }) => {
       const b = el('button', { type: 'button' }, el('i', { textContent: no }), el('span', {}, el('b', { textContent: s[0] }), el('small', { textContent: `${s[2]} ayet, ${s[4]}` })), el('span', { className: 'sure-ar', lang: 'ar', textContent: s[1] }));
@@ -40,6 +40,12 @@ export function kuranKur({ $, el, oku, yaz, ileti }) {
       return el('li', {}, b);
     }) : [el('li', { className: 'bos', textContent: 'Bu adla sure yok. Sure adı ya da 2:255 gibi bir yer yaz.' })]));
   }
+
+  // Sık okunanlar: ad, sure, ayet
+  $('kisayol').replaceChildren(...[['Yâsîn', 36], ['Mülk', 67], ['Âyetel Kürsî', 2, 255], ['Kehf', 18], ['Nebe', 78], ['İhlâs', 112]].map(([ad, no, a]) => { const b = el('button', { type: 'button', textContent: ad }); b.onclick = () => sureAc(no, a); return b; }));
+  function boyUygula() { $('okuma').style.setProperty('--boy', 1 + d.boy * .14); $('kucult').disabled = d.boy <= -1; $('buyut').disabled = d.boy >= 4; }
+  for (const [id, k] of [['kucult', -1], ['buyut', 1]]) $(id).onclick = () => { const a = d.son && acik === d.son[0] && $('a' + d.son[1]); d.boy = Math.min(4, Math.max(-1, d.boy + k)); yaz('kuran', d); boyUygula(); a?.scrollIntoView(); };
+  boyUygula();
 
   async function mealYukle(no) {
     const kutular = kok.querySelectorAll('.meal'), secili = d.meal;
@@ -89,7 +95,7 @@ export function kuranKur({ $, el, oku, yaz, ileti }) {
     gozcu = new IntersectionObserver(l => {
       const g = l.filter(x => x.isIntersecting).map(x => +x.target.id.slice(1));
       if (g.length) { d.son = [no, Math.min(...g)]; yaz('kuran', d); }
-    }, { root: kutu, rootMargin: '-24px 0px -65% 0px' });
+    }, { root: kutu, rootMargin: '-64px 0px -55% 0px' });
     kok.querySelectorAll('.ay').forEach(a => gozcu.observe(a));
   }
 
@@ -108,6 +114,8 @@ export function kuranKur({ $, el, oku, yaz, ileti }) {
 
   function isaret() {
     kok.querySelectorAll('.ay.calan').forEach(x => { x.classList.remove('calan'); x.querySelector('.git').textContent = 'Dinle'; });
+    $('calar').hidden = !calan; $('sure-dinle').hidden = !!calan;
+    if (calan) $('calar-ad').textContent = `${liste[acik - 1][0]}, ${calan}. ayet okunuyor`;
     if (calan) { const a = $('a' + calan); a?.classList.add('calan'); if (a) a.querySelector('.git').textContent = 'Durdur'; }
   }
   function sus() { ses.pause(); calan = null; isaret(); }
@@ -120,6 +128,8 @@ export function kuranKur({ $, el, oku, yaz, ileti }) {
     if (calan && calan < liste[acik - 1][2]) { cal(calan + 1); $('a' + calan).scrollIntoView({ block: 'center', behavior: 'smooth' }); } else sus();
   };
 
+  $('sure-dinle').onclick = () => cal(1); $('calar-dur').onclick = sus;
+  $('calar-ad').onclick = () => { if (calan) $('a' + calan)?.scrollIntoView({ block: 'center', behavior: 'smooth' }); };
   $('sure-ara').oninput = listeYaz;
   $('sure-ara').onkeydown = e => { if (e.key === 'Enter') { e.preventDefault(); $('sureler').querySelector('button')?.click(); } };
   $('kaldigin').onclick = () => sureAc(...d.son);

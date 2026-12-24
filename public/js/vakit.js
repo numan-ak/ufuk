@@ -141,3 +141,6 @@ export function gelecekGunler(ms, tz) {
   const bugun = Date.UTC(p.year, p.month - 1, p.day) / GUN;
   return DINI_GUNLER.filter(g => g.gun >= bugun).map(g => ({ ...g, kalan: g.gun - bugun }));
 }
+
+/** Namaz günü imsakla başlar: gece yarısından imsağa kadar hâlâ dünün yatsısı sürer. O günün içinden bir an döner. */
+export const namazAni = (yer, ms) => (ms < gunVakitleri(yer, ms)[0].an ? gunBasi(ms, yer.tz) - GUN / 2 : ms);

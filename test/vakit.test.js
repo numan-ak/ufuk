@@ -1,3 +1,5 @@
+import { gunAdi } from '../public/js/hatirlat.js';
+import { namazAni } from '../public/js/vakit.js';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { gunVakitleri, saat, hicri, kible, kibleSaati, gunes, GUN } from '../public/js/vakit.js';
@@ -92,3 +94,11 @@ test('bir yıl boyunca sünnet bildirimleri doğru günlere düşer', () => {
   assert.ok(say.cuma.length >= 51);
 });
 test('81 il var', () => assert.equal(ILLER.length, 81));
+
+test('gece yarısından sonra imsağa kadar namaz günü dündür', () => {
+  const yer = { lat: 41.0082, lng: 28.9784, tz: 'Europe/Istanbul' }, g = t => gunAdi(namazAni(yer, Date.parse(t)), yer.tz);
+  assert.equal(g('2026-12-25T00:40:00+03:00'), '2026-12-24');
+  assert.equal(g('2026-12-25T06:40:00+03:00'), '2026-12-24');
+  assert.equal(g('2026-12-25T06:55:00+03:00'), '2026-12-25');
+  assert.equal(g('2026-12-25T23:59:00+03:00'), '2026-12-25');
+});

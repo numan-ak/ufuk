@@ -1,5 +1,5 @@
 // Çevrimdışı çalışma ve bildirimler. Dosyalar değişince sürümü artır.
-const SURUM = 'ufuk-3', VERI = 'ufuk-veri';
+const SURUM = 'ufuk-4', VERI = 'ufuk-veri';
 const API = new URL(location.href).searchParams.get('api') || self.registration.scope.replace(/\/$/, '');
 const DOSYALAR = ['./', 'stil.css', 'manifest.webmanifest', 'js/app.js', 'js/ayar.js', 'js/vakit.js', 'js/sunnet.js', 'js/hatirlat.js', 'js/iller.js', 'js/ayet.js', 'js/sahne.js', 'js/kible.js', 'js/zikir.js', 'js/daha.js', 'js/kuran.js', 'js/dalga.js', 'js/deniz.js', 'kuran/liste.json',
   'vendor/adhan.js', 'vendor/sapma.js', 'fonts/metin.woff2', 'fonts/metin-ext.woff2', 'fonts/arapca.woff2', 'fonts/ayet.woff2', 'simge/simge.svg', 'simge/192.png'];
@@ -12,7 +12,7 @@ self.addEventListener('fetch', e => {
   // Önce ağ (en çok 3 saniye), olmazsa saklanan kopya.
   e.respondWith((async () => {
     const c = await caches.open(SURUM), anahtar = e.request.mode === 'navigate' ? './' : e.request, eski = await c.match(anahtar);
-    const ag = fetch(e.request).then(r => { if (r.ok) c.put(anahtar, r.clone()); return r; });
+    const ag = fetch(e.request.mode === 'navigate' ? e.request.url : e.request, { cache: 'no-cache' }).then(r => { if (r.ok) c.put(anahtar, r.clone()); return r; });
     if (!eski) return ag;
     ag.catch(() => {});
     return Promise.race([ag, new Promise(t => setTimeout(t, 3000, eski))]).catch(() => eski);

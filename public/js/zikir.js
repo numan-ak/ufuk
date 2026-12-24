@@ -36,6 +36,8 @@ export function zikirKur({ oku, yaz, ileti, sakin }) {
     $('zikir-ad').textContent = s.adim[1];
     $('sayi').textContent = s.sayi;
     $('hedef-sayi').textContent = s.bitti ? 'Tamamlandı, Allah kabul etsin. Dokunursan yeniden başlar.' : s.adim[2] ? `Hedef ${s.adim[2]}` : 'Dokunarak say';
+    let kalan = n();
+    $('zikir-yol').replaceChildren(...(t.adim[0][2] ? t.adim : []).map(a => { const i = document.createElement('i'), dolu = Math.min(a[2], Math.max(0, kalan)); kalan -= a[2]; i.style.setProperty('--d', dolu / a[2]); return i; }));
     $('zikir-ses').textContent = d.ses ? 'Ses açık' : 'Ses kapalı';
     $('zikir-ses').setAttribute('aria-pressed', d.ses);
     $('cek').setAttribute('aria-label', `Çek. ${s.adim[1]}, ${s.sayi}`);

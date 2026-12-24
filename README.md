@@ -6,12 +6,12 @@ Namaz vakitlerini gökyüzünden okuyan web uygulaması. Ücretsiz, reklamsız, 
 
 ## Neler var
 
-* **Vakit:** Gökyüzü o anki gerçek güneş yüksekliğine göre renk değiştirir, güneş sürüklenerek gün gezilir. Kandil, Ramazan ve bayram gecelerinde gökyüzüne mahya asılır.
+* **Vakit:** Vakit listesi günün göğüdür, her satır o saatin gerçek güneş yüksekliğine göre boyanır ve güneş listede aşağı iner. Parmakla sürükleyince gün gezilir. Kıldım ve bildirim düğmeleri satırın üstündedir. Kandil, Ramazan ve bayram gecelerinde gökyüzüne mahya asılır.
 * **Ezan dalgası:** Ezanın 81 ili doğudan batıya dolaşmasını canlı gösterir.
-* **Kur'an:** Arapça metin uygulamanın içinde. Üç Türkçe meal, kısa tefsir, ayet ayet kıraat, kaldığın yer.
+* **Kur'an:** Arapça metin uygulamanın içinde. Üç Türkçe meal, kısa tefsir, ayet ayet kıraat, sık okunan sureler, yazı boyutu ayarı, kaldığın yer.
 * **Zikir ve kıble:** Titreşimli tesbih. Manyetik sapması düzeltilmiş pusula, pusula yoksa güneşe göre tarif.
 * **Namazı kaçırmama:** Vakit çıkmadan 30 dakika önce uyarır (süre değişir). "Kıldım" denen namaz için uyarmaz.
-* **Takip:** Günlük namazlar, kaza borcu, Ramazan imsakiyesi ve oruç işaretleme.
+* **Takip:** Son yedi günün namazları, kaza borcu, Ramazan imsakiyesi ve oruç işaretleme.
 * **Sünnetler:** Vaktine göre 18 sünnet, hadis kaynağıyla ve hatırlatıcısıyla.
 * **Yakındaki camiler, 30 günlük takvim, dini günler, sade koyu görünüm, büyük yazı.**
 

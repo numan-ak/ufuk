@@ -1,5 +1,5 @@
 // Daha bölümü: namaz ve kaza takibi, günün ayeti, Ramazan, yakındaki camiler.
-import { gunVakitleri, hicri, saat, gunBasi, GUN } from './vakit.js';
+import { gunVakitleri, hicri, saat, gunBasi, namazAni, GUN } from './vakit.js';
 import { NAMAZ, gunAdi } from './hatirlat.js';
 import { AYETLER } from './ayet.js';
 
@@ -8,7 +8,7 @@ const KAZA = [...NAMAZ, ['vitir', 'Vitir'], ['oruc', 'Oruç']];
 export function dahaKur({ $, el, oku, yaz, al, ileti, kildiDegisti }) {
   const takip = oku('takip', { gunler: {}, kaza: {}, oruc: {}, gecildi: '' });
   const kaydet = () => yaz('takip', takip);
-  const bugun = () => gunAdi(Date.now(), al().yer.tz);
+  const bugun = () => gunAdi(namazAni(al().yer, Date.now()), al().yer.tz);
   const kilinan = (g = bugun()) => takip.gunler[g] || [];
 
   function isaretle(id, evet, g = bugun()) {
@@ -33,15 +33,19 @@ export function dahaKur({ $, el, oku, yaz, al, ileti, kildiDegisti }) {
   }
 
   function yazTakip() {
-    const { yer } = al(), simdi = Date.now(), v = gunVakitleri(yer, simdi), l = kilinan();
-    $('bugun-namaz').replaceChildren(...NAMAZ.map(([id, ad]) => {
-      const girdi = v.find(x => x.id === id).an <= simdi;
-      const b = el('button', { type: 'button', textContent: ad, disabled: !girdi });
-      b.setAttribute('aria-pressed', l.includes(id));
-      b.onclick = () => { isaretle(id, !kilinan().includes(id)); yazTakip(); };
-      return b;
-    }));
-    const dun = gunAdi(gunBasi(simdi, yer.tz) - GUN / 2, yer.tz), dl = kilinan(dun), eksik = NAMAZ.filter(([id]) => !dl.includes(id));
+    const { yer } = al(), simdi = Date.now(), an0 = namazAni(yer, simdi), orta = gunBasi(an0, yer.tz) + GUN / 2;
+    const gunler = Array.from({ length: 7 }, (_, i) => orta - (6 - i) * GUN), kisa = new Intl.DateTimeFormat('tr', { timeZone: yer.tz, weekday: 'short' }), uzun = new Intl.DateTimeFormat('tr', { timeZone: yer.tz, day: 'numeric', month: 'long', weekday: 'long' });
+    let hafta = 0;
+    $('hafta').replaceChildren(el('div', { className: 'hs' }, el('span'), ...gunler.map((g, i) => el('b', { textContent: i === 6 ? 'Bugün' : kisa.format(g) }))),
+      ...NAMAZ.map(([id, ad]) => el('div', { className: 'hs' }, el('span', { textContent: ad }), ...gunler.map((g, i) => {
+        const gun = gunAdi(g, yer.tz), evet = kilinan(gun).includes(id), girdi = i < 6 || gunVakitleri(yer, g).find(x => x.id === id).an <= simdi;
+        if (evet) hafta++;
+        const b = el('button', { type: 'button', disabled: !girdi });
+        b.setAttribute('aria-pressed', evet); b.setAttribute('aria-label', `${uzun.format(g)}, ${ad} namazını kıldım`);
+        b.onclick = () => { isaretle(id, !evet, gun); yazTakip(); $('hafta').querySelector(`[aria-label="${b.getAttribute('aria-label')}"]`)?.focus(); };
+        return b;
+      }))));
+    const dun = gunAdi(gunBasi(namazAni(yer, simdi), yer.tz) - GUN / 2, yer.tz), dl = kilinan(dun), eksik = NAMAZ.filter(([id]) => !dl.includes(id));
     const goster = dl.length && eksik.length && takip.gecildi !== dun;
     $('dun').hidden = !goster;
     if (goster) {
@@ -53,7 +57,7 @@ export function dahaKur({ $, el, oku, yaz, al, ileti, kildiDegisti }) {
       $('dun').replaceChildren(el('p', { textContent: `Dün işaretlemediklerin: ${eksik.map(e => e[1]).join(', ')}` }), kaza, kildi);
     }
     const top = NAMAZ.reduce((a, [id]) => a + (takip.kaza[id] || 0), 0) + (takip.kaza.vitir || 0);
-    $('kaza-ozet').textContent = top || takip.kaza.oruc ? [top && `${top.toLocaleString('tr')} namaz`, takip.kaza.oruc && `${takip.kaza.oruc} oruç`].filter(Boolean).join(', ') : 'Borcunu gir, kıldıkça düş';
+    $('kaza-ozet').textContent = [hafta ? `Son 7 günde ${hafta} namaz` : 'Kıldıkça işaretle', top && `${top.toLocaleString('tr')} kaza`].filter(Boolean).join(', ');
   }
 
   function ayetYaz() {
@@ -85,7 +89,7 @@ export function dahaKur({ $, el, oku, yaz, al, ileti, kildiDegisti }) {
     $('yil').value = ''; kaydet(); kazaYaz(); yazTakip();
     ileti(`${y.toLocaleString('tr')} yıl eklendi. Sayıları elle düzeltebilirsin.`);
   };
-  $('ac-kaza').onclick = () => { kazaYaz(); $('d-kaza').showModal(); navigator.storage?.persist?.(); };
+  $('ac-kaza').onclick = () => { yazTakip(); kazaYaz(); $('d-kaza').showModal(); navigator.storage?.persist?.(); };
 
   /* Ramazan */
   let ramazanBellek = null;
@@ -158,5 +162,5 @@ export function dahaKur({ $, el, oku, yaz, al, ileti, kildiDegisti }) {
     }, e => { b.disabled = false; d.textContent = e.code === 1 ? 'Konum izni kapalı. Tarayıcı ayarından açıp yeniden dene.' : 'Konum bulunamadı. Açık alanda yeniden dene.'; }, { enableHighAccuracy: true, timeout: 15000, maximumAge: 120000 });
   };
 
-  return { ac() { yazTakip(); ayetYaz(); ramazanOzet(); }, kilinan, isaretle, bekleyenler };
+  return { dunEksik() { yazTakip(); return !$('dun').hidden; }, ac() { yazTakip(); ayetYaz(); ramazanOzet(); }, kilinan, isaretle, bekleyenler };
 }
