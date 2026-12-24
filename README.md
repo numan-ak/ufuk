@@ -8,6 +8,8 @@ Namaz vakitlerini gökyüzünden okuyan web uygulaması. Ücretsiz, reklamsız, 
 
 ![Ufuk ekranları](docs/ekranlar.jpg)
 
+![Paylaşılabilir durum görselleri](docs/durum.jpg)
+
 ## Neler var
 
 * **Vakit:** Güneşin o günkü yolu denizin üstünde doğuştan batışa çizilir, gökyüzü gerçek güneş yüksekliğine göre renk değiştirir, güneş sürüklenerek gün gezilir. "Takip" açılınca vakitler günün gök renkleriyle listelenir, kıldım ve bildirim düğmeleri satırın üstündedir. Kandil, Ramazan ve bayram gecelerinde gökyüzüne mahya asılır.
@@ -17,6 +19,10 @@ Namaz vakitlerini gökyüzünden okuyan web uygulaması. Ücretsiz, reklamsız, 
 * **Namazı kaçırmama:** Vakit çıkmadan 30 dakika önce uyarır (süre değişir). "Kıldım" denen namaz için uyarmaz.
 * **Takip:** Son yedi günün namazları, kaza borcu, Ramazan imsakiyesi ve oruç işaretleme.
 * **Sünnet:** Günün akışına göre 18 sünnet ve her an yapılabilen 8 sünnet, hadis kaynağıyla ve hatırlatıcısıyla. Yapılan her sünnet zeytin dalında bir yaprak açar, kayıt yalnızca cihazda durur.
+* **Hatim:** Süre seçilir, günlük sayfa hedefi hesaplanır, kaçırılan gün kalan günlere dağılır. Sayfa sonundaki düğmeyle işaretlenir.
+* **Mealde arama ve kayıtlı ayetler:** Meal ilk aramada bir kez iner, sonra internetsiz de aranır.
+* **Cuma:** Vakit, cuma sünnetleri, hatırlatıcıları, Kehf suresi ve salavat tek yerde.
+* **Durum hazırla:** Ayet, sünnet, cuma, kandil ve bayram için paylaşılabilir görsel. Cihazda çizilir, ayet hiçbir zaman kesilmez.
 * **Yedek:** Kayıtlar cihazda durur, Menü'den dosyaya yedeklenip başka telefonda geri yüklenir.
 * **Yakındaki camiler, 30 günlük takvim, dini günler, sade koyu görünüm, büyük yazı, gece kendiliğinden kısılan düğmeler.**
 

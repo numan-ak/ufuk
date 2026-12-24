@@ -6,3 +6,6 @@ deniz.mp3        "Denizi dinle" için dalga sesi
 
 Dosya yoksa uygulama kendi ürettiği sesi çalar.
 Yalnızca paylaşmaya izin veren lisanslı ya da kendi kaydettiğin sesleri kullan.
+
+ezan.mp3: "Beautiful adhan", Adam-synagda, Wikimedia Commons, CC0 1.0. Ses düzeyi düşürüldü, mp3 yapıldı.
+https://commons.wikimedia.org/wiki/File:Beautiful_adhan.ogg

@@ -37,7 +37,7 @@ function dalCiz(kutu, n, yeni) {
   }).join('')}</svg>`;
 }
 
-export function sunnetKur({ $, el, oku, yaz, al, git, hatirlatici, hatirlaticiAcik }) {
+export function sunnetKur({ $, el, oku, yaz, al, git, durum, hatirlatici, hatirlaticiAcik }) {
   const d = oku('sunnet', { gunler: {} });
   let acikSatir = '';
   const bugun = () => gunAdi(namazAni(al().yer, Date.now()), al().yer.tz);
@@ -71,6 +71,7 @@ export function sunnetKur({ $, el, oku, yaz, al, git, hatirlatici, hatirlaticiAc
       if (s.ne_zaman) alet.append(el('small', { textContent: s.ne_zaman }));
     }
     if (s.zikir) { const z = el('button', { type: 'button', className: 'yumusak', textContent: 'Zikirde aç' }); z.onclick = () => git('zikir', s.zikir); alet.append(z); }
+    const p = el('button', { type: 'button', className: 'yumusak', textContent: 'Durum yap' }); p.onclick = () => durum({ ad: 'Sünnet', kart: { baslik: s.ad, metin: s.ne, kaynak: s.kaynak } }); alet.append(p);
     if (alet.children.length) ic.append(alet);
     k.append(bas);
     if (isaret) {

@@ -203,6 +203,35 @@ input::placeholder{color:var(--soluk)}
 #kaldigin b{font-size:22px;font-weight:600;line-height:1.35}
 #kaldigin small{font-size:14px;opacity:.85}
 #kaldigin i{position:absolute;left:0;bottom:0;height:4px;width:calc(var(--d)*100%);background:var(--ac)}
+#hatim{margin:14px 0}
+#sureler .metinli{grid-template-columns:1fr;padding:11px 0}
+#sureler .metinli i{display:none}
+.hatim-bas{display:grid;text-align:left;width:100%;padding:13px 20px;border-radius:20px;background:var(--yumusak)}
+.hatim-bas b,.hatim-ust b{font-weight:600;font-size:18px}
+.hatim-bas small{font-size:14px;color:var(--soluk)}
+.hatim-ust{display:flex;justify-content:space-between;align-items:baseline}
+.hatim-ust span{color:var(--soluk);font-variant-numeric:tabular-nums}
+#hatim i{display:block;height:5px;border-radius:3px;margin:8px 0 9px;background:linear-gradient(var(--amber),var(--amber)) 0/calc(var(--d)*100%) 100% no-repeat var(--yumusak)}
+#hatim .yan{margin-top:10px}
+.okudum{display:block;margin:14px auto 4px;min-height:44px;padding:0 20px;border-radius:22px;background:var(--yumusak);font-weight:600}
+.okudum[aria-pressed=true]{background:none;color:var(--soluk)}
+.mealde{width:100%;margin:14px 0}
+#sureler li>.mealde{display:block;text-align:center;min-height:50px;border:0}
+#sureler mark{background:none;color:var(--amber);font-weight:600}
+.ayet-yan{margin-top:14px}
+.yumusak:disabled{opacity:.45}
+.haplar{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;margin:8px calc(var(--kenar)*-1);padding:0 var(--kenar)}
+.haplar::-webkit-scrollbar{display:none}
+.haplar button{flex:none;min-height:44px;padding:0 17px;border-radius:22px;background:var(--yumusak);font-weight:600}
+.haplar [aria-pressed=true]{background:var(--dolu);color:var(--dolu-yazi)}
+#durum-tuval{display:block;margin:12px auto;max-width:100%;max-height:42dvh;border-radius:16px}
+#durum-tuval[hidden]{display:none}
+#d-durum .dugme{width:100%}
+#ayet-kaydet[aria-pressed=true]{background:var(--dolu);color:var(--dolu-yazi)}
+.cuma{padding:16px 0;border-bottom:1px solid var(--cizgi)}
+.cuma-ust{display:flex;justify-content:space-between;align-items:center}
+.cuma-ust b{font-size:18px;font-weight:600}
+.cuma .yumusak{margin-top:10px}
 #kisayol{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;margin:12px calc(var(--kenar)*-1);padding:0 var(--kenar)}
 #kisayol::-webkit-scrollbar{display:none}
 #kisayol button{flex:none}
@@ -275,7 +304,7 @@ input::placeholder{color:var(--soluk)}
 #dalga-metin{min-height:3em;margin-bottom:8px;font-size:17px}
 
 /* Daha */
-.izgara{display:grid;grid-template-columns:1fr 1fr;margin:0 calc(var(--kenar)*-1);max-width:none!important}
+.izgara{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);margin:0 calc(var(--kenar)*-1);max-width:none!important}
 .izgara button{display:grid;grid-template-columns:auto 1fr;gap:1px 11px;align-content:center;text-align:left;min-height:94px;padding:12px 10px 12px var(--kenar);border-bottom:1px solid var(--cizgi)}
 .izgara button:nth-child(odd){border-right:1px solid var(--cizgi)}
 .izgara button:nth-child(even){padding:12px var(--kenar) 12px 16px}
@@ -376,7 +405,7 @@ tr.bugun td{color:var(--amber);font-weight:600}
   #vakitler li[data-id=gunes]:not([data-simdi]){flex-grow:.7}
   #vakitler li[data-simdi]{flex-grow:1.35}
   nav{justify-content:center;grid-template-columns:repeat(6,104px)}
-  .izgara{grid-template-columns:repeat(4,1fr)}
+  .izgara{grid-template-columns:repeat(4,minmax(0,1fr))}
   .izgara button,.izgara button:nth-child(even){padding:16px var(--kenar);border-right:1px solid var(--cizgi)}
   #kible .baslik h2{min-height:0}
   .kaydir{padding-inline:max(var(--kenar),calc(50vw - 340px))}
@@ -389,3 +418,4 @@ tr.bugun td{color:var(--amber);font-weight:600}
 @media (max-width:374px){#eylem button{font-size:15px;padding:0 10px}#kildim:not([hidden])+#liste-ac{padding:0 14px}}
 @media (max-width:359px){nav button{font-size:12px}}
 @media (prefers-reduced-motion:reduce){*,::before,::after{animation:none!important;transition:none!important}}
+@media (max-width:374px){[data-yazi=buyuk] #ozet span{font-size:14px}[data-yazi=buyuk] #ozet time{font-size:15.5px}.izgara b{font-size:15.5px}.izgara button{column-gap:8px}}

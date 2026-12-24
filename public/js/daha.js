@@ -5,6 +5,8 @@ import { AYETLER } from './ayet.js';
 
 const KAZA = [...NAMAZ, ['vitir', 'Vitir'], ['oruc', 'Oruç']];
 
+export const gununAyeti = (yer, n = 0) => AYETLER[(Math.floor((gunBasi(Date.now(), yer.tz) + GUN / 2) / GUN) + n) % AYETLER.length];
+
 export function dahaKur({ $, el, oku, yaz, al, ileti, kildiDegisti }) {
   const takip = oku('takip', { gunler: {}, kaza: {}, oruc: {}, gecildi: '' });
   const kaydet = () => yaz('takip', takip);
@@ -61,7 +63,7 @@ export function dahaKur({ $, el, oku, yaz, al, ileti, kildiDegisti }) {
   }
 
   function ayetYaz() {
-    const { yer } = al(), a = AYETLER[Math.floor((gunBasi(Date.now(), yer.tz) + GUN / 2) / GUN) % AYETLER.length];
+    const { yer } = al(), a = gununAyeti(yer);
     $('ayet').replaceChildren(
       el('p', { className: 'ayet-ar', lang: 'ar', dir: 'rtl', textContent: a.ar }),
       el('p', { textContent: a.anlam }),

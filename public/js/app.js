@@ -1,15 +1,16 @@
-import { VAKITLER, gunVakitleri, saat, gunes, hicri, gelecekGunler, parcalar, gunBasi, namazAni, GUN } from './vakit.js';
-import { SUNNETLER, simdikiler } from './sunnet.js';
+import { VAKITLER, gunVakitleri, saat, gunes, hicri, gelecekGunler, DINI_GUNLER, parcalar, gunBasi, namazAni, GUN } from './vakit.js';
+import { SUNNETLER, simdikiler, gunBilgisi, gununSunneti } from './sunnet.js';
 import { sunnetKur } from './sunnetsayfa.js';
 import { VARSAYILAN, NAMAZ, ONCE, siradaki, gerekli, gunAdi } from './hatirlat.js';
 import { SUNUCU } from './ayar.js';
-import { dahaKur } from './daha.js';
+import { dahaKur, gununAyeti } from './daha.js';
 import { kuranKur } from './kuran.js';
 import { dalgaKur, dalgaCumlesi } from './dalga.js';
 import { denizKur } from './deniz.js';
 import { ILLER } from './iller.js';
 import { sahneKur } from './sahne.js';
 import { kibleKur } from './kible.js';
+import { durumKur, tebrik } from './durum.js';
 import { zikirKur } from './zikir.js';
 
 const $ = id => document.getElementById(id);
@@ -186,6 +187,12 @@ function notYaz() {
     n.replaceChildren(el('b', { textContent: `${d.w.ad} ezanı şu an ${d.il} ilinde` }), `, sana ${Math.round(d.kalan / 60000)} dk var`);
     return;
   }
+  const cuma = cumaBul();
+  if (cuma.i === 0 && simdi < cuma.g.v.ogle && simdi > cuma.g.v.gunes) {
+    notHedef = 'cuma';
+    n.replaceChildren(el('b', { textContent: 'Bugün cuma' }), `, vakit ${saat(cuma.g.v.ogle, yer.tz)}. Hazırlık için dokun`);
+    return;
+  }
   const acik = simdikiler(yer, simdi).find(x => x.s.grup !== 'oruc' && x.bitis - simdi > 60000 && x.bitis - x.bas < 7 * 3600000);
   if (acik) {
     notHedef = 'sunnet';
@@ -305,15 +312,15 @@ function git(ad, ek) {
   if (ad === 'zikir') zikir.ac(ek);
   if (ad === 'sunnet') sunnet.ac();
   if (ad === 'kuran') kuran.ac();
-  if (ad === 'daha') { daha.ac(); const g = gelecekGunler(Date.now(), yer.tz)[0]; $('takvim-ozet').textContent = g ? (g.kalan ? `${g.ad} ${g.kalan} gün sonra` : `Bugün ${g.ad}`) : '30 günlük vakitler'; hatirlatOzet(); dalgaOzet(); }
+  if (ad === 'daha') { daha.ac(); const c = cumaBul(); $('cuma-ozet').textContent = `${cumaNe(c.i)}, ${saat(c.g.v.ogle, yer.tz)}`; const g = gelecekGunler(Date.now(), yer.tz)[0]; $('takvim-ozet').textContent = g ? (g.kalan ? `${g.ad} ${g.kalan} gün sonra` : `Bugün ${g.ad}`) : '30 günlük vakitler'; hatirlatOzet(); dalgaOzet(); }
   yerles();
 }
 document.querySelectorAll('[data-git]').forEach(b => { b.onclick = () => git(b.dataset.git); });
-$('not').onclick = () => (notHedef === 'hatirlat' ? hatirlatAc() : notHedef === 'dalga' ? dalgaPencere.ac() : notHedef === 'sunnet' ? git('sunnet') : notHedef === 'takip' ? $('ac-kaza').click() : takvimAc());
+$('not').onclick = () => (notHedef === 'hatirlat' ? hatirlatAc() : notHedef === 'cuma' ? cumaAc() : notHedef === 'dalga' ? dalgaPencere.ac() : notHedef === 'sunnet' ? git('sunnet') : notHedef === 'takip' ? $('ac-kaza').click() : takvimAc());
 
 /* Sünnetler */
 const sunnet = sunnetKur({
-  $, el, oku, yaz, git, al: () => ({ yer }), hatirlaticiAcik: id => tercih.sunnet.includes(id),
+  $, el, oku, yaz, git, durum: x => durum.ac(x), al: () => ({ yer }), hatirlaticiAcik: id => tercih.sunnet.includes(id),
   hatirlatici(id) {
     const ac = !tercih.sunnet.includes(id);
     tercih.sunnet = tercih.sunnet.filter(x => x !== id); if (ac) tercih.sunnet.push(id);
@@ -543,9 +550,58 @@ document.addEventListener('visibilitychange', () => { if (gorunum.ekran) ekranTu
 for (const [id, ad, sonra] of [['h-ezan', 'ezan'], ['h-ekran', 'ekran', ekranTut]]) $(id).onchange = e => { gorunum[ad] = e.target.checked; yaz('gorunum', gorunum); sonra?.(); };
 
 /* Kur'an, ezan dalgası, deniz sesi, mahya */
-const kuran = kuranKur({ $, el, oku, yaz, ileti });
+const kuran = kuranKur({
+  $, el, oku, yaz, ileti, durum: x => durum.ac(x), bugun: () => gunAdi(Date.now(), yer.tz),
+  // Hatim için: Ramazan'a ya da Ramazan'daysak bayrama kalan gün
+  ramazan() {
+    const orta = gunBasi(Date.now(), yer.tz) + GUN / 2, icinde = hicri(orta, yer.tz).ay === 9; let n = 1;
+    while (n < 400 && (hicri(orta + n * GUN, yer.tz).ay === 9) === icinde) n++;
+    return { gun: n, ad: icinde ? 'Ramazan bitene kadar' : 'Ramazan’a kadar' };
+  }
+});
 const dalgaPencere = dalgaKur({ $, sakin, al: () => ({ yer }) });
 const deniz = denizKur();
+/* Cuma */
+function cumaBul() {
+  const orta = gunBasi(Date.now(), yer.tz) + GUN / 2;
+  for (let i = 0; i < 8; i++) { const g = gunBilgisi(yer, orta + i * GUN); if (g.haftaGunu === 5 && g.v.aksam > Date.now()) return { g, i }; }
+}
+const cumaNe = i => (i === 0 ? 'Bugün' : i === 1 ? 'Yarın' : i === 7 ? 'Haftaya cuma' : `${i} gün sonra`);
+function cumaAc() {
+  const { g, i } = cumaBul(), s = an => saat(an, yer.tz);
+  $('cuma-vakit').textContent = `${cumaNe(i)}, vakit ${s(g.v.ogle)} saatinde girer.`;
+  const git_ = { kehf: ['Kehf suresini aç', () => { git('kuran'); kuran.sureAc(18); }], salavat: ['Salavat çek', () => git('zikir', 'salavat')] };
+  $('cuma-liste').replaceChildren(...SUNNETLER.filter(x => x.grup === 'cuma').map(x => {
+    const k = el('div', { className: 'cuma' }, el('div', { className: 'cuma-ust' }, el('b', { textContent: x.ad }), anahtar(x.id, x.ad)), el('p', { textContent: x.ne }), el('p', { className: 'kaynak', textContent: x.kaynak }));
+    if (x.id === 'icabet') k.children[1].append(` ${cumaNe(i)} ${s(g.v.aksam - 3600000)} ile ${s(g.v.aksam)} arası.`);
+    if (git_[x.id]) { const b = el('button', { type: 'button', className: 'yumusak', textContent: git_[x.id][0] }); b.onclick = () => { $('d-cuma').close(); git_[x.id][1](); }; k.append(b); }
+    return k;
+  }));
+  $('d-cuma').showModal();
+}
+$('ac-cuma').onclick = cumaAc; $('cuma-durum').onclick = () => durum.ac('cuma');
+
+/* Durum görselleri */
+function ozelGun() {
+  const p = parcalar(Date.now(), yer.tz), b = Date.UTC(p.year, p.month - 1, p.day) / GUN;
+  // Bayram günleri boyunca (Ramazan 3, Kurban 4 gün) bayram mesajı öne gelir.
+  return DINI_GUNLER.find(g => g.gun < b && b - g.gun < ({ 'Ramazan Bayramı': 3, 'Kurban Bayramı': 4 }[g.ad] || 0)) || DINI_GUNLER.find(g => g.gun >= b);
+}
+const durum = durumKur({
+  $, el, oku, yaz, ileti,
+  kaynaklar() {
+    const p = parcalar(Date.now(), yer.tz), b = Date.UTC(p.year, p.month - 1, p.day) / GUN, g = ozelGun(), cuma = cumaBul();
+    const soz = (n, baslik) => { const a = gununAyeti(yer, n); return { baslik, ar: a.ar, metin: a.anlam, kaynak: `${a.sure} ${a.no}${a.bolum ? ' (bir bölümü)' : ''}, kısa anlamı` }; };
+    const l = [
+      { id: 'cuma', ad: 'Cuma', uzak: cuma.i, cok: true, kart: n => soz(n, 'Hayırlı cumalar') },
+      ...(g ? [{ id: 'ozel', ad: g.ad, uzak: Math.max(0, g.gun - b) - .5, cok: true, kart: n => soz(n, tebrik(g.ad)) }] : []),
+      { id: 'ayet', ad: 'Günün ayeti', uzak: 1.5, cok: true, kart: n => soz(n) },
+      { id: 'sunnet', ad: 'Günün sünneti', uzak: 1.6, kart: () => { const s = gununSunneti(gunBilgisi(yer, gunBasi(Date.now(), yer.tz) + GUN / 2)); return { baslik: s.ad, metin: s.ne, kaynak: s.kaynak }; } }
+    ];
+    return l.sort((x, y) => x.uzak - y.uzak);
+  }
+});
+$('ac-durum').onclick = () => durum.ac();
 $('ac-dalga').onclick = () => dalgaPencere.ac();
 $('deniz-ses').onclick = async () => { const a = await deniz.degistir(); $('deniz-ses').setAttribute('aria-pressed', a); $('deniz-ozet').textContent = a ? 'Çalıyor, susturmak için dokun' : 'Dinlemek için dokun'; };
 function dalgaOzet() {
@@ -636,7 +692,9 @@ const BICIM = {
   tercih2: d => Array.isArray(d.vakit) && Array.isArray(d.sunnet) && ONCE.includes(d.once), gorunum: nesne,
   takip: d => diziler(d.gunler) && sayilar(d.kaza) && diziler(d.oruc), sunnet: d => diziler(d.gunler),
   zikir: d => sayilar(d.sayilar) && (!d.ozel || (typeof d.ozel.ad === 'string' && Number.isFinite(d.ozel.hedef))),
-  kuran: d => d.son == null || (Array.isArray(d.son) && d.son.length === 2 && d.son.every(Number.isInteger) && d.son[0] >= 1 && d.son[0] <= 114 && d.son[1] >= 1)
+  kuran: d => (d.son == null || (Array.isArray(d.son) && d.son.length === 2 && d.son.every(Number.isInteger) && d.son[0] >= 1 && d.son[0] <= 114 && d.son[1] >= 1))
+    && (d.kayit == null || (Array.isArray(d.kayit) && d.kayit.every(x => Array.isArray(x) && Number.isInteger(x[0]) && x[0] >= 1 && x[0] <= 114 && Number.isInteger(x[1]) && x[1] >= 1 && x[1] <= 286)))
+    && (d.hatim == null || (nesne(d.hatim) && (!d.hatim.bit || (Number.isInteger(d.hatim.sayfa) && d.hatim.sayfa >= 0 && d.hatim.sayfa < 604 && Number.isFinite(Date.parse(d.hatim.bit)) && nesne(d.hatim.gun)))))
 };
 $('yedek-yukle').onclick = () => $('yedek-dosya').click();
 $('yedek-dosya').onchange = async e => {
