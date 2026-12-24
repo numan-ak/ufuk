@@ -1,5 +1,6 @@
 import { VAKITLER, gunVakitleri, saat, gunes, hicri, gelecekGunler, parcalar, gunBasi, namazAni, GUN } from './vakit.js';
-import { SUNNETLER, HER_AN, simdikiler, gunBilgisi, gununSunneti } from './sunnet.js';
+import { SUNNETLER, simdikiler } from './sunnet.js';
+import { sunnetKur } from './sunnetsayfa.js';
 import { VARSAYILAN, NAMAZ, ONCE, siradaki, gerekli, gunAdi } from './hatirlat.js';
 import { SUNUCU } from './ayar.js';
 import { dahaKur } from './daha.js';
@@ -160,6 +161,7 @@ function vakitYaz() {
   const sn = bugun.v.find(v => v.an > simdi) || bugun.yarin[0];
   $('mini').textContent = `${ramazan && sn.id === 'aksam' ? 'İftara' : sn.yonelme} ${sureYaz(sn.an - simdi).replace(' saat', ' sa').replace(' dakika', ' dk')}`;
   if (bakis == null) satirDurum();
+  document.documentElement.toggleAttribute('data-gece', gunes(simdi, yer.lat, yer.lng).yukseklik < -4);
   for (const li of [...$('vakitler').children, ...$('ozet').children]) li.toggleAttribute('data-secili', li.dataset.id === suanki);
   gunesYaz();
   if (mahyaDk !== Math.floor(simdi / 60000) || bakis != null) { mahyaDk = Math.floor(simdi / 60000); sahne.s.mahya = mahyaBul(bakis ?? simdi); }
@@ -284,7 +286,7 @@ function yerles() {
 
 /* Sekmeler */
 const SEKMELER = ['vakit', 'kuran', 'zikir', 'kible', 'daha', 'sunnet'];
-const BASLIK = { kuran: 'Kur’an', zikir: 'Zikir', daha: 'Menü' };
+const BASLIK = { kuran: 'Kur’an', sunnet: 'Sünnet', zikir: 'Zikir', daha: 'Menü' };
 function git(ad, ek) {
   if (!SEKMELER.includes(ad)) return;
   if (sekme === 'kible') kible.kapat();
@@ -293,54 +295,36 @@ function git(ad, ek) {
   sekme = ad; document.body.dataset.sekme = ad;
   for (const s of SEKMELER) $(s).hidden = s !== ad;
   document.querySelectorAll('nav [data-git]').forEach(b => {
-    const bu = b.dataset.git === (ad === 'sunnet' ? 'daha' : ad);
+    const bu = b.dataset.git === ad;
     bu ? b.setAttribute('aria-current', 'page') : b.removeAttribute('aria-current');
   });
   $('yer').hidden = ad !== 'vakit' && ad !== 'kible'; $('tarih').hidden = ad !== 'vakit'; $('mini').hidden = ad === 'vakit';
-  $('menuye').hidden = ad !== 'sunnet'; $('bolum').hidden = !BASLIK[ad]; $('bolum').textContent = BASLIK[ad] || '';
+  $('bolum').hidden = !BASLIK[ad]; $('bolum').textContent = BASLIK[ad] || '';
   history.replaceState(null, '', ad === 'vakit' ? location.pathname : '#' + ad);
   if (ad === 'kible') kible.ac();
   if (ad === 'zikir') zikir.ac(ek);
-  if (ad === 'sunnet') sunnetYaz();
+  if (ad === 'sunnet') sunnet.ac();
   if (ad === 'kuran') kuran.ac();
-  if (ad === 'daha') { daha.ac(); const ac = simdikiler(yer, Date.now())[0], g = gelecekGunler(Date.now(), yer.tz)[0]; $('sunnet-ozet').textContent = ac ? `Şimdi: ${ac.s.ad}` : 'Vaktine göre, kaynağıyla'; $('takvim-ozet').textContent = g ? (g.kalan ? `${g.ad} ${g.kalan} gün sonra` : `Bugün ${g.ad}`) : '30 günlük vakitler'; hatirlatOzet(); dalgaOzet(); }
+  if (ad === 'daha') { daha.ac(); const g = gelecekGunler(Date.now(), yer.tz)[0]; $('takvim-ozet').textContent = g ? (g.kalan ? `${g.ad} ${g.kalan} gün sonra` : `Bugün ${g.ad}`) : '30 günlük vakitler'; hatirlatOzet(); dalgaOzet(); }
   yerles();
 }
 document.querySelectorAll('[data-git]').forEach(b => { b.onclick = () => git(b.dataset.git); });
 $('not').onclick = () => (notHedef === 'hatirlat' ? hatirlatAc() : notHedef === 'dalga' ? dalgaPencere.ac() : notHedef === 'sunnet' ? git('sunnet') : notHedef === 'takip' ? $('ac-kaza').click() : takvimAc());
 
 /* Sünnetler */
-const GRUP = { gunluk: 'Her gün', cuma: 'Cuma günü', oruc: 'Nafile oruçlar', ozel: 'Ramazan ve bayram' };
+const sunnet = sunnetKur({
+  $, el, oku, yaz, git, al: () => ({ yer }), hatirlaticiAcik: id => tercih.sunnet.includes(id),
+  hatirlatici(id) {
+    const ac = !tercih.sunnet.includes(id);
+    tercih.sunnet = tercih.sunnet.filter(x => x !== id); if (ac) tercih.sunnet.push(id);
+    tercihKaydet(); if (ac && !abonelikVar) hatirlatAc();
+  }
+});
 function anahtar(id, ad) {
   const i = el('input', { type: 'checkbox', checked: tercih.sunnet.includes(id) });
   i.setAttribute('role', 'switch'); i.setAttribute('aria-label', `${ad} hatırlatıcısı`);
-  i.onchange = () => {
-    tercih.sunnet = tercih.sunnet.filter(x => x !== id);
-    if (i.checked) tercih.sunnet.push(id);
-    tercihKaydet();
-    if (i.checked && !abonelikVar) { hatirlatAc(); }
-  };
+  i.onchange = () => { tercih.sunnet = tercih.sunnet.filter(x => x !== id); if (i.checked) tercih.sunnet.push(id); tercihKaydet(); };
   return el('label', { className: 'anahtar' }, i);
-}
-function satir(s, { sure, sw = true } = {}) {
-  const k = el('article', { className: 's' }, el('h4', { textContent: s.ad }));
-  if (sure || s.ne_zaman) k.append(el('p', { className: 'sure', textContent: sure || s.ne_zaman }));
-  k.append(el('p', { textContent: s.ne }), el('p', { className: 'kaynak', textContent: s.kaynak }));
-  if (s.zikir) { const b = el('button', { type: 'button', className: 'git', textContent: 'Zikirmatikte aç' }); b.onclick = () => git('zikir', s.zikir); k.append(b); }
-  if (sw && s.id) k.append(anahtar(s.id, s.ad));
-  return k;
-}
-function sunnetYaz() {
-  const simdi = Date.now(), acik = simdikiler(yer, simdi);
-  const kisa = b => (b - simdi > 20 * 3600000 ? new Intl.DateTimeFormat('tr', { timeZone: yer.tz, day: 'numeric', month: 'long' }).format(b) + ' akşamına kadar' : `${saat(b, yer.tz)} saatine kadar`);
-  const gunun = gununSunneti(gunBilgisi(yer, simdi));
-  $('sunnet-simdi').replaceChildren(
-    ...acik.map(({ s, bitis }) => satir(s, { sure: kisa(bitis) })),
-    satir({ ...gunun, id: 'gunun' }, { sure: 'Günün sünneti' }));
-  const kutu = [];
-  for (const [g, ad] of Object.entries(GRUP)) kutu.push(el('h3', { textContent: ad }), ...SUNNETLER.filter(s => s.grup === g && !acik.some(a => a.s === s)).map(s => satir(s)));
-  kutu.push(el('h3', { textContent: 'Günün her anında' }), ...HER_AN.filter(s => s !== gunun).map(s => satir(s)));
-  $('sunnet-hepsi').replaceChildren(...kutu.filter((x, i) => !(x.tagName === 'H3' && kutu[i + 1]?.tagName !== 'ARTICLE')));
 }
 
 /* Pencereler */
@@ -360,7 +344,7 @@ function illeriYaz() {
 function yerSec(y) {
   yer = { ad: y.ad, lat: y.lat, lng: y.lng, tz: y.tz }; yaz('yer', yer);
   $('d-yer').close(); bakis = null; clearTimeout(bakisSon); cancelAnimationFrame(kayma);
-  gunuKur(); vakitYaz(); notYaz(); kible.yenile(); if (sekme === 'sunnet') sunnetYaz(); if (sekme === 'daha') daha.ac(); yerles(); esitle(); kur();
+  gunuKur(); vakitYaz(); notYaz(); kible.yenile(); if (sekme === 'sunnet') sunnet.ac(); if (sekme === 'daha') daha.ac(); yerles(); esitle(); kur();
 }
 $('yer').onclick = () => { $('il-ara').value = ''; $('konum-durum').textContent = ''; illeriYaz(); $('d-yer').showModal(); };
 $('il-ara').oninput = illeriYaz;
@@ -471,7 +455,7 @@ function hatirlatAc() {
   if (!$('d-hatirlat').open) $('d-hatirlat').showModal();
 }
 $('ac-hatirlat').onclick = hatirlatAc;
-$('d-hatirlat').addEventListener('close', () => { sesSus(); if (sekme === 'sunnet') sunnetYaz(); notYaz(); });
+$('d-hatirlat').addEventListener('close', () => { sesSus(); if (sekme === 'sunnet') sunnet.ac(); notYaz(); });
 $('h-once').onchange = e => { tercih.once = +e.target.value; tercihKaydet(); };
 
 /* Ezan: ses/ezan.mp3 ve ses/ezan-sabah.mp3 dosyaları varsa çalınır, yoksa kısa bir ney ya da tını sesi */
@@ -592,7 +576,7 @@ if (gorunum.ekran) ekranTut();
 daha.bekleyenler().then(() => { vakitYaz(); kur(); ezanBak(); });
 fetch(TABAN + 'api/anahtar').then(r => { sunucuVar = r.ok; }, () => { sunucuVar = false; });
 setInterval(() => { if (document.hidden) return; notYaz(); kible.yenile(); if (sekme === 'vakit') seritYaz(); if (sakin || gorunum.arka === 'sade') sahne.yenile(); }, 30000);
-document.addEventListener('visibilitychange', () => { if (!document.hidden) { vakitYaz(); notYaz(); if (sekme === 'sunnet') sunnetYaz(); if (sekme === 'daha') daha.ac(); daha.bekleyenler().then(vakitYaz); kur(); ezanBak(); } });
+document.addEventListener('visibilitychange', () => { if (!document.hidden) { vakitYaz(); notYaz(); if (sekme === 'sunnet') sunnet.ac(); if (sekme === 'daha') daha.ac(); daha.bekleyenler().then(vakitYaz); kur(); ezanBak(); } });
 try { if (!localStorage.getItem('ufuk.yer')) { yaz('yer', yer); $('yer').click(); } } catch { /* gizli pencere */ }
 
 window.ufukHazir = true;

@@ -1,3 +1,5 @@
+import { gununAkisi } from '../public/js/sunnetsayfa.js';
+import { taneSayisi } from '../public/js/zikir.js';
 import { gunAdi } from '../public/js/hatirlat.js';
 import { namazAni } from '../public/js/vakit.js';
 import test from 'node:test';
@@ -101,4 +103,18 @@ test('gece yarısından sonra imsağa kadar namaz günü dündür', () => {
   assert.equal(g('2026-12-25T06:40:00+03:00'), '2026-12-24');
   assert.equal(g('2026-12-25T06:55:00+03:00'), '2026-12-25');
   assert.equal(g('2026-12-25T23:59:00+03:00'), '2026-12-25');
+});
+
+test('günün sünnet akışı imsaktan imsağa sıralıdır, cuma ve oruç günleri doğru girer', () => {
+  const yer = { lat: 41.0082, lng: 28.9784, tz: 'Europe/Istanbul' }, ids = t => gununAkisi(yer, Date.parse(t)).map(x => x.s.id);
+  const per = ids('2026-12-24T16:00:00+03:00'), cum = ids('2026-12-25T16:00:00+03:00');
+  assert.ok(per.includes('pazartesi') && !per.includes('kehf') && per.includes('teheccud'));
+  assert.ok(cum.includes('kehf') && cum.includes('icabet') && !cum.includes('pazartesi'));
+  assert.deepEqual(ids('2026-12-25T02:00:00+03:00'), per);
+  const l = gununAkisi(yer, Date.parse('2027-02-20T12:00:00+03:00'));
+  assert.ok(l.some(x => x.s.id === 'iftar') && l.every((x, i) => !i || x.bas >= l[i - 1].bas));
+});
+
+test('halka tesbih hedefi tam turlara böler', () => {
+  assert.deepEqual([33, 100, 0, 99, 10].map(taneSayisi), [33, 50, 33, 50, 10]);
 });

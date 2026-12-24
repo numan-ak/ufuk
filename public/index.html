@@ -32,6 +32,9 @@
 <symbol id="i-cami" viewBox="0 0 24 24"><path d="M3 20.500h18M5 20.500v-6h11v6M5.5 14.500c0-3.5 5-4.5 5-7 0 2.5 5 3.5 5 7M19 20.500V7l-1-1.5 1-2.5 1 2.5-1 1.500M9 20.500v-2.500a1.5 1.5 0 0 1 3 0v2.5"/></symbol>
 <symbol id="i-dalga" viewBox="0 0 24 24"><circle cx="5" cy="12" r="1.5" fill="currentColor"/><path d="M9 8a6.5 6.5 0 0 1 0 8M13 5.500a11 11 0 0 1 0 13M17 3.500a16 16 0 0 1 0 17"/></symbol>
 <symbol id="i-deniz" viewBox="0 0 24 24"><path d="M2.5 9c3 0 3-2 6.3-2s3.3 2 6.4 2 3.3-2 6.3-2M2.5 14c3 0 3-2 6.3-2s3.3 2 6.4 2 3.3-2 6.3-2M2.5 19c3 0 3-2 6.3-2s3.3 2 6.4 2 3.3-2 6.3-2"/></symbol>
+<symbol id="i-geri2" viewBox="0 0 24 24"><path d="M8 5 4 9l4 4M4 9h10a5.5 5.5 0 0 1 0 11H9"/></symbol>
+<symbol id="i-sifir" viewBox="0 0 24 24"><path d="M19.5 12a7.5 7.5 0 1 1-2.3-5.400M19.5 3.500v4h-4"/></symbol>
+<symbol id="i-ses" viewBox="0 0 24 24"><path d="M4 9.500v5h3.500L12 18.500v-13L7.5 9.500zM15.5 9a4.2 4.2 0 0 1 0 6M18 6.500a8 8 0 0 1 0 11"/></symbol>
 <symbol id="i-geri" viewBox="0 0 24 24"><path d="M14.5 5.5 8 12l6.5 6.5"/></symbol>
 <symbol id="i-ileri" viewBox="0 0 24 24"><path d="M9.5 5.5 16 12l-6.5 6.5"/></symbol>
 </defs></svg>
@@ -40,7 +43,6 @@
 <header>
   <button id="yer" type="button" aria-label="Bulunduğun yeri değiştir"><svg class="ik" aria-hidden="true"><use href="#i-yer"/></svg><span id="yer-ad">İstanbul</span></button>
   <button id="tarih" type="button" aria-label="Takvimi aç"><span><span id="tarih-miladi"></span><span id="tarih-hicri"></span></span><svg class="ik" aria-hidden="true"><use href="#i-takvim"/></svg></button>
-  <button id="menuye" type="button" data-git="daha" hidden><svg class="ik" aria-hidden="true"><use href="#i-geri"/></svg>Menü</button>
   <h1 id="bolum" hidden></h1>
   <button id="mini" type="button" data-git="vakit" hidden></button>
 </header>
@@ -74,24 +76,30 @@
   </section>
 
   <section id="zikir" aria-label="Zikir" hidden>
-    <div id="zikir-sec" role="group" aria-label="Zikir seç"></div>
+    <button id="zikir-ac" type="button" aria-haspopup="dialog"><span></span><svg class="ik" aria-hidden="true"><use href="#i-geri"/></svg></button>
     <button id="cek" type="button" aria-label="Çek">
-      <span id="zikir-arapca" lang="ar" dir="rtl"></span><span id="zikir-ad"></span>
-      <span id="sayi">0</span><span id="zikir-yol" aria-hidden="true"></span><span id="hedef-sayi"></span>
-      <canvas id="tesbih"></canvas>
+      <span id="zikir-arapca" lang="ar" dir="rtl"></span>
+      <span id="halka"><canvas id="tesbih"></canvas><span id="sayi">0</span><span id="hedef-sayi"></span></span>
+      <span id="zikir-ad"></span><span id="zikir-anlam"></span>
+      <span id="zikir-yol" aria-hidden="true"></span>
     </button>
     <div class="zikir-ayak">
-      <button id="zikir-geri" class="yazi-dugme" type="button">Geri al</button>
-      <button id="zikir-sifir" class="yazi-dugme" type="button">Sıfırla</button>
-      <button id="zikir-ses" class="yazi-dugme" type="button" aria-pressed="false">Ses kapalı</button>
+      <button id="zikir-geri" type="button"><svg class="ik" aria-hidden="true"><use href="#i-geri2"/></svg><span>Geri al</span></button>
+      <button id="zikir-sifir" type="button"><svg class="ik" aria-hidden="true"><use href="#i-sifir"/></svg><span>Sıfırla</span></button>
+      <button id="zikir-ses" type="button" aria-pressed="false"><svg class="ik" aria-hidden="true"><use href="#i-ses"/></svg><span>Sessiz</span></button>
+      <button id="zikir-karanlik" type="button"><svg class="ik" aria-hidden="true"><use href="#i-ay"/></svg><span>Karanlık</span></button>
     </div>
   </section>
 
   <section id="sunnet" aria-label="Sünnet" hidden>
     <div class="kaydir">
-      <h2 id="sunnet-baslik">Şu an yapılabilecekler</h2>
+      <div class="dal-kutu"><div id="dal"></div><h2 id="dal-yazi"></h2><p id="dal-alt"></p></div>
+      <h3>Şimdi</h3>
       <div id="sunnet-simdi"></div>
-      <div id="sunnet-hepsi"></div>
+      <div id="sunnet-sonra"></div>
+      <div id="sunnet-heran"></div>
+      <div id="sunnet-gecen"></div>
+      <details id="sunnet-diger"></details>
     </div>
   </section>
 
@@ -101,15 +109,16 @@
         <button id="kaldigin" type="button" hidden></button>
         <input id="sure-ara" type="search" placeholder="Sure adı ya da 2:255" aria-label="Sure ara" autocomplete="off">
         <div id="kisayol" role="group" aria-label="Sık okunanlar"></div>
+        <div id="kuran-sec" class="sec" role="group" aria-label="Liste"><button type="button" data-liste="sure">Sureler</button><button type="button" data-liste="cuz">Cüzler</button></div>
         <ol id="sureler"></ol>
       </div>
       <div id="okuma" hidden>
-        <div class="okuma-ust"><button id="sureler-don" type="button"><svg class="ik" aria-hidden="true"><use href="#i-geri"/></svg>Sureler</button><select id="meal-sec" aria-label="Meal seç"></select><div class="boy" role="group" aria-label="Yazı boyutu"><button id="kucult" type="button" aria-label="Yazıyı küçült">A</button><button id="buyut" type="button" aria-label="Yazıyı büyüt">A</button></div></div>
-        <header class="sure-bas"><p id="sure-arapca" lang="ar" dir="rtl"></p><h2 id="sure-adi"></h2><p id="sure-bilgi"></p><button id="sure-dinle" class="cizgili" type="button">Sureyi dinle</button></header>
+        <div class="okuma-ust"><button id="sureler-don" type="button" aria-label="Sure listesine dön"><svg class="ik" aria-hidden="true"><use href="#i-geri"/></svg></button><span><b id="okuma-ad"></b><small id="okuma-yer"></small></span><button id="okuma-ayar" type="button" aria-label="Okuma ayarı">Aa</button><i></i></div>
+        <div class="sure-bas"><p id="sure-arapca" lang="ar" dir="rtl"></p><h2 id="sure-adi"></h2><p id="sure-bilgi"></p><button id="sure-dinle" class="yumusak" type="button">Sureyi dinle</button></div>
         <p id="besmele" lang="ar" dir="rtl">بِسۡمِ ٱللَّهِ ٱلرَّحۡمَٰنِ ٱلرَّحِيمِ</p>
         <div id="ayetler"></div>
         <p id="meal-kaynak" class="kaynak" role="status"></p>
-        <div class="okuma-alt"><button id="onceki" class="cizgili" type="button"></button><button id="sonraki" class="cizgili" type="button"></button></div>
+        <div class="okuma-alt"><button id="onceki" class="yumusak" type="button"></button><button id="sonraki" class="yumusak" type="button"></button></div>
       </div>
     </div>
   </section>
@@ -119,7 +128,6 @@
       <div class="izgara">
         <button type="button" id="ac-hatirlat"><svg class="ik" aria-hidden="true"><use href="#i-zil"/></svg><b>Hatırlatıcılar</b><span id="hatirlat-ozet"></span></button>
         <button type="button" id="ac-kaza"><svg class="ik" aria-hidden="true"><use href="#i-tik"/></svg><b>Namaz takibi</b><span id="kaza-ozet"></span></button>
-        <button type="button" data-git="sunnet"><svg class="ik" aria-hidden="true"><use href="#i-sunnet"/></svg><b>Sünnetler</b><span id="sunnet-ozet"></span></button>
         <button type="button" id="ac-takvim"><svg class="ik" aria-hidden="true"><use href="#i-takvim"/></svg><b>Takvim</b><span id="takvim-ozet"></span></button>
         <button type="button" id="ac-cami"><svg class="ik" aria-hidden="true"><use href="#i-cami"/></svg><b>Yakındaki camiler</b><span>Uzaklık ve yol tarifi</span></button>
         <button type="button" id="ac-ramazan"><svg class="ik" aria-hidden="true"><use href="#i-ay"/></svg><b>Ramazan</b><span id="ramazan-ozet"></span></button>
@@ -139,6 +147,7 @@
 <nav aria-label="Bölümler">
   <button type="button" data-git="vakit" aria-current="page"><svg class="ik" aria-hidden="true"><use href="#i-vakit"/></svg>Vakit</button>
   <button type="button" data-git="kuran"><svg class="ik" aria-hidden="true"><use href="#i-kuran"/></svg>Kur’an</button>
+  <button type="button" data-git="sunnet"><svg class="ik" aria-hidden="true"><use href="#i-sunnet"/></svg>Sünnet</button>
   <button type="button" data-git="zikir"><svg class="ik" aria-hidden="true"><use href="#i-zikir"/></svg>Zikir</button>
   <button type="button" data-git="kible"><svg class="ik" aria-hidden="true"><use href="#i-kible"/></svg>Kıble</button>
   <button type="button" data-git="daha"><svg class="ik" aria-hidden="true"><use href="#i-menu"/></svg>Menü</button>
@@ -216,6 +225,36 @@
 
 <div id="ileti" role="status"></div>
 <noscript>Ufuk’un çalışması için JavaScript açık olmalı.</noscript>
+<dialog id="d-zikir" aria-labelledby="d-zikir-b">
+  <form method="dialog"><h2 id="d-zikir-b" tabindex="-1" autofocus>Zikir seç</h2><button class="kapat">Kapat</button></form>
+  <p id="zikir-bugun"></p>
+  <ul id="zikir-liste"></ul>
+  <h3>Kendi zikrini ekle</h3>
+  <form id="ozel"><input id="ozel-ad" type="text" maxlength="60" placeholder="Zikrin adı" aria-label="Zikrin adı" autocomplete="off"><input id="ozel-hedef" type="number" min="0" max="9999" inputmode="numeric" placeholder="Hedef" aria-label="Hedef sayı, boş bırakılırsa sınırsız"><button class="dugme">Başla</button></form>
+</dialog>
+
+<dialog id="karanlik" aria-label="Çek">
+  <span id="karanlik-sayi">0</span>
+  <button id="karanlik-cik" type="button">Çıkmak için basılı tut</button>
+</dialog>
+
+<dialog id="d-okuma" aria-labelledby="d-okuma-b">
+  <form method="dialog"><h2 id="d-okuma-b" tabindex="-1" autofocus>Okuma ayarı</h2><button class="kapat">Kapat</button></form>
+  <div class="h"><span>Biçim</span><div class="sec" id="o-bicim" role="group" aria-label="Biçim"><button type="button" data-d="sayfa">Sayfa</button><button type="button" data-d="ayet">Mealli</button></div></div>
+  <div class="h"><span>Zemin</span><div class="sec" id="o-zemin" role="group" aria-label="Zemin"><button type="button" data-d="gece">Gece</button><button type="button" data-d="kagit">Kâğıt</button></div></div>
+  <div class="h"><span>Yazı boyutu</span><div class="sec" role="group" aria-label="Yazı boyutu"><button id="kucult" type="button" aria-label="Yazıyı küçült">A</button><button id="buyut" type="button" aria-label="Yazıyı büyüt">A</button></div></div>
+  <div class="h"><span>Meal</span><select id="meal-sec" aria-label="Meal seç"></select></div>
+</dialog>
+
+<dialog id="d-ayet" aria-labelledby="d-ayet-b">
+  <form method="dialog"><h2 id="d-ayet-b" tabindex="-1" autofocus></h2><button class="kapat">Kapat</button></form>
+  <p id="ayet-metin" class="ayet-ar" lang="ar" dir="rtl"></p>
+  <p id="ayet-meal"></p>
+  <p id="ayet-kaynak" class="kaynak"></p>
+  <div id="ayet-tefsir" class="tefsir" hidden></div>
+  <div class="ayet-alet"><button id="ayet-once" type="button" class="yumusak" aria-label="Önceki ayet"><svg class="ik" aria-hidden="true"><use href="#i-geri"/></svg></button><button id="ayet-dinle" type="button" class="yumusak">Buradan dinle</button><button id="ayet-tefsir-ac" type="button" class="yumusak">Tefsir</button><button id="ayet-sonra" type="button" class="yumusak" aria-label="Sonraki ayet"><svg class="ik" aria-hidden="true"><use href="#i-ileri"/></svg></button></div>
+</dialog>
+
 <script src="js/koru.js"></script>
 <script type="module" src="js/app.js"></script>
 </body>
