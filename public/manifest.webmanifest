@@ -1,7 +1,7 @@
 {
   "name": "Ufuk: namaz vakitleri",
   "short_name": "Ufuk",
-  "description": "Namaz vakitleri, kıble, zikir ve sünnet hatırlatıcıları. Ücretsiz ve reklamsız.",
+  "description": "Namaz vakitleri, Kur’an, sünnet, zikir ve kıble. Ücretsiz ve reklamsız.",
   "lang": "tr",
   "id": "./",
   "start_url": "./",
@@ -9,14 +9,107 @@
   "display": "standalone",
   "background_color": "#0b1030",
   "theme_color": "#0b1030",
-  "categories": ["lifestyle", "utilities"],
+  "categories": [
+    "lifestyle",
+    "utilities"
+  ],
   "icons": [
-    { "src": "simge/192.png", "sizes": "192x192", "type": "image/png" },
-    { "src": "simge/512.png", "sizes": "512x512", "type": "image/png" },
-    { "src": "simge/maske.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+    {
+      "src": "simge/192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "simge/512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    },
+    {
+      "src": "simge/maske.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
   ],
   "shortcuts": [
-    { "name": "Kıble", "url": "./#kible" },
-    { "name": "Zikir", "url": "./#zikir" }
+    {
+      "name": "Kur’an",
+      "url": "./#kuran",
+      "icons": [
+        {
+          "src": "simge/192.png",
+          "sizes": "192x192"
+        }
+      ]
+    },
+    {
+      "name": "Zikir",
+      "url": "./#zikir",
+      "icons": [
+        {
+          "src": "simge/192.png",
+          "sizes": "192x192"
+        }
+      ]
+    },
+    {
+      "name": "Kıble",
+      "url": "./#kible",
+      "icons": [
+        {
+          "src": "simge/192.png",
+          "sizes": "192x192"
+        }
+      ]
+    },
+    {
+      "name": "Sünnet",
+      "url": "./#sunnet",
+      "icons": [
+        {
+          "src": "simge/192.png",
+          "sizes": "192x192"
+        }
+      ]
+    }
+  ],
+  "dir": "ltr",
+  "orientation": "any",
+  "screenshots": [
+    {
+      "src": "ekran/vakit.jpg",
+      "sizes": "780x1688",
+      "type": "image/jpeg",
+      "label": "Güneşin yolu ve namaz vakitleri",
+      "form_factor": "narrow"
+    },
+    {
+      "src": "ekran/kuran.jpg",
+      "sizes": "780x1688",
+      "type": "image/jpeg",
+      "label": "Kur’an okuma sayfası",
+      "form_factor": "narrow"
+    },
+    {
+      "src": "ekran/sunnet.jpg",
+      "sizes": "780x1688",
+      "type": "image/jpeg",
+      "label": "Sünnetler ve zeytin dalı",
+      "form_factor": "narrow"
+    },
+    {
+      "src": "ekran/zikir.jpg",
+      "sizes": "780x1688",
+      "type": "image/jpeg",
+      "label": "Halka tesbih",
+      "form_factor": "narrow"
+    },
+    {
+      "src": "ekran/genis.jpg",
+      "sizes": "1280x800",
+      "type": "image/jpeg",
+      "label": "Masaüstü görünümü",
+      "form_factor": "wide"
+    }
   ]
 }

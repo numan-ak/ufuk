@@ -1,6 +1,10 @@
+<img src="docs/logo.svg" width="88" alt="Ufuk logosu">
+
 # Ufuk
 
 Namaz vakitlerini gökyüzünden okuyan web uygulaması. Ücretsiz, reklamsız, üyeliksiz.
+
+**Aç ve kullan:** https://numan-ak.github.io/ufuk/ (tarayıcı menüsünden ana ekrana eklenebilir)
 
 ![Ufuk ekranları](docs/ekranlar.jpg)
 
@@ -13,6 +17,7 @@ Namaz vakitlerini gökyüzünden okuyan web uygulaması. Ücretsiz, reklamsız, 
 * **Namazı kaçırmama:** Vakit çıkmadan 30 dakika önce uyarır (süre değişir). "Kıldım" denen namaz için uyarmaz.
 * **Takip:** Son yedi günün namazları, kaza borcu, Ramazan imsakiyesi ve oruç işaretleme.
 * **Sünnet:** Günün akışına göre 18 sünnet ve her an yapılabilen 8 sünnet, hadis kaynağıyla ve hatırlatıcısıyla. Yapılan her sünnet zeytin dalında bir yaprak açar, kayıt yalnızca cihazda durur.
+* **Yedek:** Kayıtlar cihazda durur, Menü'den dosyaya yedeklenip başka telefonda geri yüklenir.
 * **Yakındaki camiler, 30 günlük takvim, dini günler, sade koyu görünüm, büyük yazı, gece kendiliğinden kısılan düğmeler.**
 
 ## Bilgisayarda çalıştırma
@@ -45,10 +50,10 @@ Namaz takibi, kaza borcu ve zikirler yalnızca cihazda durur. Bildirim açılır
 
 ## Kaynaklar
 
+* Mushaf sayfa sınırları ve cüz başlangıçları: quran-meta paketi (Hafs, 604 sayfa).
 | Ne | Kaynak |
 |---|---|
 | Kur'an metni | The Noble Quran Encyclopedia, [quran-json](https://github.com/risan/quran-json) (CC BY 4.0). Açık tenvin işaretleri Unicode karşılıklarına çevrildi |
-| Sayfa ve cüz sınırları | quran-meta paketi, Hafs, 604 sayfa |
 | Mealler | [QuranEnc.com](https://quranenc.com), değiştirilmeden, istenince alınır |
 | Kısa tefsir | Muhtasar tefsir, [tafsir_api](https://github.com/spa5k/tafsir_api), istenince alınır |
 | Geniş tefsir | Diyanet Kur'an Yolu sayfasına bağlantı |

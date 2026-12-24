@@ -577,7 +577,76 @@ daha.bekleyenler().then(() => { vakitYaz(); kur(); ezanBak(); });
 fetch(TABAN + 'api/anahtar').then(r => { sunucuVar = r.ok; }, () => { sunucuVar = false; });
 setInterval(() => { if (document.hidden) return; notYaz(); kible.yenile(); if (sekme === 'vakit') seritYaz(); if (sakin || gorunum.arka === 'sade') sahne.yenile(); }, 30000);
 document.addEventListener('visibilitychange', () => { if (!document.hidden) { vakitYaz(); notYaz(); if (sekme === 'sunnet') sunnet.ac(); if (sekme === 'daha') daha.ac(); daha.bekleyenler().then(vakitYaz); kur(); ezanBak(); } });
-try { if (!localStorage.getItem('ufuk.yer')) { yaz('yer', yer); $('yer').click(); } } catch { /* gizli pencere */ }
+/* İlk açılış: önce yer, sonra bildirim sorusu */
+try {
+  if (!localStorage.getItem('ufuk.yer')) {
+    yaz('yer', yer); $('hosgeldin').hidden = false; $('yer').click();
+    $('d-yer').addEventListener('close', () => {
+      $('hosgeldin').hidden = true;
+      if (!iosTarayici && (!destek || !sunucuVar || Notification.permission !== 'default')) return;
+      if (iosTarayici) { $('izin-metin').textContent = 'iPhone’da bildirim alabilmek için önce Ufuk’u ana ekrana eklemelisin. Nasıl yapılacağını göstereyim mi?'; $('izin-evet').textContent = 'Göster'; }
+      $('d-izin').showModal();
+    }, { once: true });
+  }
+} catch { /* gizli pencere */ }
+$('izin-hayir').onclick = () => $('d-izin').close();
+$('izin-evet').onclick = async () => {
+  $('d-izin').close();
+  if (iosTarayici) { $('d-kur').showModal(); return; }
+  gorunum.goruldu = true; yaz('gorunum', gorunum);
+  if (!abonelikVar) await $('bildirim-ac').onclick();
+  notYaz();
+};
+
+/* Ana ekrana ekleme, paylaşma, yedekleme, hakkında */
+let kurIstegi = null;
+addEventListener('beforeinstallprompt', e => { e.preventDefault(); kurIstegi = e; });
+addEventListener('appinstalled', () => { kurIstegi = null; $('kur').hidden = true; ileti('Ufuk ana ekranına eklendi.'); });
+$('kur').hidden = matchMedia('(display-mode: standalone)').matches || !!navigator.standalone;
+$('kur').onclick = async () => { if (kurIstegi) { kurIstegi.prompt(); await kurIstegi.userChoice; kurIstegi = null; } else $('d-kur').showModal(); };
+$('paylas').onclick = async () => {
+  const v = { title: 'Ufuk', text: 'Namaz vakitlerini gökyüzünden okuyan, ücretsiz ve reklamsız uygulama:', url: new URL('.', location.href).href };
+  try { if (navigator.share) await navigator.share(v); else { await navigator.clipboard.writeText(v.url); ileti('Adres kopyalandı.'); } }
+  catch (e) { if (e.name !== 'AbortError') ileti(v.url, 8000); }
+};
+$('ac-hakkinda').onclick = () => $('d-hakkinda').showModal();
+const YEDEK = ['yer', 'tercih2', 'gorunum', 'takip', 'zikir', 'sunnet', 'kuran'];
+$('ac-yedek').onclick = () => { $('yedek-onay').hidden = true; $('d-yedek').showModal(); };
+$('yedek-al').onclick = () => {
+  const veri = {}; for (const k of YEDEK) { const d = localStorage.getItem('ufuk.' + k); if (d) veri[k] = JSON.parse(d); }
+  const u = URL.createObjectURL(new Blob([JSON.stringify({ ufuk: 1, tarih: new Date().toISOString(), veri }, null, 1)], { type: 'application/json' }));
+  const a = el('a', { href: u, download: `ufuk-yedek-${gunAdi(Date.now(), yer.tz)}.json` }); a.click(); setTimeout(() => URL.revokeObjectURL(u), 10000);
+  ileti('Yedek dosyası indirildi. Güvendiğin bir yere kaydet.', 5000);
+};
+let yedekVeri = null;
+// Bozuk ya da elle değiştirilmiş bir dosya uygulamayı açılmaz hale getirmesin: yalnızca beklenen biçimdeki bölümler alınır.
+const nesne = x => !!x && typeof x === 'object' && !Array.isArray(x), diziler = x => nesne(x) && Object.values(x).every(Array.isArray), sayilar = x => nesne(x) && Object.values(x).every(Number.isFinite);
+const BICIM = {
+  yer: d => typeof d.ad === 'string' && Number.isFinite(d.lat) && Math.abs(d.lat) <= 65 && Number.isFinite(d.lng) && (() => { try { new Intl.DateTimeFormat('tr', { timeZone: d.tz }); return !!d.tz; } catch { return false; } })(),
+  tercih2: d => Array.isArray(d.vakit) && Array.isArray(d.sunnet) && ONCE.includes(d.once), gorunum: nesne,
+  takip: d => diziler(d.gunler) && sayilar(d.kaza) && diziler(d.oruc), sunnet: d => diziler(d.gunler),
+  zikir: d => sayilar(d.sayilar) && (!d.ozel || (typeof d.ozel.ad === 'string' && Number.isFinite(d.ozel.hedef))),
+  kuran: d => d.son == null || (Array.isArray(d.son) && d.son.length === 2 && d.son.every(Number.isInteger) && d.son[0] >= 1 && d.son[0] <= 114 && d.son[1] >= 1)
+};
+$('yedek-yukle').onclick = () => $('yedek-dosya').click();
+$('yedek-dosya').onchange = async e => {
+  const f = e.target.files[0]; e.target.value = ''; if (!f) return;
+  try {
+    const d = f.size < 2e6 && JSON.parse(await f.text());
+    if (d?.ufuk !== 1 || !nesne(d.veri)) throw 0;
+    yedekVeri = Object.fromEntries(YEDEK.filter(k => nesne(d.veri[k]) && BICIM[k](d.veri[k])).map(k => [k, d.veri[k]]));
+    if (!Object.keys(yedekVeri).length) throw 0;
+    const t = new Date(d.tarih);
+    $('yedek-metin').textContent = `${isNaN(t) ? 'Seçtiğin' : new Intl.DateTimeFormat('tr', { dateStyle: 'long', timeStyle: 'short' }).format(t) + ' tarihli'} yedek geri yüklenecek. Bu cihazdaki şimdiki kayıtların yerine geçer.`;
+    $('yedek-onay').hidden = false; $('yedek-evet').focus();
+  } catch { ileti('Bu dosya bir Ufuk yedeği değil.'); }
+};
+$('yedek-vazgec').onclick = () => { yedekVeri = null; $('yedek-onay').hidden = true; };
+$('yedek-evet').onclick = () => {
+  if (!yedekVeri) return;
+  for (const k of YEDEK) if (yedekVeri[k]) localStorage.setItem('ufuk.' + k, JSON.stringify(yedekVeri[k]));
+  location.reload();
+};
 
 window.ufukHazir = true;
 try { sessionStorage.removeItem('ufuk.tazele'); } catch { /* gizli pencere */ }

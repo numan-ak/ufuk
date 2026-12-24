@@ -3,12 +3,24 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Ufuk: namaz vakitleri, kıble, zikir</title>
-<meta name="description" content="Namaz vakitlerini güneşin ufuktaki yerinden okuyan, ücretsiz ve reklamsız uygulama.">
+<title>Ufuk: namaz vakitleri, Kur’an, kıble, zikir</title>
+<meta name="description" content="Namaz vakitlerini gökyüzünden oku. Kur’an, sünnet, zikir ve kıble bir arada. Ücretsiz, reklamsız, üyeliksiz.">
+<link rel="canonical" href="https://numan-ak.github.io/ufuk/">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="tr_TR">
+<meta property="og:site_name" content="Ufuk">
+<meta property="og:url" content="https://numan-ak.github.io/ufuk/">
+<meta property="og:title" content="Ufuk: namaz vakitlerini gökyüzünden oku">
+<meta property="og:description" content="Vakit, Kur’an, sünnet, zikir ve kıble bir arada. Ücretsiz, reklamsız, üyeliksiz.">
+<meta property="og:image" content="https://numan-ak.github.io/ufuk/paylas.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Ufuk uygulamasının gün batımı ekranı ve logosu">
+<meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#0b1030">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="simge/simge.svg" type="image/svg+xml">
-<link rel="apple-touch-icon" href="simge/192.png">
+<link rel="apple-touch-icon" href="simge/elma.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Ufuk">
@@ -35,6 +47,10 @@
 <symbol id="i-geri2" viewBox="0 0 24 24"><path d="M8 5 4 9l4 4M4 9h10a5.5 5.5 0 0 1 0 11H9"/></symbol>
 <symbol id="i-sifir" viewBox="0 0 24 24"><path d="M19.5 12a7.5 7.5 0 1 1-2.3-5.400M19.5 3.500v4h-4"/></symbol>
 <symbol id="i-ses" viewBox="0 0 24 24"><path d="M4 9.500v5h3.500L12 18.500v-13L7.5 9.500zM15.5 9a4.2 4.2 0 0 1 0 6M18 6.500a8 8 0 0 1 0 11"/></symbol>
+<symbol id="i-kur" viewBox="0 0 24 24"><path d="M7 2.5h10v19H7zM12 7v7M9 11.5l3 3 3-3"/></symbol>
+<symbol id="i-paylas" viewBox="0 0 24 24"><path d="M12 14.5V3M8 6.5 12 3l4 3.5M6 11H4.500v10h15V11H18"/></symbol>
+<symbol id="i-yedek" viewBox="0 0 24 24"><path d="M5 3.500h11l3.5 3.500v13.500H5zM8.5 3.500V9H15V3.500M8.5 20.500v-6H16v6"/></symbol>
+<symbol id="i-bilgi" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v5.500M12 7.500v.2"/></symbol>
 <symbol id="i-geri" viewBox="0 0 24 24"><path d="M14.5 5.5 8 12l6.5 6.5"/></symbol>
 <symbol id="i-ileri" viewBox="0 0 24 24"><path d="M9.5 5.5 16 12l-6.5 6.5"/></symbol>
 </defs></svg>
@@ -137,6 +153,12 @@
       <div id="ayet"></div>
       <div class="h"><span>Arka plan</span><select id="g-gorunum" aria-label="Arka plan"><option value="gok">Gökyüzü</option><option value="sade">Sade koyu</option></select></div>
       <div class="h"><span>Yazı boyutu</span><select id="g-yazi" aria-label="Yazı boyutu"><option value="">Normal</option><option value="buyuk">Büyük</option></select></div>
+      <div class="satirlar">
+        <button type="button" id="kur"><svg class="ik" aria-hidden="true"><use href="#i-kur"/></svg><span>Ana ekrana ekle</span></button>
+        <button type="button" id="paylas"><svg class="ik" aria-hidden="true"><use href="#i-paylas"/></svg><span>Arkadaşına gönder</span></button>
+        <button type="button" id="ac-yedek"><svg class="ik" aria-hidden="true"><use href="#i-yedek"/></svg><span>Kayıtlarını yedekle</span></button>
+        <button type="button" id="ac-hakkinda"><svg class="ik" aria-hidden="true"><use href="#i-bilgi"/></svg><span>Ufuk hakkında ve gizlilik</span></button>
+      </div>
     </div>
   </section>
 </main>
@@ -154,6 +176,7 @@
 </nav>
 
 <dialog id="d-yer" aria-labelledby="d-yer-b">
+  <div id="hosgeldin" hidden><img src="simge/simge.svg" width="64" height="64" alt=""><p><b>Ufuk’a hoş geldin</b>Namaz vakitlerini gökyüzünden oku. Ücretsiz, reklamsız, üyeliksiz.</p></div>
   <form method="dialog"><h2 id="d-yer-b" tabindex="-1" autofocus>Neredesin?</h2><button class="kapat">Kapat</button></form>
   <p>Vakitler bulunduğun yere göre hesaplanır.</p>
   <button id="konum" class="dugme" type="button">Konumumu kullan</button>
@@ -225,6 +248,56 @@
 
 <div id="ileti" role="status"></div>
 <noscript>Ufuk’un çalışması için JavaScript açık olmalı.</noscript>
+<dialog id="d-izin" aria-labelledby="d-izin-b">
+  <form method="dialog"><h2 id="d-izin-b" tabindex="-1" autofocus>Haber vereyim mi?</h2></form>
+  <p id="izin-metin">Vakit girince ve çıkmasına 30 dakika kala bildirim gelir. Kıldım dediğin namaz için susar. İstediğin zaman değiştirebilirsin.</p>
+  <div class="yan"><button id="izin-evet" class="dugme" type="button">Evet, haber ver</button><button id="izin-hayir" class="yumusak" type="button">Şimdi değil</button></div>
+</dialog>
+
+<dialog id="d-kur" aria-labelledby="d-kur-b">
+  <form method="dialog"><h2 id="d-kur-b" tabindex="-1" autofocus>Ana ekrana ekle</h2><button class="kapat">Kapat</button></form>
+  <p>Ufuk telefonunda uygulama gibi açılır, internetsiz de çalışır.</p>
+  <h3>iPhone ve iPad</h3>
+  <p>Safari’de alttaki Paylaş düğmesine dokun, <b>Ana Ekrana Ekle</b>’yi seç. Bildirimler ancak böyle çalışır.</p>
+  <h3>Android</h3>
+  <p>Chrome’da sağ üstteki üç noktaya dokun, <b>Ana ekrana ekle</b> ya da <b>Uygulamayı yükle</b>’yi seç.</p>
+  <h3>Bilgisayar</h3>
+  <p>Chrome ya da Edge’de adres çubuğunun sağındaki yükleme simgesine tıkla.</p>
+</dialog>
+
+<dialog id="d-yedek" aria-labelledby="d-yedek-b">
+  <form method="dialog"><h2 id="d-yedek-b" tabindex="-1" autofocus>Yedekleme</h2><button class="kapat">Kapat</button></form>
+  <p>Namaz takibin, kaza borcun, zikirlerin, sünnet yaprakların ve Kur’an’da kaldığın yer yalnızca bu cihazda durur. Telefon değiştirmeden ya da tarayıcı verilerini silmeden önce yedek al.</p>
+  <div class="yan"><button id="yedek-al" class="dugme" type="button">Yedek dosyası al</button><button id="yedek-yukle" class="yumusak" type="button">Yedekten geri yükle</button></div>
+  <input id="yedek-dosya" type="file" accept="application/json,.json" hidden>
+  <div id="yedek-onay" hidden><p id="yedek-metin"></p><div class="yan"><button id="yedek-evet" class="dugme" type="button">Geri yükle</button><button id="yedek-vazgec" class="yumusak" type="button">Vazgeç</button></div></div>
+</dialog>
+
+<dialog id="d-hakkinda" aria-labelledby="d-hakkinda-b">
+  <form method="dialog"><h2 id="d-hakkinda-b" tabindex="-1" autofocus>Ufuk hakkında</h2><button class="kapat">Kapat</button></form>
+  <p>Numan AK tarafından, herkes ücretsiz kullansın diye yapıldı. Reklam, üyelik, bağış ya da satış yok. Kaynak kodu herkese açık.</p>
+  <h3>Bilmen iyi olur</h3>
+  <ul class="madde">
+    <li>Vakitler Diyanet yöntemiyle telefonunda hesaplanır, resmî takvimle 1 ya da 2 dakika fark olabilir. İmsak ve iftarda resmî takvimi esas al.</li>
+    <li>Sünnet metinleri kısa özettir, hadis kaynakları altında yazar. Uygulama fetva vermez. Dini bir sorun varsa hocana ya da Diyanet’in 190 numaralı hattına sor.</li>
+    <li>Pusula metalden ve manyetik kılıftan etkilenir. Güneşe göre verilen yön daha güvenilirdir.</li>
+  </ul>
+  <h3>Gizlilik</h3>
+  <ul class="madde">
+    <li>Hesap açılmaz, reklam ve izleme kodu yoktur. Takip, kaza, zikir ve sünnet kayıtların cihazından çıkmaz.</li>
+    <li>Bildirimleri açarsan bildirim adresin, yaklaşık konumun (1 km), saat dilimin, seçimlerin ve o gün kıldım dediğin vakitler Cloudflare’deki sunucuda tutulur. Bildirimleri kapatınca silinir.</li>
+    <li>Cami ararken konumun OpenStreetMap’in arama sunucusuna gider. Meal QuranEnc’ten, tefsir jsDelivr’dan, kıraat Islamic Network’ten indirilir. Bu siteler internet adresini görür.</li>
+    <li>Sayfa GitHub Pages’te durur, GitHub ziyaretlerin teknik kaydını tutabilir.</li>
+  </ul>
+  <h3>Kaynaklar</h3>
+  <p>Kur’an metni: The Noble Quran Encyclopedia. Mealler: QuranEnc.com. Tefsir: Muhtasar. Kıraat: Mişari Raşid el Afasi. Haritadaki camiler: © OpenStreetMap katkıda bulunanlar.</p>
+  <div class="satirlar">
+    <a href="https://github.com/numan-ak/ufuk/issues" target="_blank" rel="noopener"><svg class="ik" aria-hidden="true"><use href="#i-bilgi"/></svg><span>Hata bildir ya da öneri yaz</span></a>
+    <a href="https://github.com/numan-ak/ufuk" target="_blank" rel="noopener"><svg class="ik" aria-hidden="true"><use href="#i-ileri"/></svg><span>Kaynak kodu</span></a>
+  </div>
+  <p class="kucuk">Sürüm <span id="surum">3.0.0</span></p>
+</dialog>
+
 <dialog id="d-zikir" aria-labelledby="d-zikir-b">
   <form method="dialog"><h2 id="d-zikir-b" tabindex="-1" autofocus>Zikir seç</h2><button class="kapat">Kapat</button></form>
   <p id="zikir-bugun"></p>

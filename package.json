@@ -1,6 +1,6 @@
 {
   "name": "ufuk",
-  "version": "2.0.0",
+  "version": "3.0.0",
   "description": "Gökyüzünden okunan namaz vakitleri, kıble ve zikir",
   "type": "module",
   "main": "server.js",
