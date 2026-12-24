@@ -7,7 +7,7 @@ const KAZA = [...NAMAZ, ['vitir', 'Vitir'], ['oruc', 'Oruç']];
 
 export const gununAyeti = (yer, n = 0) => AYETLER[(Math.floor((gunBasi(Date.now(), yer.tz) + GUN / 2) / GUN) + n) % AYETLER.length];
 
-export function dahaKur({ $, el, oku, yaz, al, ileti, kildiDegisti }) {
+export function dahaKur({ $, el, oku, yaz, al, ileti, kildiDegisti, ayetDurum, ayetAc }) {
   const takip = oku('takip', { gunler: {}, kaza: {}, oruc: {}, gecildi: '' });
   const kaydet = () => yaz('takip', takip);
   const bugun = () => gunAdi(namazAni(al().yer, Date.now()), al().yer.tz);
@@ -63,12 +63,12 @@ export function dahaKur({ $, el, oku, yaz, al, ileti, kildiDegisti }) {
   }
 
   function ayetYaz() {
-    const { yer } = al(), a = gununAyeti(yer);
+    const { yer } = al(), a = gununAyeti(yer), dugmeler = el('div', { className: 'yan' }), d = el('button', { type: 'button', className: 'yumusak', textContent: 'Durum yap' }), g = el('button', { type: 'button', className: 'yumusak', textContent: 'Kur’an’da aç' });
+    d.onclick = () => ayetDurum(); g.onclick = () => ayetAc(...a.yer.split('/').map(Number)); dugmeler.append(d, g);
     $('ayet').replaceChildren(
       el('p', { className: 'ayet-ar', lang: 'ar', dir: 'rtl', textContent: a.ar }),
       el('p', { textContent: a.anlam }),
-      el('p', { className: 'kaynak' }, `${a.dua ? 'Kur’an’dan dua, ' : ''}${a.sure} ${a.no}${a.bolum ? ' (ayetin bir bölümü)' : ''}. Kısa anlamıdır. `,
-        el('a', { href: `https://quran.com/${a.yer}`, target: '_blank', rel: 'noopener', textContent: 'Tamamını aç' })));
+      el('p', { className: 'kaynak' }, `${a.dua ? 'Dua, ' : ''}${a.sure} ${a.no}${a.bolum ? ' (ayetin bir bölümü)' : ''}. Kısa anlamıdır.`), dugmeler);
   }
 
   /* Kaza borcu */
@@ -114,6 +114,7 @@ export function dahaKur({ $, el, oku, yaz, al, ileti, kildiDegisti }) {
     const f = new Intl.DateTimeFormat('tr', { timeZone: yer.tz, day: 'numeric', month: 'short', weekday: 'short' });
     const uzun = new Intl.DateTimeFormat('tr', { timeZone: yer.tz, day: 'numeric', month: 'long', weekday: 'long' });
     s.textContent = r.kalan > 0 ? `İlk oruç ${uzun.format(r.gunler[0])}. ${r.kalan} gün kaldı.` : `Ramazanın ${Math.round((r.bas - r.gunler[0]) / GUN) + 1}. günü. ${orucSayisi(r)} oruç tuttun.`;
+    $('imsakiye').toggleAttribute('data-gelecek', r.kalan > 0);
     $('imsakiye').querySelector('tbody').replaceChildren(...r.gunler.map((g, i) => {
       const v = gunVakitleri(yer, g), gecti = g <= r.bas;
       const k = el('input', { type: 'checkbox', checked: (takip.oruc[r.yil] || []).includes(i + 1), disabled: !gecti });

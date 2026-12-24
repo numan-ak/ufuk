@@ -106,7 +106,7 @@ export function zikirKur({ oku, yaz, ileti, sakin }) {
       b.type = 'button'; ad.textContent = t.ad; ar.lang = 'ar'; ar.dir = 'rtl'; ar.textContent = t.adim.length > 1 ? '' : t.adim[0][0];
       const s = d.sayilar[t.id] || 0, top = toplam(t);
       alt.textContent = [t.adim.length > 1 ? '33 sübhânallah, 33 elhamdülillah, 33 Allahu ekber' : t.adim[0][3] || (top ? `Hedef ${top}` : 'Sınırsız sayar'), s && (!top || s < top) && `${s} çekildi`].filter(Boolean).join(', ');
-      b.setAttribute('aria-pressed', t.id === takim().id); b.append(ad, ar, alt);
+      b.setAttribute('aria-pressed', t.id === takim().id); b.append(ad, ...(ar.textContent ? [ar] : []), alt);
       b.onclick = () => { sec(t.id); $('d-zikir').close(); };
       const li = document.createElement('li'); li.append(b); return li;
     }));
@@ -127,6 +127,7 @@ export function zikirKur({ oku, yaz, ileti, sakin }) {
     W = k.width; if (!W) return;
     tuval.width = tuval.height = W * p; c.setTransform(p, 0, 0, p, 0, 0); ciz();
   }
+  new ResizeObserver(() => { if (acik) boyut(); }).observe($('halka'));
   const hedefKonum = () => durum().sayi;
   function ciz() {
     if (!W) return;

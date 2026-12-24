@@ -37,7 +37,7 @@ function dalCiz(kutu, n, yeni) {
   }).join('')}</svg>`;
 }
 
-export function sunnetKur({ $, el, oku, yaz, al, git, durum, hatirlatici, hatirlaticiAcik }) {
+export function sunnetKur({ $, el, oku, yaz, al, git, durum: durumYap, hatirlatici, hatirlaticiAcik }) {
   const d = oku('sunnet', { gunler: {} });
   let acikSatir = '';
   const bugun = () => gunAdi(namazAni(al().yer, Date.now()), al().yer.tz);
@@ -71,7 +71,7 @@ export function sunnetKur({ $, el, oku, yaz, al, git, durum, hatirlatici, hatirl
       if (s.ne_zaman) alet.append(el('small', { textContent: s.ne_zaman }));
     }
     if (s.zikir) { const z = el('button', { type: 'button', className: 'yumusak', textContent: 'Zikirde aç' }); z.onclick = () => git('zikir', s.zikir); alet.append(z); }
-    const p = el('button', { type: 'button', className: 'yumusak', textContent: 'Durum yap' }); p.onclick = () => durum({ ad: 'Sünnet', kart: { baslik: s.ad, metin: s.ne, kaynak: s.kaynak, yol: '#sunnet' } }); alet.append(p);
+    const p = el('button', { type: 'button', className: 'yumusak', textContent: 'Durum yap' }); p.onclick = () => durumYap({ ad: 'Sünnet', kart: { baslik: s.ad, metin: s.ne, kaynak: s.kaynak, yol: 'g/sunnet' } }); alet.append(p);
     if (alet.children.length) ic.append(alet);
     k.append(bas);
     if (isaret) {
@@ -91,6 +91,7 @@ export function sunnetKur({ $, el, oku, yaz, al, git, durum, hatirlatici, hatirl
     dalCiz($('dal'), Math.min(14, n), yeni);
     let hafta = 0; const orta = gunBasi(namazAni(yer, simdi), yer.tz) + GUN / 2;
     for (let i = 0; i < 7; i++) hafta += (d.gunler[gunAdi(orta - i * GUN, yer.tz)] || []).length;
+    $('dal').parentElement.toggleAttribute('data-bos', !n);
     $('dal-yazi').textContent = n ? `Bugün ${n} yaprak` : 'Dalın bugün boş';
     $('dal-alt').textContent = n ? (hafta > n ? `Son yedi günde ${hafta}. Yalnızca sen görürsün.` : 'Yaptığın her sünnet bir yaprak. Yalnızca sen görürsün.') : 'Bir sünnet yap, yaprağına dokun. Az da olsa devamlısı makbul.';
     const kadar = b => (b - simdi > 20 * 3600000 ? new Intl.DateTimeFormat('tr', { timeZone: yer.tz, day: 'numeric', month: 'long' }).format(b) + ' akşamına kadar' : `${st(b)} saatine kadar`);

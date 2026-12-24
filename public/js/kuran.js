@@ -45,16 +45,17 @@ export function kuranKur({ $, el, oku, yaz, ileti, bugun, ramazan, durum }) {
     await hazirla();
     const a = $('sure-ara').value.trim(), yer = a.match(/^(\d{1,3})(?:\s*[:/. ]\s*(\d{1,3}))?$/), cuz = d.liste === 'cuz' && !a;
     $('sure-ara').dataset.ayet = yer?.[2] || '';
-    $('kaldigin').hidden = !d.son || !!a; $('kisayol').hidden = !!a; $('kuran-sec').hidden = !!a; $('hatim').hidden = !!a;
+    $('kaldigin').hidden = !d.son || !!a; $('kisayol').hidden = !!a; $('kuran-sec').hidden = !!a; $('hatim').hidden = !!a || d.liste !== 'hatim';
     hatimYaz();
     for (const b of $('kuran-sec').children) b.setAttribute('aria-pressed', b.dataset.liste === d.liste);
     if (d.son) {
-      const [no, n] = d.son, i = kimlik(no, n);
-      $('kaldigin').replaceChildren(el('small', { textContent: 'Kaldığın yerden devam et' }), el('b', { textContent: `${liste[no - 1][0]}, ${n}. ayet` }), el('small', { textContent: `Sayfa ${sayfaNo(i)}, ${cuzNo(no, n)}. cüz` }), el('i'));
+      const [no, n] = d.son, i = kimlik(no, n), h = d.hatim?.bit && hatimDurum(d.hatim, bugun());
+      $('kaldigin').replaceChildren(el('small', { textContent: 'Kaldığın yerden devam et' }), el('b', { textContent: `${liste[no - 1][0]}, ${n}. ayet` }), el('small', { textContent: `Sayfa ${sayfaNo(i)}, ${cuzNo(no, n)}. cüz${h ? `. Hatimde bugün ${h.okunan} / ${h.hedef} sayfa` : ''}` }), el('i'));
       $('kaldigin').style.setProperty('--d', i / 6236);
     }
     const satir = (no, ad, alt, ar, f) => { const b = el('button', { type: 'button', className: no ? '' : 'metinli' }, el('i', { textContent: no }), el('span', {}, el('b', { textContent: ad }), el('small', { textContent: alt })), ar ? el('span', { className: 'sure-ar', lang: 'ar', textContent: ar }) : ''); b.onclick = f; return el('li', {}, b); };
     if (cuz) { $('sureler').replaceChildren(...CUZ.map(([no, n], i) => satir(i + 1, `${i + 1}. cüz`, `${liste[no - 1][0]} ${n}. ayetten, sayfa ${sayfaNo(kimlik(no, n))}`, '', () => sureAc(no, n)))); return; }
+    if (d.liste === 'hatim' && !a) { $('sureler').replaceChildren(); return; }
     if (d.liste === 'kayit' && !a) {
       $('sureler').replaceChildren(...(d.kayit.length ? d.kayit.map(([no, n]) => {
         const li = satir('', `${liste[no - 1][0]}, ${n}. ayet`, `Sayfa ${sayfaNo(kimlik(no, n))}`, '', () => sureAc(no, n).then(() => ayetAc(n)));
@@ -273,7 +274,7 @@ export function kuranKur({ $, el, oku, yaz, ileti, bugun, ramazan, durum }) {
       $('ayet-meal').replaceChildren(x.translation, ...(x.footnotes ? [el('small', { textContent: x.footnotes })] : []));
       $('ayet-kaynak').textContent = `Meal: ${m[1]}, QuranEnc.com, sürüm ${m[2]}.`;
       $('ayet-durum').disabled = false;
-      $('ayet-durum').onclick = () => durum({ ad: 'Ayet', kart: { ar: metin[n - 1], metin: x.translation.replace(/\[\d+\]/g, '').trim(), kaynak: `${s[0]}, ${n}. ayet. Meal: ${m[1]}`, yol: `?ayet=${no}:${n}` } });
+      $('ayet-durum').onclick = () => durum({ ad: 'Ayet', kart: { ar: metin[n - 1], metin: x.translation.replace(/\[\d+\]/g, '').trim(), kaynak: `${s[0]}, ${n}. ayet. Meal: ${m[1]}`, yol: `a/${no}-${n}` } });
     } catch { if (ayetNo === n) $('ayet-meal').textContent = 'Meal yüklenemedi. İnternetini kontrol edip yeniden aç.'; }
   }
   const kayitli = () => d.kayit.findIndex(([a, b]) => a === acik && b === ayetNo);

@@ -7,7 +7,6 @@ const ZEMIN = {
   seher: { ad: 'Seher', gok: [[0, '#123052'], [.6, '#3d6d86'], [1, '#efc39a']], deniz: ['#173a55', '#0c2438'], yazi: '#fff', soluk: '#e3eef2', vurgu: '#ffdfae', cami: '#173a55' },
   kagit: { ad: 'Kâğıt', gok: [[0, '#f5ecd8'], [1, '#eedfc0']], deniz: ['#dcc79c', '#d3bb8b'], yazi: '#2c2212', soluk: '#5c4c31', vurgu: '#8a5a17', cami: '#b99d68' }
 };
-export const ZEMINLER = Object.entries(ZEMIN).map(([id, z]) => [id, z.ad]);
 const METIN = 'Metin, sans-serif', ARAPCA = 'Ayet, Arapca, serif';
 
 function sar(c, metin, en) {
@@ -72,18 +71,24 @@ export function ciz(tuval, kart, zemin = 'aksam', kare = false) {
 }
 
 const TEBRIK = { 'Ramazan başlangıcı': 'Hayırlı Ramazanlar', 'Kadir Gecesi': 'Kadir Geceniz mübarek olsun', 'Kurban Bayramı arefesi': 'Arefe Gününüz mübarek olsun', 'Hicri yılbaşı': 'Hicri yılınız mübarek olsun', 'Aşure Günü': 'Aşure Gününüz mübarek olsun', 'Üç ayların başlangıcı': 'Üç aylarınız mübarek olsun' };
+/** Paylaşılan bağlantının adı: 'Miraç Kandili' için 'mirac-kandili' */
+export const kisaAd = ad => ad.toLocaleLowerCase('tr').normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/ı/g, 'i').replace(/[^a-z]+/g, '-');
 export const tebrik = ad => TEBRIK[ad] || ad.replace(/Kandili$/, 'Kandiliniz').replace(/Bayramı$/, 'Bayramınız') + ' mübarek olsun';
 
 /** kaynaklar(): [{ id, ad, kart(n) }] listesi verir. n, "Başka söz" düğmesiyle artar. */
 export function durumKur({ $, el, oku, yaz, ileti, kaynaklar }) {
   const d = oku('durum', { zemin: 'aksam', kare: false });
-  const adres = k => new URL('.' + (k.yol ? '/' + k.yol : ''), new URL('.', location.href)).href;
+  const adres = k => new URL(k.yol || '.', new URL('.', location.href)).href;
   let bag = '', liste = [], secili = null, n = 0, dosya = null, sira = 0;
   const sec = (kutu, ogeler, bu, f) => kutu.replaceChildren(...ogeler.map(([id, ad]) => { const b = el('button', { type: 'button', textContent: ad }); b.setAttribute('aria-pressed', id === bu); b.onclick = () => f(id); return b; }));
   async function goster() {
     const s = ++sira, k = secili.kart(n); dosya = null; bag = adres(k);
     sec($('durum-tur'), liste.map(x => [x.id, x.ad]), secili.id, id => { secili = liste.find(x => x.id === id); n = 0; goster(); });
-    sec($('durum-zemin'), ZEMINLER, d.zemin, id => { d.zemin = id; yaz('durum', d); goster(); });
+    $('durum-zemin').replaceChildren(...Object.entries(ZEMIN).map(([id, z]) => {
+      const b = el('button', { type: 'button', className: 'renk' }); b.setAttribute('aria-label', z.ad); b.setAttribute('aria-pressed', id === d.zemin);
+      b.style.setProperty('--z', `linear-gradient(${z.gok.map(([p, r]) => `${r} ${p * 62}%`).join(',')},${z.deniz[0]} 62%,${z.deniz[1]})`);
+      b.onclick = () => { d.zemin = id; yaz('durum', d); goster(); }; return b;
+    }));
     sec($('durum-boy'), [['0', 'Durum'], ['1', 'Kare']], d.kare ? '1' : '0', id => { d.kare = id === '1'; yaz('durum', d); goster(); });
     $('durum-tur').hidden = liste.length < 2; $('durum-baska').hidden = !secili.cok; $('durum-gonder').disabled = true;
     const yazi = [k.baslik, k.metin, k.kaynak].filter(Boolean).join(' ');
@@ -98,14 +103,15 @@ export function durumKur({ $, el, oku, yaz, ileti, kaynaklar }) {
   $('durum-baska').onclick = () => { n++; goster(); };
   $('durum-gonder').onclick = async () => {
     if (!dosya) return;
-    // Bağlantı, uygulamanın açıklama alanına gider. Uygulama almazsa yapıştırılabilsin diye panoya da konur.
-    const metin = `Ufuk’ta aç: ${bag}`;
-    navigator.clipboard?.writeText(bag).catch(() => {});
-    if (navigator.canShare?.({ files: [dosya], text: metin })) { try { await navigator.share({ files: [dosya], text: metin }); return; } catch (e) { if (e.name === 'AbortError') return; } }
+    if (navigator.canShare?.({ files: [dosya] })) { try { await navigator.share({ files: [dosya] }); return; } catch (e) { if (e.name === 'AbortError') return; } }
     const u = URL.createObjectURL(dosya); el('a', { href: u, download: dosya.name }).click(); setTimeout(() => URL.revokeObjectURL(u), 10000);
-    ileti('Görsel indirildi, bağlantı kopyalandı.', 6000);
+    ileti('Görsel indirildi.', 6000);
   };
-  $('durum-bag').onclick = async () => { try { await navigator.clipboard.writeText(bag); ileti('Bağlantı kopyalandı.'); } catch { ileti(bag, 8000); } };
+  // Yalnızca adres gönderilir: WhatsApp gibi uygulamalar onu resimli karta çevirir.
+  $('durum-bag').onclick = async () => {
+    try { if (navigator.share) { await navigator.share({ url: bag }); return; } await navigator.clipboard.writeText(bag); ileti('Kartın bağlantısı kopyalandı.'); }
+    catch (e) { if (e.name !== 'AbortError') ileti(bag, 8000); }
+  };
   /** tur: listeden bir id ya da hazır kart nesnesi */
   return { ac(tur) {
     liste = kaynaklar(); n = 0;

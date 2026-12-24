@@ -12,7 +12,7 @@ Namaz vakitlerini gökyüzünden okuyan web uygulaması. Ücretsiz, reklamsız, 
 
 ## Neler var
 
-* **Vakit:** Güneşin o günkü yolu denizin üstünde doğuştan batışa çizilir, gökyüzü gerçek güneş yüksekliğine göre renk değiştirir, güneş sürüklenerek gün gezilir. "Takip" açılınca vakitler günün gök renkleriyle listelenir, kıldım ve bildirim düğmeleri satırın üstündedir. Kandil, Ramazan ve bayram gecelerinde gökyüzüne mahya asılır.
+* **Vakit:** Güneşin o günkü yolu denizin üstünde doğuştan batışa çizilir, gökyüzü gerçek güneş yüksekliğine göre renk değiştirir, güneş sürüklenerek gün gezilir. "Takip" açılınca vakitler sade bir listede, kıldım ve bildirim düğmeleriyle görünür. Kandil, Ramazan ve bayram gecelerinde gökyüzüne mahya asılır.
 * **Ezan dalgası:** Ezanın 81 ili doğudan batıya dolaşmasını canlı gösterir.
 * **Kur'an:** Mushaf gibi kesintisiz sayfa ya da ayet ayet mealli okuma, gece ve kâğıt zemini. Arapça metin uygulamanın içinde. Ayete dokununca üç Türkçe mealden biri, kısa tefsir ve kıraat açılır. Cüz listesi, gerçek sayfa numaraları, kaldığın yer.
 * **Zikir ve kıble:** Sayının çevresinde dönen halka tesbih, kendi zikrini ve hedefini ekleme, ekranı karartıp titreşimle çekme. Manyetik sapması düzeltilmiş pusula, pusula yoksa güneşe göre tarif.
@@ -22,7 +22,7 @@ Namaz vakitlerini gökyüzünden okuyan web uygulaması. Ücretsiz, reklamsız, 
 * **Hatim:** Süre seçilir, günlük sayfa hedefi hesaplanır, kaçırılan gün kalan günlere dağılır. Sayfa sonundaki düğmeyle işaretlenir.
 * **Mealde arama ve kayıtlı ayetler:** Meal ilk aramada bir kez iner, sonra internetsiz de aranır.
 * **Cuma:** Vakit, cuma sünnetleri, hatırlatıcıları, Kehf suresi ve salavat tek yerde.
-* **Durum hazırla:** Ayet, sünnet, cuma, kandil ve bayram için paylaşılabilir görsel. Cihazda çizilir, ayet hiçbir zaman kesilmez.
+* **Durum hazırla:** Ayet, sünnet, cuma, kandil ve bayram için paylaşılabilir görsel. Cihazda çizilir, ayet hiçbir zaman kesilmez. Bağlantı olarak gönderilince WhatsApp'ta resimli kart çıkar, dokunan aynı ayeti ya da günü açar (`sayfalar.mjs`).
 * **Yedek:** Kayıtlar cihazda durur, Menü'den dosyaya yedeklenip başka telefonda geri yüklenir.
 * **Yakındaki camiler, 30 günlük takvim, dini günler, sade koyu görünüm, büyük yazı, gece kendiliğinden kısılan düğmeler.**
 
