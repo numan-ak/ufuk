@@ -53,6 +53,11 @@
     </div>
     <div id="gok" role="slider" tabindex="0" aria-label="Günün saati, güneşi sürükle" aria-valuemin="0" aria-valuemax="1439"></div>
     <div id="gun">
+      <ol id="ozet"></ol>
+      <div id="eylem">
+        <button id="kildim" type="button" aria-pressed="false" hidden><svg class="ik" aria-hidden="true"><use href="#i-tik"/></svg><span></span></button>
+        <button id="liste-ac" type="button" aria-expanded="false" aria-controls="vakitler"><span></span><svg class="ik" aria-hidden="true"><use href="#i-geri"/></svg></button>
+      </div>
       <ol id="vakitler"></ol>
       <i id="gunes" aria-hidden="true"></i>
     </div>
@@ -211,6 +216,7 @@
 
 <div id="ileti" role="status"></div>
 <noscript>Ufuk’un çalışması için JavaScript açık olmalı.</noscript>
+<script src="js/koru.js"></script>
 <script type="module" src="js/app.js"></script>
 </body>
 </html>

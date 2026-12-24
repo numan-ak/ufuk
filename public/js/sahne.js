@@ -75,8 +75,9 @@ export function sahneKur(tuval, { sakin: sakinIstek }) {
     tuval.width = W * d; tuval.height = H * d;
   }
   const en = () => s.en || W;
-  const xOf = an => (an - s.bas) / GUN * en();
-  const yOf = y => { const e = egri(y); return s.ufuk - e * (e >= 0 ? s.gokOda : s.denizOda); };
+  // Dar ekranda yalnızca imsaktan yatsıya kadar olan bölüm gösterilir, yol büyük ve okunur kalır.
+  const xOf = an => (an - s.x0) / s.xBoy * en();
+  const yOf = y => { const e = egri(y); return s.ufuk - e * (e >= 0 ? s.gokOda / s.tepe : s.denizOda / s.dip); };
 
   function ay(x, y, r, saydam) {
     const f = ayEvresi(s.an), k = Math.cos(2 * Math.PI * f), sag = f < .5;
@@ -92,14 +93,22 @@ export function sahneKur(tuval, { sakin: sakinIstek }) {
   function ciz(ms = 0) {
     if (!s.yer || !W) return;
     c.setTransform(d, 0, 0, d, 0, 0);
-    s.bas = gunBasi(s.an, s.yer.tz);
+    const v = s.vakitler, dar = W < 900;
+    s.bas = gunBasi(v.length ? v[2].an : s.an, s.yer.tz);
+    s.x0 = dar && v.length ? v[0].an - 50 * 60000 : s.bas; s.xBoy = dar && v.length ? v[5].an + 50 * 60000 - s.x0 : GUN;
     const g = gunes(s.an, s.yer.lat, s.yer.lng);
     const [ust, orta, ufukHam, dUst, dAlt] = s.sade ? SADE : renkler(g.yukseklik);
     const ufukR = ufukHam.map((v, i) => v + (orta[i] - v) * s.koyu * .85);
     const sakin = sakinIstek || s.sade;
     const u = s.ufuk;
-    s.gokOda = Math.max(60, u - s.gokUst - 24);
-    s.denizOda = Math.max(40, s.denizAlt - u - 8);
+    s.gokOda = Math.max(60, Math.min(u - s.gokUst - 24, dar ? W * .52 : 1e4));
+    s.denizOda = Math.max(40, s.denizAlt - u - 14);
+    if (s.yolBas !== s.bas || s.yolYer !== s.yer) {
+      s.yolBas = s.bas; s.yolYer = s.yer;
+      s.yol = Array.from({ length: 145 }, (_, i) => gunes(s.bas + i * 600000, s.yer.lat, s.yer.lng).yukseklik);
+      s.enUst = Math.max(.1, egri(Math.max(...s.yol))); s.enAlt = Math.max(.1, ...s.vakitler.map(v => -egri(v.yukseklik)));
+    }
+    s.tepe = dar ? s.enUst : 1; s.dip = dar ? s.enAlt : 1;
     const yeni = css(dUst);
     if (yeni !== temel) { temel = yeni; document.documentElement.style.setProperty('--deniz', css(dAlt)); }
 
@@ -115,8 +124,7 @@ export function sahneKur(tuval, { sakin: sakinIstek }) {
         c.beginPath(); c.arc(x * W, y * u, r, 0, 7); c.fill();
       }
       c.globalAlpha = 1;
-      const dar = W < 900;
-      if (s.egri > .02 && s.ayGoster) ay(dar ? W - 62 : en() * .8, dar ? (s.mahya ? u - 26 : u - 46) : u * .3, dar ? (s.mahya ? 15 : 24) : 34, gece * s.egri);
+      if (s.egri > .02 && s.ayGoster) ay(dar ? W - 58 : en() * .8, dar ? (s.mahya ? u - 30 : s.gokUst + 34) : u * .3, dar ? (s.mahya ? 15 : 24) : 34, gece * s.egri);
       if (s.mahya && s.egri > .3 && (!dar || u - s.gokUst > mahyaNokta(s.mahya, en()).boy + 44)) {
         const m = mahyaNokta(s.mahya, en()), mx = en() / 2, my = dar ? s.gokUst + 30 : u - m.boy - 46;
         const sark = X => 16 * (1 - (X / (W / 2)) ** 2) + (sakin ? 0 : Math.sin(ms / 2600 + X / 160) * 1.6);
@@ -130,7 +138,7 @@ export function sahneKur(tuval, { sakin: sakinIstek }) {
       }
     }
 
-    const gx = s.egri > .02 ? xOf(s.an) : W * .5, gy = yOf(g.yukseklik), dogdu = g.yukseklik > -.8;
+    const gx = s.egri > .02 ? xOf(s.an >= s.bas + GUN ? s.an - GUN : s.an) : W * .5, gy = yOf(g.yukseklik), dogdu = g.yukseklik > -.8;
     // Ufuk parıltısı
     const yakin = s.sade ? s.isik * .5 : Math.exp(-((g.yukseklik + 1) ** 2) / 90) * (1 - s.koyu * .7) + s.isik * .6;
     if (yakin > .02) {
@@ -155,13 +163,9 @@ export function sahneKur(tuval, { sakin: sakinIstek }) {
       c.strokeStyle = alttan ? 'rgba(255,255,255,.3)' : 'rgba(255,255,255,.62)';
       c.lineWidth = 1.5; c.setLineDash(alttan ? [2, 6] : []); c.stroke(); c.setLineDash([]);
     };
-    if (s.yolBas !== s.bas || s.yolYer !== s.yer) {
-      s.yolBas = s.bas; s.yolYer = s.yer;
-      s.yol = Array.from({ length: 145 }, (_, i) => gunes(s.bas + i * 600000, s.yer.lat, s.yer.lng).yukseklik);
-    }
     const mahyali = s.mahya && !s.sade ? gece : 0; // mahya asılıyken gündüz yayı geri çekilir
     c.globalAlpha = s.egri * (1 - mahyali); c.save(); c.beginPath(); c.rect(0, 0, W, u); c.clip(); cizgi(false);
-    if (dogdu) { c.fillStyle = '#fff6df'; c.beginPath(); c.arc(gx, gy, 15, 0, 7); c.fill(); }
+    if (dogdu) { c.fillStyle = '#fff6df'; c.beginPath(); c.arc(gx, gy, dar ? 17 : 15, 0, 7); c.fill(); }
     c.restore(); c.globalAlpha = 1;
 
     // Diğer bölümlerde yazı okunsun diye gök koyulaşır.
@@ -196,12 +200,17 @@ export function sahneKur(tuval, { sakin: sakinIstek }) {
         c.beginPath(); c.arc(gx, gy, 10, 0, 7); c.fill(); c.stroke();
       }
       c.restore();
-      if (s.nokta) for (const v of s.vakitler) {
+      for (const v of s.vakitler) {
         const X = xOf(v.an), Y = yOf(v.yukseklik), gecti = v.an <= s.simdi;
         c.globalAlpha = s.egri * (v.yukseklik > 0 ? 1 - mahyali : 1);
         c.beginPath(); c.arc(X, Y, v.id === s.secili ? 6 : 4, 0, 7);
         c.fillStyle = v.id === s.secili ? '#f2b861' : gecti ? 'rgba(255,255,255,.75)' : '#fff';
         c.fill();
+      }
+      if (dar && s.vakitler.length) {
+        c.globalAlpha = s.egri * .85; c.fillStyle = '#fff'; c.font = '500 14px Metin, sans-serif'; c.textBaseline = 'top';
+        c.textAlign = 'left'; c.fillText('Doğuş', xOf(s.vakitler[1].an) + 9, u + 9);
+        c.textAlign = 'right'; c.fillText('Batış', xOf(s.vakitler[4].an) - 9, u + 9);
       }
       c.globalAlpha = 1;
     }
@@ -225,5 +234,5 @@ export function sahneKur(tuval, { sakin: sakinIstek }) {
   addEventListener('resize', () => { boyut(); birDaha = true; basla(); });
   document.addEventListener('visibilitychange', () => { birDaha = true; basla(); });
   boyut();
-  return { s, yenile() { birDaha = true; basla(); }, msOf: dx => dx / en() * GUN };
+  return { s, yenile() { birDaha = true; basla(); }, msOf: dx => dx / en() * (s.xBoy || GUN) };
 }

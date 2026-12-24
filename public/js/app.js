@@ -21,7 +21,7 @@ const SIFIR = ILLER.find(i => i.ad === 'İstanbul');
 let yer = oku('yer', SIFIR);
 if (!Number.isFinite(yer.lat) || !Number.isFinite(yer.lng) || !yer.tz) yer = SIFIR;
 const tercih = oku('tercih2', structuredClone(VARSAYILAN));
-const gorunum = oku('gorunum', { arka: 'gok', yazi: '', ezan: true, ekran: false, goruldu: false });
+const gorunum = oku('gorunum', { arka: 'gok', yazi: '', ezan: true, ekran: false, goruldu: false, liste: false });
 let mahyaDk = 0, bakis = null, bakisSon = 0, sekme = 'vakit', bugun = null, notHedef = 'takvim';
 
 let iletiSayac;
@@ -59,13 +59,33 @@ function gunuKur() {
     li.append(zil, kil);
     return li;
   }));
+  $('ozet').replaceChildren(...bugun.v.map(v => {
+    const b = el('button', { type: 'button' }, el('span', { textContent: v.ad }), el('time', { textContent: saat(v.an, yer.tz) })), li = el('li', {}, b);
+    li.dataset.id = v.id; b.onclick = () => bak(v.an, 4000);
+    return li;
+  }));
   satirDurum();
 }
+
+/* Vakit listesi: kapalıyken altı saat yan yana, açılınca kıldım ve bildirim düğmeleriyle günün göğü. Geniş ekranda hep açık. */
+const listeAcik = () => gorunum.liste || innerWidth >= 900;
+function listeUygula() {
+  const a = listeAcik();
+  $('gun').toggleAttribute('data-acik', a); $('vakitler').hidden = !a; $('gunes').hidden = !a; $('ozet').hidden = a;
+  $('liste-ac').setAttribute('aria-expanded', a); $('liste-ac').setAttribute('aria-label', a ? 'Günün vakitlerini küçült' : 'Namaz takibi ve bildirimleri aç'); $('liste-ac').firstChild.textContent = a ? 'Günün vakitleri' : 'Takip';
+}
+$('liste-ac').onclick = () => { gorunum.liste = !gorunum.liste; yaz('gorunum', gorunum); listeUygula(); vakitYaz(); yerles(); };
+$('kildim').onclick = () => { const id = $('kildim').dataset.id, evet = !daha.kilinan().includes(id); daha.isaretle(id, evet); satirDurum(); if (evet) navigator.vibrate?.(20); };
 
 /** Satırlardaki zil, kıldım ve "şu anki vakit" durumu. */
 let satirSimdi = '';
 function satirDurum() {
   const simdi = Date.now(), l = daha.kilinan(), su = [...bugun.v].reverse().find(v => v.an <= simdi)?.id;
+  for (const li of $('ozet').children) li.toggleAttribute('data-simdi', li.dataset.id === su);
+  const nm = NAMAZ.find(n => n[0] === su), k = $('kildim');
+  k.hidden = !nm || listeAcik();
+  if (!listeAcik()) $('liste-ac').firstChild.textContent = nm ? 'Takip' : 'Namaz takibi ve bildirimler';
+  if (nm) { const evet = l.includes(su); k.dataset.id = su; k.setAttribute('aria-pressed', evet); k.lastElementChild.textContent = evet ? `${nm[1]} kılındı` : `${nm[1]} namazını kıldım`; }
   for (const li of $('vakitler').children) {
     const id = li.dataset.id, v = bugun.v.find(x => x.id === id), acik = tercih.vakit.includes(id), [, zil, kil] = li.children;
     li.toggleAttribute('data-simdi', id === su);
@@ -90,7 +110,9 @@ let serit = [];
 const seritY = an => { const i = Math.max(0, serit.findLastIndex(r => r.an <= an)), r = serit[i]; return r ? r.ust + r.boy * Math.min(1, Math.max(0, (an - r.an) / (r.son - r.an))) : 0; };
 const seritAn = y => { const r = serit.findLast(x => x.ust <= y) || serit[0]; return r.an + (r.son - r.an) * Math.min(.999, Math.max(0, (y - r.ust) / r.boy)); };
 function seritYaz() {
-  const h = $('gun').clientHeight; if (!h) return;
+  if (!listeAcik()) { serit = []; $('gun').style.background = ''; return; }
+  if (!$('gun').clientHeight) return;
+  const h = $('gun').clientHeight;
   serit = [...$('vakitler').children].map((li, i) => ({ an: bugun.v[i].an, son: (bugun.v[i + 1] || bugun.yarin[0]).an, ust: li.offsetTop, boy: li.offsetHeight }));
   // Gece göz yormasın diye bütün liste kısılır.
   const y = gunes(Date.now(), yer.lat, yer.lng).yukseklik, kis = .66 + .34 * Math.min(1, Math.max(0, (y + 8) / 10));
@@ -138,7 +160,7 @@ function vakitYaz() {
   const sn = bugun.v.find(v => v.an > simdi) || bugun.yarin[0];
   $('mini').textContent = `${ramazan && sn.id === 'aksam' ? 'İftara' : sn.yonelme} ${sureYaz(sn.an - simdi).replace(' saat', ' sa').replace(' dakika', ' dk')}`;
   if (bakis == null) satirDurum();
-  for (const li of $('vakitler').children) li.toggleAttribute('data-secili', li.dataset.id === suanki);
+  for (const li of [...$('vakitler').children, ...$('ozet').children]) li.toggleAttribute('data-secili', li.dataset.id === suanki);
   gunesYaz();
   if (mahyaDk !== Math.floor(simdi / 60000) || bakis != null) { mahyaDk = Math.floor(simdi / 60000); sahne.s.mahya = mahyaBul(bakis ?? simdi); }
   Object.assign(sahne.s, { an: bakis ?? simdi, simdi, secili: suanki });
@@ -159,7 +181,7 @@ function notYaz() {
   const d = dalgaCumlesi(simdi, yer);
   if (d?.suruyor && d.il && d.kalan > 90000) {
     notHedef = 'dalga';
-    n.replaceChildren(el('b', { textContent: `${d.w.ad} ezanı şu an ${d.il} ilinde` }), `, sana ${Math.round(d.kalan / 60000)} dakika var`);
+    n.replaceChildren(el('b', { textContent: `${d.w.ad} ezanı şu an ${d.il} ilinde` }), `, sana ${Math.round(d.kalan / 60000)} dk var`);
     return;
   }
   const acik = simdikiler(yer, simdi).find(x => x.s.grup !== 'oruc' && x.bitis - simdi > 60000 && x.bitis - x.bas < 7 * 3600000);
@@ -223,7 +245,7 @@ $('gok').addEventListener('keydown', e => {
 });
 
 let cek = null, cekti = false;
-$('gun').addEventListener('pointerdown', e => { if (e.button === 0) { cek = { y: e.clientY, id: e.pointerId, ust: $('gun').getBoundingClientRect().top }; cekti = false; } });
+$('gun').addEventListener('pointerdown', e => { if (e.button === 0 && listeAcik() && !e.target.closest('#eylem')) { cek = { y: e.clientY, id: e.pointerId, ust: $('gun').getBoundingClientRect().top }; cekti = false; } });
 $('gun').addEventListener('pointermove', e => {
   if (!cek || e.pointerId !== cek.id) return;
   if (!cekti) { if (Math.abs(e.clientY - cek.y) < 10) return; cekti = true; $('gun').setPointerCapture(e.pointerId); cancelAnimationFrame(kayma); clearTimeout(bakisSon); }
@@ -232,13 +254,25 @@ $('gun').addEventListener('pointermove', e => {
 for (const t of ['pointerup', 'pointercancel']) $('gun').addEventListener(t, () => { if (cekti) birak(2500); cek = null; });
 $('gun').addEventListener('click', e => { if (cekti) { e.stopPropagation(); e.preventDefault(); cekti = false; } }, true);
 
+// Kapalı listeyi yukarı, açık listenin başlığını aşağı kaydırmak da düğme gibi çalışır.
+let kaydi = null;
+$('gun').addEventListener('touchstart', e => { kaydi = !listeAcik() || e.target.closest('#eylem') ? e.touches[0].clientY : null; }, { passive: true });
+$('gun').addEventListener('touchend', e => {
+  if (kaydi == null || innerWidth >= 900) return;
+  const f = e.changedTouches[0].clientY - kaydi; kaydi = null;
+  if (listeAcik() ? f > 36 : f < -36) { e.preventDefault(); $('liste-ac').click(); }
+});
+
 /* Yerleşim: ufuk çizgisi ekranın neresinde */
 function yerles() {
   const s = sahne.s;
+  if ($('gun').hasAttribute('data-acik') !== listeAcik()) listeUygula();
   if (sekme === 'vakit') {
     const g = $('gok').getBoundingClientRect(), genis = innerWidth >= 900;
-    s.gokUst = g.top; s.denizAlt = g.bottom; s.en = genis ? g.width : 0; s.nokta = genis;
-    s.ufukHedef = genis ? g.top + g.height * .62 : g.bottom; s.egriHedef = g.height > 76 ? 1 : 0; s.koyuHedef = 0; s.ayGoster = g.height > 60;
+    s.gokUst = g.top; s.denizAlt = g.bottom; s.en = genis ? g.width : 0; s.dar = !genis;
+    // Güneşin yolu ya bütünüyle görünür ya da hiç çizilmez.
+    const tam = g.height > 150;
+    s.ufukHedef = tam ? g.top + g.height * (genis ? .62 : .66) : g.bottom; s.egriHedef = tam ? 1 : 0; s.koyuHedef = tam ? 0 : .8; s.ayGoster = g.height > 60;
     seritYaz();
   } else {
     s.egriHedef = 0; s.koyuHedef = 1;
@@ -548,7 +582,7 @@ function gorunumUygula() {
 for (const [id, ad] of [['g-gorunum', 'arka'], ['g-yazi', 'yazi']]) $(id).onchange = e => { gorunum[ad] = e.target.value; yaz('gorunum', gorunum); gorunumUygula(); yerles(); };
 
 /* Başlangıç */
-gorunumUygula(); gunuKur(); vakitYaz(); notYaz();
+gorunumUygula(); listeUygula(); gunuKur(); vakitYaz(); notYaz();
 git(SEKMELER.includes(location.hash.slice(1)) ? location.hash.slice(1) : 'vakit');
 addEventListener('resize', yerles);
 new ResizeObserver(() => { if (sekme === 'vakit') yerles(); }).observe($('gok'));
@@ -561,6 +595,8 @@ setInterval(() => { if (document.hidden) return; notYaz(); kible.yenile(); if (s
 document.addEventListener('visibilitychange', () => { if (!document.hidden) { vakitYaz(); notYaz(); if (sekme === 'sunnet') sunnetYaz(); if (sekme === 'daha') daha.ac(); daha.bekleyenler().then(vakitYaz); kur(); ezanBak(); } });
 try { if (!localStorage.getItem('ufuk.yer')) { yaz('yer', yer); $('yer').click(); } } catch { /* gizli pencere */ }
 
+window.ufukHazir = true;
+try { sessionStorage.removeItem('ufuk.tazele'); } catch { /* gizli pencere */ }
 if ('serviceWorker' in navigator) {
   navigator.serviceWorker.addEventListener('message', e => { if (e.data?.sekme) git(e.data.sekme); if (e.data?.kildi) daha.bekleyenler().then(vakitYaz); });
   navigator.serviceWorker.register('sw.js' + (SUNUCU ? '?api=' + encodeURIComponent(SUNUCU) : '')).then(async r => {

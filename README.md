@@ -6,7 +6,7 @@ Namaz vakitlerini gökyüzünden okuyan web uygulaması. Ücretsiz, reklamsız, 
 
 ## Neler var
 
-* **Vakit:** Vakit listesi günün göğüdür, her satır o saatin gerçek güneş yüksekliğine göre boyanır ve güneş listede aşağı iner. Parmakla sürükleyince gün gezilir. Kıldım ve bildirim düğmeleri satırın üstündedir. Kandil, Ramazan ve bayram gecelerinde gökyüzüne mahya asılır.
+* **Vakit:** Güneşin o günkü yolu denizin üstünde doğuştan batışa çizilir, gökyüzü gerçek güneş yüksekliğine göre renk değiştirir, güneş sürüklenerek gün gezilir. "Takip" açılınca vakitler günün gök renkleriyle listelenir, kıldım ve bildirim düğmeleri satırın üstündedir. Kandil, Ramazan ve bayram gecelerinde gökyüzüne mahya asılır.
 * **Ezan dalgası:** Ezanın 81 ili doğudan batıya dolaşmasını canlı gösterir.
 * **Kur'an:** Arapça metin uygulamanın içinde. Üç Türkçe meal, kısa tefsir, ayet ayet kıraat, sık okunan sureler, yazı boyutu ayarı, kaldığın yer.
 * **Zikir ve kıble:** Titreşimli tesbih. Manyetik sapması düzeltilmiş pusula, pusula yoksa güneşe göre tarif.
@@ -21,7 +21,7 @@ Windows'ta `start.bat` dosyasına çift tıkla. Ya da `npm install` ve `npm star
 
 ## Yayınlama
 
-**1. GitHub Pages (uygulama).** Depo adı `ufuk`, dal adı `main` olsun. Settings, Pages, Source kısmında "GitHub Actions" seç. Her gönderimde testler çalışır ve `public` klasörü yayınlanır.
+**1. GitHub Pages (uygulama).** Depo adı `ufuk`, dal adı `main` olsun. Settings, Pages, Source kısmında "GitHub Actions" seç. Her gönderimde testler çalışır, `damga.mjs` dosya adreslerine sürüm ekler (tarayıcı eski ve yeni dosyaları karıştırmasın diye) ve `public` klasörü yayınlanır.
 
 **2. Bildirim sunucusu (Cloudflare Workers, ücretsiz plan).** Cloudflare panelinde Workers & Pages, Create application, GitHub yolundan bu depoyu seç. Ayarlar `wrangler.jsonc` içinde hazır, proje adı `ufuk` kalmalı. İzin verilen site adresi de aynı dosyadaki `IZINLI_KOKEN` satırında.
 

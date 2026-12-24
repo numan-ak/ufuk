@@ -37,7 +37,30 @@ section{height:100%;min-height:0}
 #gok{touch-action:pan-y;cursor:grab;min-height:14px}
 #gok:active{cursor:grabbing}
 #gun{position:relative;overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none;--r:clamp(44px,6.7vh,62px)}
-#vakitler{list-style:none;padding:0}
+#vakitler,#ozet{list-style:none;padding:0}
+#gun[data-acik]{border-radius:24px 24px 0 0;animation:ac .32s cubic-bezier(.2,.9,.3,1)}
+@keyframes ac{from{transform:translateY(60px);opacity:.3}}
+#gun:not([data-acik]){touch-action:pan-x}
+/* Kapalı liste: altı saat denizin üstünde */
+#ozet{display:grid;grid-template-columns:repeat(6,1fr);padding:0 calc(var(--kenar) - 14px)}
+#ozet button{position:relative;width:100%;min-height:66px;display:grid;align-content:center;justify-items:center;gap:3px;line-height:1.2}
+#ozet span{font-size:14px;color:var(--soluk)}
+#ozet time{font-size:clamp(16px,4.9vw,21px);font-weight:500;letter-spacing:-.015em}
+#ozet [data-simdi] :is(span,time){color:var(--amber);font-weight:600}
+#ozet [data-secili]:not([data-simdi]) time{text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:5px}
+/* Düğmeler başparmağın yetiştiği yerde */
+#eylem{display:flex;gap:10px;padding:6px var(--kenar) 8px}
+#eylem button{min-height:52px;border-radius:26px;display:flex;align-items:center;justify-content:center;gap:8px;font-weight:600;font-size:16px;padding:0 18px;white-space:nowrap}
+#kildim{flex:1;min-width:0;background:#fff;color:#15204a}
+#kildim .ik{display:none}
+#kildim[aria-pressed=true]{background:rgba(255,255,255,.14);color:#fff}
+#kildim[aria-pressed=true] .ik{display:block;width:20px;height:20px}
+#liste-ac{flex:1;min-width:0;background:rgba(255,255,255,.14)}
+#liste-ac .ik{width:18px;height:18px;transform:rotate(90deg)}
+#kildim:not([hidden])+#liste-ac{flex:none;padding:0 18px}
+#gun[data-acik] #eylem{padding:0;background:rgba(6,10,34,.3)}
+#gun[data-acik] #liste-ac{justify-content:space-between;border-radius:0;background:none;padding:0 calc(var(--kenar) + 2px) 0 var(--kenar);min-height:50px;font-size:17px}
+#gun[data-acik] #liste-ac .ik{width:22px;height:22px;transform:rotate(-90deg)}
 #vakitler li{height:var(--r);display:grid;grid-template-columns:minmax(0,1fr) 50px clamp(84px,26vw,104px);align-items:center;padding-right:calc(var(--kenar) - 4px)}
 #vakitler li[data-id=gunes]{height:calc(var(--r)*.76)}
 #vakitler li[data-simdi]{height:calc(var(--r)*1.32);background:rgba(255,255,255,.11)}
@@ -209,13 +232,15 @@ input[type=number]{appearance:textfield;-moz-appearance:textfield}
 
 /* Sade koyu: kırık beyaz yazı, sabit zemin */
 [data-arka=sade]{--yazi:#e4dfd3;--soluk:#aca698;--amber:#d9a55a;--cizgi:rgba(228,223,211,.16)}
-[data-arka=sade] :is(#vakitler,#not b,dialog,#zikir-sec [aria-pressed=true]){color:var(--yazi)}
+[data-arka=sade] :is(#vakitler,#ozet,#not b,dialog,#zikir-sec [aria-pressed=true]){color:var(--yazi)}
 [data-arka=sade] #gunes{background:#d9a55a;box-shadow:0 0 0 6px rgba(217,165,90,.2)}
-[data-arka=sade] :is(.kil[aria-pressed=true] .ik,[data-simdi] .kil[aria-pressed=false],#ezan-kutu,#calar){background:var(--yazi);border-color:var(--yazi)}
+[data-arka=sade] :is(.kil[aria-pressed=true] .ik,[data-simdi] .kil[aria-pressed=false],#kildim[aria-pressed=false],#ezan-kutu,#calar){background:var(--yazi);border-color:var(--yazi)}
 [data-yazi=buyuk] :is(.kaydir,dialog){zoom:1.16}
 [data-yazi=buyuk] .baslik p{font-size:20px}
 [data-yazi=buyuk] nav button{font-size:15.5px}
 [data-yazi=buyuk] #gun{--r:clamp(48px,7.4vh,68px)}
+[data-yazi=buyuk] #ozet span{font-size:16px}
+[data-yazi=buyuk] #ozet time{font-size:clamp(17px,5.3vw,25px)}
 [data-yazi=buyuk] .vkt{font-size:21px}
 [data-yazi=buyuk] .vkt time{font-size:28px}
 [data-yazi=buyuk] #not{font-size:17px}
@@ -259,6 +284,8 @@ tr.bugun td{color:var(--amber);font-weight:600}
   #vakit{grid-template-columns:minmax(0,1fr) minmax(420px,34vw);grid-template-rows:auto minmax(0,1fr) auto}
   #vakit>*{grid-column:1}
   #vakit #gun{grid-column:2;grid-row:1/4;display:grid;--r:auto}
+  #eylem{display:none!important}
+  #gun[data-acik]{border-radius:0;animation:none}
   #vakitler{display:flex;flex-direction:column}
   #vakitler li{height:auto!important;flex:1 1 0}
   #vakitler li[data-id=gunes]:not([data-simdi]){flex-grow:.7}
@@ -268,8 +295,9 @@ tr.bugun td{color:var(--amber);font-weight:600}
   .izgara button,.izgara button:nth-child(even){padding:16px var(--kenar);border-right:1px solid var(--cizgi)}
   #kible .baslik h2{min-height:0}
 }
-@media (max-height:700px){.baslik h1{font-size:clamp(30px,9.4vw,54px)}.baslik p{margin-top:4px;font-size:15px}body>header{min-height:46px}nav{--nav:58px}:root{--nav:58px}}
-@media (max-height:520px) and (max-width:899px){#vakit{overflow-y:auto;grid-template-rows:auto auto auto auto}#gun{touch-action:pan-y}}
+@media (max-height:700px){.baslik h1{font-size:clamp(30px,9.4vw,54px)}.baslik p{margin-top:4px;font-size:15px}body>header{min-height:46px}#ozet button{min-height:56px}#eylem{padding:2px var(--kenar) 4px}#eylem button{min-height:46px}#not{min-height:44px;padding-top:4px;padding-bottom:4px}nav{--nav:58px}:root{--nav:58px}}
+@media (max-height:520px) and (max-width:899px){#vakit{overflow-y:auto;grid-template-rows:auto auto auto auto}#gun{touch-action:pan-y;min-height:max-content}#gok{min-height:0}#not{display:none}}
 @media (max-width:480px){table{font-size:clamp(11.5px,3.45vw,15px)}th,td{padding-left:4px}}
+@media (max-width:374px){#eylem button{font-size:15px;padding:0 10px}#kildim:not([hidden])+#liste-ac{padding:0 14px}}
 @media (max-width:359px){nav button{font-size:13.5px}}
 @media (prefers-reduced-motion:reduce){*,::before,::after{animation:none!important;transition:none!important}}
