@@ -292,6 +292,7 @@ function yerles() {
 }
 
 /* Sekmeler */
+let ilkBekle = false; // Paylaşılan bağlantıyla gelen yeni kişi önce o içeriği görür, karşılama ana ekrana geçince çıkar.
 const SEKMELER = ['vakit', 'kuran', 'zikir', 'kible', 'daha', 'sunnet'];
 const BASLIK = { kuran: 'Kur’an', sunnet: 'Sünnet', zikir: 'Zikir', daha: 'Menü' };
 function git(ad, ek) {
@@ -314,6 +315,7 @@ function git(ad, ek) {
   if (ad === 'kuran') kuran.ac();
   if (ad === 'daha') { daha.ac(); const c = cumaBul(); $('cuma-ozet').textContent = `${cumaNe(c.i)}, ${saat(c.g.v.ogle, yer.tz)}`; const g = gelecekGunler(Date.now(), yer.tz)[0]; $('takvim-ozet').textContent = g ? (g.kalan ? `${g.ad} ${g.kalan} gün sonra` : `Bugün ${g.ad}`) : '30 günlük vakitler'; hatirlatOzet(); dalgaOzet(); }
   yerles();
+  if (ad === 'vakit' && ilkBekle) { ilkBekle = false; ilkAcilis(); }
 }
 document.querySelectorAll('[data-git]').forEach(b => { b.onclick = () => git(b.dataset.git); });
 $('not').onclick = () => (notHedef === 'hatirlat' ? hatirlatAc() : notHedef === 'cuma' ? cumaAc() : notHedef === 'dalga' ? dalgaPencere.ac() : notHedef === 'sunnet' ? git('sunnet') : notHedef === 'takip' ? $('ac-kaza').click() : takvimAc());
@@ -591,12 +593,12 @@ const durum = durumKur({
   $, el, oku, yaz, ileti,
   kaynaklar() {
     const p = parcalar(Date.now(), yer.tz), b = Date.UTC(p.year, p.month - 1, p.day) / GUN, g = ozelGun(), cuma = cumaBul();
-    const soz = (n, baslik) => { const a = gununAyeti(yer, n); return { baslik, ar: a.ar, metin: a.anlam, kaynak: `${a.sure} ${a.no}${a.bolum ? ' (bir bölümü)' : ''}, kısa anlamı` }; };
+    const soz = (n, baslik, yol) => { const a = gununAyeti(yer, n); return { baslik, ar: a.ar, metin: a.anlam, kaynak: `${a.sure} ${a.no}${a.bolum ? ' (bir bölümü)' : ''}, kısa anlamı`, yol: yol ?? `?ayet=${a.yer.replace('/', ':')}` }; };
     const l = [
-      { id: 'cuma', ad: 'Cuma', uzak: cuma.i, cok: true, kart: n => soz(n, 'Hayırlı cumalar') },
-      ...(g ? [{ id: 'ozel', ad: g.ad, uzak: Math.max(0, g.gun - b) - .5, cok: true, kart: n => soz(n, tebrik(g.ad)) }] : []),
+      { id: 'cuma', ad: 'Cuma', uzak: cuma.i, cok: true, kart: n => soz(n, 'Hayırlı cumalar', '?ac=cuma') },
+      ...(g ? [{ id: 'ozel', ad: g.ad, uzak: Math.max(0, g.gun - b) - .5, cok: true, kart: n => soz(n, tebrik(g.ad), '') }] : []),
       { id: 'ayet', ad: 'Günün ayeti', uzak: 1.5, cok: true, kart: n => soz(n) },
-      { id: 'sunnet', ad: 'Günün sünneti', uzak: 1.6, kart: () => { const s = gununSunneti(gunBilgisi(yer, gunBasi(Date.now(), yer.tz) + GUN / 2)); return { baslik: s.ad, metin: s.ne, kaynak: s.kaynak }; } }
+      { id: 'sunnet', ad: 'Günün sünneti', uzak: 1.6, kart: () => { const s = gununSunneti(gunBilgisi(yer, gunBasi(Date.now(), yer.tz) + GUN / 2)); return { baslik: s.ad, metin: s.ne, kaynak: s.kaynak, yol: '#sunnet' }; } }
     ];
     return l.sort((x, y) => x.uzak - y.uzak);
   }
@@ -632,7 +634,13 @@ for (const [id, ad] of [['g-gorunum', 'arka'], ['g-yazi', 'yazi']]) $(id).onchan
 
 /* Başlangıç */
 gorunumUygula(); listeUygula(); gunuKur(); vakitYaz(); notYaz();
-git(SEKMELER.includes(location.hash.slice(1)) ? location.hash.slice(1) : 'vakit');
+// Paylaşılan bağlantılar: ?ayet=2:153, ?ac=cuma, #sunnet
+const gelen = new URLSearchParams(location.search), gelenAyet = /^(\d{1,3}):(\d{1,3})$/.exec(gelen.get('ayet') || ''), ilkSekme = SEKMELER.includes(location.hash.slice(1)) ? location.hash.slice(1) : 'vakit';
+if (location.search) history.replaceState(null, '', location.pathname + location.hash);
+git(ilkSekme);
+if (gelenAyet && +gelenAyet[1] >= 1 && +gelenAyet[1] <= 114 && +gelenAyet[2] >= 1) { ilkBekle = true; git('kuran'); kuran.ayetGoster(+gelenAyet[1], +gelenAyet[2]); }
+else if (gelen.get('ac') === 'cuma') { ilkBekle = true; git('daha'); cumaAc(); }
+else if (ilkSekme !== 'vakit') ilkBekle = true;
 addEventListener('resize', yerles);
 new ResizeObserver(() => { if (sekme === 'vakit') yerles(); }).observe($('gok'));
 document.fonts.ready.then(yerles);
@@ -644,7 +652,7 @@ fetch(TABAN + 'api/anahtar').then(r => { sunucuVar = r.ok; }, () => { sunucuVar 
 setInterval(() => { if (document.hidden) return; notYaz(); kible.yenile(); if (sekme === 'vakit') seritYaz(); if (sakin || gorunum.arka === 'sade') sahne.yenile(); }, 30000);
 document.addEventListener('visibilitychange', () => { if (!document.hidden) { vakitYaz(); notYaz(); if (sekme === 'sunnet') sunnet.ac(); if (sekme === 'daha') daha.ac(); daha.bekleyenler().then(vakitYaz); kur(); ezanBak(); } });
 /* İlk açılış: önce yer, sonra bildirim sorusu */
-try {
+function ilkAcilis() { try {
   if (!localStorage.getItem('ufuk.yer')) {
     yaz('yer', yer); $('hosgeldin').hidden = false; $('yer').click();
     $('d-yer').addEventListener('close', () => {
@@ -654,7 +662,8 @@ try {
       $('d-izin').showModal();
     }, { once: true });
   }
-} catch { /* gizli pencere */ }
+} catch { /* gizli pencere */ } }
+if (!ilkBekle) ilkAcilis();
 $('izin-hayir').onclick = () => $('d-izin').close();
 $('izin-evet').onclick = async () => {
   $('d-izin').close();

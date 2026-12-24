@@ -77,10 +77,11 @@ export const tebrik = ad => TEBRIK[ad] || ad.replace(/Kandili$/, 'Kandiliniz').r
 /** kaynaklar(): [{ id, ad, kart(n) }] listesi verir. n, "Başka söz" düğmesiyle artar. */
 export function durumKur({ $, el, oku, yaz, ileti, kaynaklar }) {
   const d = oku('durum', { zemin: 'aksam', kare: false });
-  let liste = [], secili = null, n = 0, dosya = null, sira = 0;
+  const adres = k => new URL('.' + (k.yol ? '/' + k.yol : ''), new URL('.', location.href)).href;
+  let bag = '', liste = [], secili = null, n = 0, dosya = null, sira = 0;
   const sec = (kutu, ogeler, bu, f) => kutu.replaceChildren(...ogeler.map(([id, ad]) => { const b = el('button', { type: 'button', textContent: ad }); b.setAttribute('aria-pressed', id === bu); b.onclick = () => f(id); return b; }));
   async function goster() {
-    const s = ++sira, k = secili.kart(n); dosya = null;
+    const s = ++sira, k = secili.kart(n); dosya = null; bag = adres(k);
     sec($('durum-tur'), liste.map(x => [x.id, x.ad]), secili.id, id => { secili = liste.find(x => x.id === id); n = 0; goster(); });
     sec($('durum-zemin'), ZEMINLER, d.zemin, id => { d.zemin = id; yaz('durum', d); goster(); });
     sec($('durum-boy'), [['0', 'Durum'], ['1', 'Kare']], d.kare ? '1' : '0', id => { d.kare = id === '1'; yaz('durum', d); goster(); });
@@ -97,10 +98,14 @@ export function durumKur({ $, el, oku, yaz, ileti, kaynaklar }) {
   $('durum-baska').onclick = () => { n++; goster(); };
   $('durum-gonder').onclick = async () => {
     if (!dosya) return;
-    if (navigator.canShare?.({ files: [dosya] })) { try { await navigator.share({ files: [dosya] }); return; } catch (e) { if (e.name === 'AbortError') return; } }
+    // Bağlantı, uygulamanın açıklama alanına gider. Uygulama almazsa yapıştırılabilsin diye panoya da konur.
+    const metin = `Ufuk’ta aç: ${bag}`;
+    navigator.clipboard?.writeText(bag).catch(() => {});
+    if (navigator.canShare?.({ files: [dosya], text: metin })) { try { await navigator.share({ files: [dosya], text: metin }); return; } catch (e) { if (e.name === 'AbortError') return; } }
     const u = URL.createObjectURL(dosya); el('a', { href: u, download: dosya.name }).click(); setTimeout(() => URL.revokeObjectURL(u), 10000);
-    ileti('Görsel indirildi. WhatsApp ya da Instagram’da durumuna ekleyebilirsin.', 6000);
+    ileti('Görsel indirildi, bağlantı kopyalandı.', 6000);
   };
+  $('durum-bag').onclick = async () => { try { await navigator.clipboard.writeText(bag); ileti('Bağlantı kopyalandı.'); } catch { ileti(bag, 8000); } };
   /** tur: listeden bir id ya da hazır kart nesnesi */
   return { ac(tur) {
     liste = kaynaklar(); n = 0;

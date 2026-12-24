@@ -273,7 +273,7 @@ export function kuranKur({ $, el, oku, yaz, ileti, bugun, ramazan, durum }) {
       $('ayet-meal').replaceChildren(x.translation, ...(x.footnotes ? [el('small', { textContent: x.footnotes })] : []));
       $('ayet-kaynak').textContent = `Meal: ${m[1]}, QuranEnc.com, sürüm ${m[2]}.`;
       $('ayet-durum').disabled = false;
-      $('ayet-durum').onclick = () => durum({ ad: 'Ayet', kart: { ar: metin[n - 1], metin: x.translation.replace(/\[\d+\]/g, '').trim(), kaynak: `${s[0]}, ${n}. ayet. Meal: ${m[1]}` } });
+      $('ayet-durum').onclick = () => durum({ ad: 'Ayet', kart: { ar: metin[n - 1], metin: x.translation.replace(/\[\d+\]/g, '').trim(), kaynak: `${s[0]}, ${n}. ayet. Meal: ${m[1]}`, yol: `?ayet=${no}:${n}` } });
     } catch { if (ayetNo === n) $('ayet-meal').textContent = 'Meal yüklenemedi. İnternetini kontrol edip yeniden aç.'; }
   }
   const kayitli = () => d.kayit.findIndex(([a, b]) => a === acik && b === ayetNo);
@@ -323,6 +323,6 @@ export function kuranKur({ $, el, oku, yaz, ileti, bugun, ramazan, durum }) {
   gorunum();
   return {
     ac() { if (acik) document.body.dataset.okuma = ''; else listeYaz().catch(() => ileti('Sure listesi yüklenemedi.')); },
-    kapat() { sus(); delete document.body.dataset.okuma; }, sureAc
+    kapat() { sus(); delete document.body.dataset.okuma; }, sureAc, async ayetGoster(no, n) { await sureAc(no, n); if (acik === no) ayetAc(Math.min(n, metin.length)); }
   };
 }

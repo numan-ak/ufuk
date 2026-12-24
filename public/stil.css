@@ -226,7 +226,8 @@ input::placeholder{color:var(--soluk)}
 .haplar [aria-pressed=true]{background:var(--dolu);color:var(--dolu-yazi)}
 #durum-tuval{display:block;margin:12px auto;max-width:100%;max-height:42dvh;border-radius:16px}
 #durum-tuval[hidden]{display:none}
-#d-durum .dugme{width:100%}
+#d-durum .dugme,#durum-bag{width:100%}
+#durum-bag{margin:2px 0 8px}
 #ayet-kaydet[aria-pressed=true]{background:var(--dolu);color:var(--dolu-yazi)}
 .cuma{padding:16px 0;border-bottom:1px solid var(--cizgi)}
 .cuma-ust{display:flex;justify-content:space-between;align-items:center}
