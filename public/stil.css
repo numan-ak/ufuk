@@ -32,6 +32,16 @@ section{height:100%;min-height:0}
 .baslik{padding:clamp(2px,1vh,16px) var(--kenar) 0}
 .baslik h1,.baslik h2{font-weight:500;font-size:clamp(38px,11.2vw,84px);line-height:1.02;letter-spacing:-.025em}
 .baslik h1 span{display:block}
+/* Geri sayım: küçük başlık, ince rakamlar, vaktin ne kadarının geçtiğini gösteren çizgi */
+.baslik h1{font-weight:400;font-size:clamp(44px,13vw,76px);letter-spacing:-.03em}
+#hedef{font-size:17px;line-height:1.3;letter-spacing:0;color:var(--soluk)}
+#kalan{margin-left:-.03em;white-space:nowrap}
+#kalan small{font-size:.36em;letter-spacing:0;color:var(--soluk);white-space:pre-wrap;margin:0 .3em 0 .12em}
+.vakit-alt{margin-top:10px;max-width:420px;min-height:32px}
+#yol{display:grid;grid-template-columns:1fr auto;gap:7px 12px;font-size:15px;line-height:1.3;color:var(--soluk)}
+#yol i{grid-column:1/-1;height:3px;border-radius:2px;background:linear-gradient(90deg,var(--amber),var(--amber)) 0/calc(var(--d)*100%) 100% no-repeat var(--cizgi)}
+#yol-sag{color:var(--yazi);font-variant-numeric:tabular-nums}
+.baslik #durum{margin:0;font-size:15px}
 .baslik p{margin-top:8px;font-size:17px;max-width:34ch}
 
 /* Vakit: üstte gök, altta günün göğü. Liste imsaktan imsağa kadar günün gerçek renklerini taşır. */
@@ -106,7 +116,7 @@ nav button[aria-current]{color:var(--amber);font-weight:600}
 
 /* Kıble */
 #kible{display:grid;grid-template-rows:auto 1fr auto}
-#kible .baslik h2{white-space:pre-line;font-size:clamp(34px,9.6vw,72px);min-height:2.04em}
+#kible .baslik h2{white-space:pre-line;font-weight:400;font-size:clamp(30px,8.4vw,60px);line-height:1.1;min-height:2.04em}
 #pusula{min-height:0;display:grid;grid-template:minmax(0,1fr)/minmax(0,1fr);place-items:center;padding:8px}
 #pusula svg{width:100%;height:100%;max-width:420px;max-height:420px;min-height:0;overflow:visible}
 #kadran{transition:none}
@@ -410,7 +420,7 @@ tr.bugun td{color:var(--amber);font-weight:600}
 #ileti.acik{opacity:1;transform:translate(-50%,0)}
 
 @media (min-width:900px){
-  .baslik h1{font-size:clamp(52px,5.6vw,92px)}
+  .baslik h1{font-size:clamp(64px,6vw,96px)}
   #vakit{grid-template-columns:minmax(0,1fr) minmax(420px,34vw);grid-template-rows:auto minmax(0,1fr) auto}
   #vakit>*{grid-column:1}
   #vakit #gun{grid-column:2;grid-row:1/4;display:grid;--r:auto}
@@ -427,7 +437,7 @@ tr.bugun td{color:var(--amber);font-weight:600}
   #kible .baslik h2{min-height:0}
   .kaydir{padding-inline:max(var(--kenar),calc(50vw - 340px))}
 }
-@media (max-height:700px){.baslik h1{font-size:clamp(30px,9.4vw,54px)}.baslik p{margin-top:4px;font-size:15px}body>header{min-height:46px}#ozet button{min-height:56px}#eylem{padding:2px var(--kenar) 4px}#eylem button{min-height:46px}#not{min-height:44px;padding-top:4px;padding-bottom:4px}nav{--nav:58px}:root{--nav:58px}}
+@media (max-height:700px){.baslik h1{font-size:clamp(38px,11.5vw,56px)}.vakit-alt{margin-top:7px}.baslik p{margin-top:4px;font-size:15px}body>header{min-height:46px}#ozet button{min-height:56px}#eylem{padding:2px var(--kenar) 4px}#eylem button{min-height:46px}#not{min-height:44px;padding-top:4px;padding-bottom:4px}nav{--nav:58px}:root{--nav:58px}}
 @media (max-height:520px) and (max-width:899px){#vakit{overflow-y:auto;grid-template-rows:auto auto auto auto}#gun{touch-action:pan-y;min-height:max-content}#gok{min-height:0}#not{display:none}}
 @media (max-width:480px){table{font-size:clamp(11.5px,3.45vw,15px)}th,td{padding-left:4px}}
 @media (max-height:700px){#zikir-ad{font-size:18px}#zikir-anlam{font-size:14px}.zikir-ayak button{min-height:50px}.zikir-ayak{padding-bottom:8px}#zikir-ac{min-height:40px}}

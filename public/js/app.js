@@ -138,6 +138,11 @@ function vakitIci(an) {
 const gunDk = an => Math.round((an - gunBasi(an, yer.tz)) / 60000);
 const buyuk = s => s[0].toLocaleUpperCase('tr') + s.slice(1);
 
+/** Rakamlar büyük, birimler küçük: "5 saat 17 dakika" */
+function kalanYaz(t) {
+  const k = $('kalan'); if (k.dataset.t === t) return; k.dataset.t = t;
+  k.replaceChildren(...t.split(/(\D+)/).filter(Boolean).map(p => (/[a-z]/.test(p) ? el('small', { textContent: p }) : p)));
+}
 function vakitYaz() {
   const simdi = Date.now();
   if (simdi >= bugun.yarin[0].an || simdi < bugun.v[0].an || gunBasi(simdi, yer.tz) !== bugun.gun) { gunuKur(); yerles(); }
@@ -146,8 +151,8 @@ function vakitYaz() {
   if (bakis != null) {
     const an = bakis, y = gunes(an, yer.lat, yer.lng).yukseklik;
     const tam = bugun.v.find(v => Math.abs(v.an - an) < 90000);
-    $('hedef').textContent = tam ? tam.ad : '';
-    $('kalan').textContent = saat(tam ? tam.an : an, yer.tz);
+    $('hedef').textContent = tam ? tam.ad : 'Saat';
+    kalanYaz(saat(tam ? tam.an : an, yer.tz)); $('durum').hidden = false; $('yol').hidden = true;
     const d = Math.round(Math.abs(y));
     $('durum').textContent = `${tam ? '' : buyuk(vakitIci(an)) + '. '}${d === 0 ? 'Güneş tam ufukta.' : `Güneş ufkun ${d}° ${y > 0 ? 'üstünde' : 'altında'}.`}`;
     suanki = tam?.id || [...bugun.v].reverse().find(v => v.an <= an)?.id || 'yatsi';
@@ -155,9 +160,12 @@ function vakitYaz() {
     $('gok').setAttribute('aria-valuenow', dk); $('gok').setAttribute('aria-valuetext', `${saat(an, yer.tz)}, ${$('durum').textContent}`);
   } else {
     const s = bugun.v.find(v => v.an > simdi) || bugun.yarin[0];
-    $('hedef').textContent = ramazan && s.id === 'aksam' ? 'İftara' : s.yonelme;
-    $('kalan').textContent = sureYaz(s.an - simdi);
-    $('durum').textContent = `Saat ${saat(s.an, yer.tz)}. ${vakitIci(simdi) === 'sabah ile öğle arası' ? 'Sabah namazı vakti çıktı.' : `Şu an ${vakitIci(simdi)}.`}`;
+    const bas = [...bugun.v].reverse().find(v => v.an <= simdi) || bugun.v[0];
+    $('hedef').textContent = `${ramazan && s.id === 'aksam' ? 'İftara' : s.yonelme} kalan`;
+    kalanYaz(sureYaz(s.an - simdi)); $('durum').hidden = true; $('yol').hidden = false;
+    $('yol').style.setProperty('--d', ((simdi - bas.an) / (s.an - bas.an)).toFixed(4));
+    $('yol-sol').textContent = bas.id === 'gunes' ? 'Sabah vakti çıktı' : buyuk(vakitIci(simdi)).replace(' namazı', '');
+    $('yol-sag').textContent = `${ramazan && s.id === 'aksam' ? 'İftar' : s.ad} ${saat(s.an, yer.tz)}`;
     const dk = gunDk(simdi);
     $('gok').setAttribute('aria-valuenow', dk); $('gok').setAttribute('aria-valuetext', saat(simdi, yer.tz));
   }
