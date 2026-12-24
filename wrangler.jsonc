@@ -1,0 +1,11 @@
+{
+  "name": "ufuk",
+  "main": "bulut/index.js",
+  "compatibility_date": "2026-10-01",
+  "workers_dev": true,
+  "vars": { "IZINLI_KOKEN": "https://numan-ak.github.io", "VAPID_SUBJECT": "https://numan-ak.github.io/ufuk/" },
+  "durable_objects": { "bindings": [{ "name": "ABONE", "class_name": "Abone" }, { "name": "ANAHTAR", "class_name": "Anahtar" }] },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["Abone", "Anahtar"] }],
+  "ratelimits": [{ "name": "SINIR", "namespace_id": "1001", "simple": { "limit": 30, "period": 60 } }],
+  "observability": { "enabled": true }
+}

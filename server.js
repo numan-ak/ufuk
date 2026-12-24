@@ -6,8 +6,8 @@ import zlib from 'node:zlib';
 import crypto from 'node:crypto';
 import { fileURLToPath } from 'node:url';
 import * as webpush from 'web-push';
-import { SECILEBILIR } from './public/js/sunnet.js';
-import { siradaki, gerekli, NAMAZ, ONCE } from './public/js/hatirlat.js';
+import { siradaki, gerekli } from './public/js/hatirlat.js';
+import { dogrula, kildiEkle, icerik, DENEME } from './bulut/ortak.js';
 
 const KOK = path.join(path.dirname(fileURLToPath(import.meta.url)), 'public');
 const VERI = process.env.DATA_DIR || path.join(path.dirname(KOK), 'data');
@@ -54,9 +54,9 @@ function kaydetSimdi() {
 }
 function planla(a, sonra) { a.siradaki = siradaki(a.yer, a.tercih, sonra); }
 
-async function gonder(a, icerik, omur = 600) {
+async function gonder(a, veri, omur = 600) {
   try {
-    await webpush.sendNotification(a.abonelik, JSON.stringify(icerik), { TTL: omur, urgency: 'high', timeout: 10000 });
+    await webpush.sendNotification(a.abonelik, JSON.stringify(veri), { TTL: omur, urgency: 'high', timeout: 10000 });
     return true;
   } catch (e) {
     if (e.statusCode === 404 || e.statusCode === 410) { aboneler.delete(a.id); kaydet(); }
@@ -74,37 +74,13 @@ function tik() {
     // Sunucu uyuduysa eski bildirimi gönderme, sıradakine geç.
     if (simdi - b.an < 5 * 60000) {
       for (const x of b.liste) {
-        if (gerekli(x, a.kildi)) gonder(a, { baslik: x.baslik, metin: x.metin, etiket: x.id, sekme: x.sekme, namaz: x.namaz, gun: x.gun, ezan: x.ezan, an: x.an });
+        if (gerekli(x, a.kildi)) gonder(a, icerik(x));
       }
     } else planla(a, simdi);
   }
 }
 setInterval(tik, 5000);
 
-/* Doğrulama */
-const ITME = [/^fcm\.googleapis\.com$/, /\.push\.services\.mozilla\.com$/, /\.notify\.windows\.com$/, /\.push\.apple\.com$/];
-const NAMAZLAR = new Set(NAMAZ.map(n => n[0]));
-const sayi = (x, s) => typeof x === 'number' && Number.isFinite(x) && Math.abs(x) <= s;
-function dogrula(g) {
-  const s = g?.abonelik, y = g?.yer;
-  if (typeof s?.endpoint !== 'string' || s.endpoint.length > 1000 ||
-    typeof s?.keys?.p256dh !== 'string' || s.keys.p256dh.length > 200 ||
-    typeof s?.keys?.auth !== 'string' || s.keys.auth.length > 100) return null;
-  let u;
-  try { u = new URL(s.endpoint); } catch { return null; }
-  if (u.protocol !== 'https:' || u.port || !ITME.some(r => r.test(u.hostname))) return null;
-  if (!sayi(y?.lat, 66) || !sayi(y?.lng, 180) || typeof y?.tz !== 'string' || y.tz.length > 50) return null;
-  try { new Intl.DateTimeFormat('tr', { timeZone: y.tz }); } catch { return null; }
-  const temiz = (l, izinli) => (Array.isArray(l) ? [...new Set(l)].filter(x => izinli.has(x)) : []);
-  const t = g.tercih || {};
-  const tercih = { vakit: temiz(t.vakit, NAMAZLAR), once: ONCE.includes(t.once) ? t.once : 0, sunnet: temiz(t.sunnet, SECILEBILIR) };
-  return {
-    id: kimlik(s.endpoint),
-    abonelik: { endpoint: s.endpoint, keys: { p256dh: s.keys.p256dh, auth: s.keys.auth } },
-    yer: { lat: Math.round(y.lat * 100) / 100, lng: Math.round(y.lng * 100) / 100, tz: y.tz },
-    tercih
-  };
-}
 const kimlik = e => crypto.createHash('sha256').update(e).digest('hex').slice(0, 32);
 
 /* İstek sınırı: adres başına dakikada 30 */
@@ -171,6 +147,7 @@ const sunucu = http.createServer(async (req, res) => {
       if (yol === '/api/abone') {
         const a = dogrula(g);
         if (!a) return json(res, 400, { hata: 'gecersiz' });
+        a.id = kimlik(a.abonelik.endpoint);
         if (!aboneler.has(a.id) && aboneler.size >= 50000) return json(res, 503, { hata: 'dolu' });
         a.kildi = aboneler.get(a.id)?.kildi;
         planla(a, Date.now());
@@ -185,15 +162,15 @@ const sunucu = http.createServer(async (req, res) => {
       }
       if (yol === '/api/kildi') {
         if (!a) return json(res, 404, { hata: 'yok' });
-        if (!/^\d{4}-\d\d-\d\d$/.test(g.gun) || !Array.isArray(g.namaz)) return json(res, 400, { hata: 'gecersiz' });
-        const eski = g.ekle ? a.kildi?.[g.gun] || [] : [];
-        a.kildi = { [g.gun]: [...new Set([...eski, ...g.namaz])].filter(x => NAMAZLAR.has(x)) };
+        const k = kildiEkle(a.kildi, g);
+        if (!k) return json(res, 400, { hata: 'gecersiz' });
+        a.kildi = k;
         kaydet();
         return json(res, 200, { tamam: true });
       }
       if (yol === '/api/deneme') {
         if (!a) return json(res, 404, { hata: 'yok' });
-        const oldu = await gonder(a, { baslik: 'Hatırlatıcı çalışıyor', metin: 'Vakti gelince bildirim böyle görünecek.', etiket: 'deneme' });
+        const oldu = await gonder(a, DENEME);
         return json(res, oldu ? 200 : 502, { tamam: oldu });
       }
       return json(res, 404, { hata: 'yok' });

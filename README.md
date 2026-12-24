@@ -23,17 +23,13 @@ Windows'ta `start.bat` dosyasına çift tıkla. Ya da `npm install` ve `npm star
 
 **1. GitHub Pages (uygulama).** Depo adı `ufuk`, dal adı `main` olsun. Settings, Pages, Source kısmında "GitHub Actions" seç. Her gönderimde testler çalışır ve `public` klasörü yayınlanır.
 
-**2. Bildirim sunucusu (Railway).** Aynı depoyu Railway'e bağla, bir Volume ekle (yol `/data`) ve değişkenleri gir:
+**2. Bildirim sunucusu (Cloudflare Workers, ücretsiz plan).** Cloudflare panelinde Workers & Pages, Create application, GitHub yolundan bu depoyu seç. Ayarlar `wrangler.jsonc` içinde hazır, proje adı `ufuk` kalmalı. İzin verilen site adresi de aynı dosyadaki `IZINLI_KOKEN` satırında.
 
-| Değişken | Değer |
-|---|---|
-| `DATA_DIR` | `/data` |
-| `IZINLI_KOKEN` | `https://numan-ak.github.io` |
-| `VAPID_SUBJECT` | `mailto:` ile başlayan e-posta adresin |
+**3. İkisini bağla.** Cloudflare'in verdiği adresi `public/js/ayar.js` içindeki `SUNUCU` satırına yaz ve gönder.
 
-**3. İkisini bağla.** Railway'in verdiği adresi `public/js/ayar.js` içindeki `SUNUCU` satırına yaz ve gönder.
+Her abonenin kendi alarmı var, alarm sıradaki bildirimin anında uyanır. Bildirim anahtarı ilk açılışta üretilip saklanır. Sunucu olmadan da her şey çalışır, yalnızca uygulama kapalıyken bildirim gelmez. iPhone'da bildirim için uygulama ana ekrana eklenmeli.
 
-Sunucu olmadan da her şey çalışır, yalnızca uygulama kapalıyken bildirim gelmez. Sunucu uyku moduna geçmemeli ve tek kopya çalışmalı. iPhone'da bildirim için uygulama ana ekrana eklenmeli.
+Kendi sunucunda çalıştırmak istersen `server.js` aynı işi yapar: `DATA_DIR`, `IZINLI_KOKEN` ve `VAPID_SUBJECT` değişkenlerini gir, uyku moduna geçmesin ve tek kopya çalışsın.
 
 ## Sesler
 
