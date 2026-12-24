@@ -471,16 +471,25 @@ function can() {
     o.connect(k).connect(tinlama.destination); o.start(t); o.stop(t + 2.5);
   }));
 }
-const dosyaVar = {};
+// Kayıt bir kez indirilip cihazda saklanır: ezan internetsiz de, beklemeden de çalar.
+const sesHazir = {};
+function sesAl(ad) {
+  return sesHazir[ad] ||= (async () => {
+    const yol = `ses/${ad}.mp3`, c = await caches.open('ufuk-ses').catch(() => null);
+    let r = await c?.match(yol);
+    if (!r) {
+      r = await fetch(yol);
+      if (r.status === 404) return null;
+      if (!r.ok) throw 0;
+      await c?.put(yol, r.clone()).catch(() => {});
+    }
+    return URL.createObjectURL(await r.blob());
+  })().catch(() => { delete sesHazir[ad]; return null; });
+}
 async function sesCal(namaz) {
-  const ad = namaz === 'imsak' ? 'ses/ezan-sabah.mp3' : 'ses/ezan.mp3';
-  dosyaVar[ad] ??= await fetch(ad, { method: 'HEAD' }).then(r => r.ok, () => false);
-  if (!dosyaVar[ad]) {
-    dosyaVar.ney ??= await fetch('ses/ney.mp3', { method: 'HEAD' }).then(r => r.ok, () => false);
-    if (dosyaVar.ney) { const n = new Audio('ses/ney.mp3'); await n.play(); } else can();
-    return false;
-  }
-  if (!ses.src.endsWith(ad)) ses.src = ad;
+  const url = await sesAl(namaz === 'imsak' ? 'ezan-sabah' : 'ezan');
+  if (!url) { can(); return false; }
+  if (ses.src !== url) ses.src = url;
   ses.currentTime = 0; await ses.play();
   return true;
 }
@@ -498,7 +507,7 @@ $('ezan-dugme').onclick = async () => {
 $('ezan-kapat').onclick = () => { sesSus(); $('ezan-kutu').hidden = true; };
 $('ezan-dene').onclick = async () => {
   if (!ses.paused) { sesSus(); return; }
-  try { if (!await sesCal('ogle')) ileti('Ezan kaydı henüz eklenmemiş, şimdilik bu ses çalar.'); } catch { ileti('Ses çalınamadı.'); }
+  try { if (!await sesCal('ogle')) ileti('Ezan kaydına şu an ulaşılamıyor, onun yerine bu ses çalar.'); } catch { ileti('Ses çalınamadı.'); }
 };
 /* Bildirime dokunup gelen kişi, vaktin ilk 10 dakikasındaysa ezanı dinleyebilsin. */
 let sonEzan = 0;
@@ -574,6 +583,7 @@ document.fonts.ready.then(yerles);
 setInterval(() => { if (!document.hidden && bakis == null) vakitYaz(); }, 1000);
 if (gorunum.ekran) ekranTut();
 daha.bekleyenler().then(() => { vakitYaz(); kur(); ezanBak(); });
+if (gorunum.ezan && yer) setTimeout(() => sesAl('ezan'), 8000);
 fetch(TABAN + 'api/anahtar').then(r => { sunucuVar = r.ok; }, () => { sunucuVar = false; });
 setInterval(() => { if (document.hidden) return; notYaz(); kible.yenile(); if (sekme === 'vakit') seritYaz(); if (sakin || gorunum.arka === 'sade') sahne.yenile(); }, 30000);
 document.addEventListener('visibilitychange', () => { if (!document.hidden) { vakitYaz(); notYaz(); if (sekme === 'sunnet') sunnet.ac(); if (sekme === 'daha') daha.ac(); daha.bekleyenler().then(vakitYaz); kur(); ezanBak(); } });

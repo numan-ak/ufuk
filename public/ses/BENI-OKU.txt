@@ -2,7 +2,6 @@ Bu klasöre koyduğun sesler kendiliğinden kullanılır:
 
 ezan.mp3         Öğle, ikindi, akşam ve yatsı ezanı
 ezan-sabah.mp3   Sabah ezanı (içinde "es salâtü hayrun mine'n nevm" geçer)
-ney.mp3          Ezan dosyası yoksa vakit girince çalan kısa ses
 deniz.mp3        "Denizi dinle" için dalga sesi
 
 Dosya yoksa uygulama kendi ürettiği sesi çalar.
