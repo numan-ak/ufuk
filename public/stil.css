@@ -6,14 +6,16 @@
 :root{--gunes:#fff6df;--kadran:rgba(4,10,34,.42);--murekkep:255,236,205;--sinir:rgba(255,255,255,.62);--deniz:#0a1130;--amber:#f2b861;--yazi:#fff;--soluk:rgba(255,255,255,.8);--cizgi:rgba(255,255,255,.2);--dolu:#efe2c8;--dolu-yazi:#2a2010;--yumusak:rgba(255,255,255,.13);--ac:#d9a55a;--zeytin:#b7c48a;--panel:rgba(18,25,54,.97);--liste:rgba(11,20,54,.88);--kenar:clamp(20px,5vw,56px);--nav:66px;--alt:env(safe-area-inset-bottom,0px)}
 [data-gece]{--yazi:#ece5d6;--soluk:rgba(236,229,214,.72);--cizgi:rgba(236,229,214,.15);--dolu:#3d3427;--dolu-yazi:#f6d59c;--yumusak:rgba(236,229,214,.1);--ac:#8d6a35;--amber:#e6b26a;--zeytin:#a3b07a}
 *{box-sizing:border-box;margin:0}
-html,body{height:100%;overflow:hidden;background:var(--deniz);overscroll-behavior:none}
+html{height:calc(100% + var(--fark,0px))}
+body{height:100%}
+html,body{overflow:hidden;background:var(--deniz);overscroll-behavior:none}
 html{color:var(--yazi);color-scheme:dark}
 body{font:400 16px/1.45 Metin,system-ui,sans-serif;color:var(--yazi);font-feature-settings:"tnum";display:grid;grid-template:auto minmax(0,1fr) auto auto auto/minmax(0,1fr);-webkit-tap-highlight-color:transparent}
 [hidden]{display:none!important}
 button,input,select{font:inherit;color:inherit}
 button{background:none;border:0;cursor:pointer;touch-action:manipulation}
 :focus-visible{outline:2px solid var(--amber);outline-offset:3px;border-radius:6px}
-#sahne{position:fixed;inset:0;width:100%;height:100%}
+#sahne{position:fixed;inset:0;width:100%;height:calc(100% + var(--fark,0px))}
 body>header,main,nav{position:relative}
 #simgeler{position:absolute}
 .ik{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;flex:none}
@@ -105,7 +107,8 @@ section{height:100%;min-height:0}
 #not::after{content:"";position:absolute;right:calc(var(--kenar) + 3px);top:50%;margin-top:-4px;width:8px;height:8px;border:solid currentColor;border-width:1.7px 1.7px 0 0;transform:rotate(45deg)}
 
 /* Alt gezinme */
-nav{display:grid;grid-template-columns:repeat(6,1fr);padding:0 4px var(--alt);border-top:1px solid var(--cizgi)}
+/* Telefonun alt çizgisi için ayrılan yerin bir kısmını menü kullanır, yoksa yukarıda asılı kalır. */
+nav{display:grid;grid-template-columns:repeat(6,1fr);padding:0 4px max(0px,var(--alt) - 16px);border-top:1px solid var(--cizgi)}
 nav button{height:var(--nav);font-size:13px;color:var(--soluk);display:grid;justify-items:center;align-content:center;gap:3px}
 nav button[aria-current]{color:var(--amber);font-weight:600}
 
@@ -389,7 +392,7 @@ input[type=number]{appearance:textfield;-moz-appearance:textfield}
 [data-yazi=buyuk] #not{font-size:17px}
 
 /* Alttan açılan pencereler */
-dialog{color:var(--yazi);position:fixed;inset:auto 0 0;width:min(100%,620px);max-width:none;max-height:86dvh;margin:0 auto;border:0;padding:18px var(--kenar) calc(28px + var(--alt));background:var(--deniz);color:var(--yazi);border-radius:22px 22px 0 0;overflow-y:auto;overscroll-behavior:contain}
+dialog{color:var(--yazi);position:fixed;inset:auto 0 calc(var(--fark,0px)*-1);width:min(100%,620px);max-width:none;max-height:86dvh;margin:0 auto;border:0;padding:18px var(--kenar) calc(28px + var(--alt));background:var(--deniz);color:var(--yazi);border-radius:22px 22px 0 0;overflow-y:auto;overscroll-behavior:contain}
 dialog::backdrop{background:rgba(0,0,0,.45)}
 dialog[open]{animation:cik .28s cubic-bezier(.2,.9,.3,1)}
 @keyframes cik{from{transform:translateY(40px);opacity:0}}
@@ -567,3 +570,7 @@ html[data-aydin]{color-scheme:light}
 [data-tema=kandil]{--b:radial-gradient(circle at 50% 33px,rgba(240,160,70,.6),transparent 34px),linear-gradient(#18130e 66%,#0d0b09 66%);--g:radial-gradient(#fff4d2,#ffc766 60%,#c97a2a)}
 [data-tema=ebru]{--b:linear-gradient(#fdf6f3,#f8e4de) 0 0/100% 62% no-repeat,url(tema/ebru.jpg) 40% 0/330px;--g:radial-gradient(#a31c46 22%,#fdf1ea 24% 38%,#d9808c 40% 58%,#a31c46 60%)}
 [data-tema=cini]{--b:repeating-linear-gradient(90deg,#cf3f2e 0 5px,#fff 5px 7px,#1b98a0 7px 12px,#fff 12px 14px) 0 53px/100% 9px no-repeat,linear-gradient(#17357e,#17357e) 0 49px/100% 17px no-repeat,linear-gradient(#fff,#f3f9f9);--g:radial-gradient(#fff 18%,#cf3f2e 20% 52%,#fff 54% 62%,#17357e 64%)}
+
+/* Ana ekrandan açılınca alt menü daha alçak ve ekranın en altında */
+@media (display-mode:standalone) and (max-width:899px){:root{--nav:56px}nav button{gap:2px;line-height:1.3}}
+[data-ios]{--nav:56px}[data-ios] nav button{gap:2px;line-height:1.3}

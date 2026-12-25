@@ -72,7 +72,7 @@ export function sahneKur(tuval, { sakin: sakinIstek }) {
 
   function boyut() {
     d = Math.min(2, devicePixelRatio || 1);
-    W = innerWidth; H = innerHeight;
+    W = innerWidth; H = tuval.clientHeight || innerHeight;
     tuval.width = W * d; tuval.height = H * d;
   }
   const en = () => s.en || W;

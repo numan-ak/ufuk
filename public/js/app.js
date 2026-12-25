@@ -754,6 +754,17 @@ function mahyaBul(an) {
   return null;
 }
 
+/* iPhone, ana ekrandan açılan uygulamada pencere boyunu bazen durum çubuğu kadar kısa bildirir ve altta boşluk kalır. Aradaki fark yerleşime eklenir. */
+const ekranFarki = (ekran, pencere) => { const f = ekran.h - pencere.h; return ekran.w === pencere.w && f > 0 && f <= 70 ? f : 0; };
+let fark = 0;
+function farkYaz() {
+  const f = navigator.standalone && innerHeight > innerWidth ? ekranFarki({ w: screen.width, h: screen.height }, { w: innerWidth, h: innerHeight }) : 0;
+  if (f === fark) return;
+  fark = f; document.documentElement.style.setProperty('--fark', f + 'px');
+  dispatchEvent(new Event('resize')); // gök tuvali yeni boya göre yeniden çizilsin
+}
+farkYaz(); addEventListener('resize', farkYaz); addEventListener('pageshow', farkYaz);
+
 /* Görünüm */
 $('g-dil').value = EN ? 'en' : 'tr'; $('g-dil').onchange = e => dilDegis(e.target.value);
 function gorunumUygula() {
