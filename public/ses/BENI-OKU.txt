@@ -1,11 +1,12 @@
-Bu klasöre koyduğun sesler kendiliğinden kullanılır:
+Bu klasördeki sesler:
 
-ezan.mp3         Öğle, ikindi, akşam ve yatsı ezanı
-ezan-sabah.mp3   Sabah ezanı (içinde "es salâtü hayrun mine'n nevm" geçer)
-deniz.mp3        "Denizi dinle" için dalga sesi
+ezan.mp3         Ezan (sabah vaktinde yalnızca baştaki tekbirler okunur, çünkü kayıtta "es salâtü hayrun mine'n nevm" yok)
+nobet.mp3        Ezan nöbetinde dönen, duyulmayacak kadar kısık kayıt
+deniz, yagmur, dere, ruzgar, ates, gece .mp3   Huzur sesleri. 72 saniye, başta ve sonda 5 saniyelik geçiş (uygulama iki kopyayı bindirir)
 
-Dosya yoksa uygulama kendi ürettiği sesi çalar.
+Bir kaydı değiştirmek için aynı adla yenisini koy. Huzur seslerinde baş ve son 5 saniyenin yumuşak girip çıkması gerekir.
 Yalnızca paylaşmaya izin veren lisanslı ya da kendi kaydettiğin sesleri kullan.
 
 ezan.mp3: "Beautiful adhan", Adam-synagda, Wikimedia Commons, CC0 1.0. Ses düzeyi düşürüldü, mp3 yapıldı.
 https://commons.wikimedia.org/wiki/File:Beautiful_adhan.ogg
+Huzur sesleri Ufuk için bilgisayarda üretildi.

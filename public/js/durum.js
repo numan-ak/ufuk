@@ -7,6 +7,20 @@ const ZEMIN = {
   seher: { ad: 'Seher', gok: [[0, '#123052'], [.6, '#3d6d86'], [1, '#efc39a']], deniz: ['#173a55', '#0c2438'], yazi: '#fff', soluk: '#e3eef2', vurgu: '#ffdfae', cami: '#173a55' },
   kagit: { ad: 'Kâğıt', gok: [[0, '#f5ecd8'], [1, '#eedfc0']], deniz: ['#dcc79c', '#d3bb8b'], yazi: '#2c2212', soluk: '#5c4c31', vurgu: '#8a5a17', cami: '#b99d68' }
 };
+/* Resimli zeminler (public/zemin, küçükleri serit.jpg). sakin: resmin yazıya ayrılmış sakin üst bölümünün bittiği yer; odak: kare kırpmanın ortası; koyu: en az karartma. */
+export const RESIM = {
+  kubbe: { ad: 'Kubbe', sakin: 830, odak: .52 }, deniz: { ad: 'Deniz', sakin: 1210, odak: .55 }, gol: { ad: 'Göl', sakin: 1060, odak: .5 }, kandil: { ad: 'Kandil', sakin: 1130, odak: .75 },
+  pencere: { ad: 'Pencere', sakin: 790, odak: .55 }, dag: { ad: 'Dağ', sakin: 1240, odak: .6 }, yagmur: { ad: 'Yağmur', sakin: 1000, odak: .5 }, col: { ad: 'Çöl', sakin: 1230, odak: .6 },
+  cini: { ad: 'Çini', sakin: 1430, odak: .5, koyu: .7 }, ebru: { ad: 'Ebru', sakin: 1430, odak: .5, koyu: .68 }
+};
+const FOTO = { yazi: '#fff', soluk: '#f1ece2', vurgu: '#ffe9c4', sakin: 1430, odak: .5, koyu: .2 };
+/** Beyaz yazı okunsun diye bir bölgeye gereken karartma. p: RGBA piksel dizisi. */
+export function karartma(p, hedef = .15) {
+  const d = v => (v /= 255) <= .04045 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4, l = [];
+  for (let i = 0; i < p.length; i += 4) l.push(.2126 * d(p[i]) + .7152 * d(p[i + 1]) + .0722 * d(p[i + 2]));
+  const L = l.sort((a, b) => a - b)[Math.floor(l.length * .97)] || 0;
+  return L <= hedef ? 0 : 1 - (hedef / L) ** (1 / 2.2);
+}
 const METIN = 'Metin, sans-serif', ARAPCA = 'Ayet, Arapca, serif';
 
 function sar(c, metin, en) {
@@ -38,17 +52,25 @@ function yerlestir(c, k, en, o) {
   return { l, y };
 }
 /** Kartı çizer. Metin en küçük okunur boyda bile sığmıyorsa Arapçasını çıkarır, yine sığmazsa false döner: ayet hiçbir zaman kesilmez. */
-export function ciz(tuval, kart, zemin = 'aksam', kare = false) {
-  const W = 1080, H = kare ? 1080 : 1920, z = ZEMIN[zemin], c = tuval.getContext('2d');
+export function ciz(tuval, kart, zemin = 'aksam', kare = false, resim = null) {
+  const W = 1080, H = kare ? 1080 : 1920, z = resim ? { ...FOTO, ...RESIM[zemin] } : ZEMIN[zemin] || ZEMIN.aksam, c = tuval.getContext('2d');
   tuval.width = W; tuval.height = H;
   const ufuk = kare ? 868 : 1430, ust = kare ? 70 : 270, siluetEn = kare ? 460 : 720, siluetBoy = siluetEn / 4, en = W - 2 * 96;
-  const bos = ufuk - siluetBoy - (kare ? 34 : 70) - ust;
+  const tam = resim ? ufuk - ust : ufuk - siluetBoy - (kare ? 34 : 70) - ust;
+  let bos = resim && !kare ? z.sakin - ust : tam;
   let k = kart, yer = null, arapcasiz = false;
   for (const deneme of kart.ar && kart.metin ? [kart, { ...kart, ar: '' }] : [kart]) {
-    for (let o = kare ? 1 : 1.12; o >= .58; o -= .03) { const y = yerlestir(c, deneme, en, o); if (y.y <= bos) { yer = y; break; } }
+    // Resimde yazı önce sakin bölüme rahat boyda sığdırılır, sığmazsa bütün alana yayılır.
+    for (const [alan, enAz] of bos < tam ? [[bos, .82], [tam, .58]] : [[tam, .58]]) {
+      for (let o = kare ? 1 : 1.12; o >= enAz; o -= .03) { const y = yerlestir(c, deneme, en, o); if (y.y <= alan) { yer = y; bos = alan; break; } }
+      if (yer) break;
+    }
     if (yer) { k = deneme; arapcasiz = !k.ar && !!kart.ar; break; }
   }
   if (!yer) return { sigdi: false };
+  const bas = ust + (bos - yer.y) * .42, imza = resim ? kare ? 974 : 1650 : ufuk + (H - ufuk) * (kare ? .5 : .36);
+  if (resim) resimCiz(c, resim, W, H, z, [bas - 20, bas + yer.y + 30], [imza - 60, imza + 70]);
+  else {
   const g = c.createLinearGradient(0, 0, 0, ufuk); for (const [p, r] of z.gok) g.addColorStop(p, r);
   c.fillStyle = g; c.fillRect(0, 0, W, ufuk);
   if (z.yildiz) { let r = 7; const s = () => (r = (r * 16807) % 2147483647) / 2147483647; c.fillStyle = '#fff'; for (let i = 0; i < 130; i++) { c.globalAlpha = .15 + s() * .55; c.beginPath(); c.arc(s() * W, s() * ufuk * .9, .8 + s() * 1.7, 0, 7); c.fill(); } c.globalAlpha = 1; }
@@ -57,17 +79,32 @@ export function ciz(tuval, kart, zemin = 'aksam', kare = false) {
   const h = kare ? .62 : 1; c.beginPath(); c.arc(0, 0, 58 * h, -.72, Math.PI + .72); c.arc(0, -26 * h, 45.6 * h, Math.PI - .28, .28, true); c.fill(); c.restore();
   const d = c.createLinearGradient(0, ufuk, 0, H); d.addColorStop(0, z.deniz[0]); d.addColorStop(1, z.deniz[1]); c.fillStyle = d; c.fillRect(0, ufuk, W, H - ufuk);
   c.save(); c.translate((W - siluetEn) / 2, ufuk - siluetBoy + 1); c.scale(siluetEn / 600, siluetEn / 600); c.fillStyle = z.cami; c.fill(new Path2D(SILUET)); c.restore();
+  }
   c.textAlign = 'center'; c.textBaseline = 'alphabetic';
-  const bas = ust + (bos - yer.y) * .42;
   for (const s of yer.l) { c.font = s.font; c.direction = s.yon; c.fillStyle = z[s.renk]; c.fillText(s.s, W / 2, bas + s.y); }
   // İmza
-  const y = ufuk + (H - ufuk) * (kare ? .5 : .36), m = kare ? 62 : 78; c.direction = 'ltr'; c.textAlign = 'left';
+  const y = imza, m = kare ? 62 : 78; c.direction = 'ltr'; c.textAlign = 'left';
   c.font = `600 ${m * .62}px ${METIN}`; const a = c.measureText('Ufuk').width; c.font = `400 ${m * .4}px ${METIN}`; const adres = 'numan-ak.github.io/ufuk', b = c.measureText(adres).width;
   const yaziEn = Math.max(a, b); let x = (W - yaziEn - m * 1.2) / 2;
   c.save(); c.translate(x, y - m / 2); c.scale(m / 350, m / 350); c.translate(-82, -88); c.fillStyle = z.vurgu; c.fill(new Path2D(MARKA)); c.restore();
   x += m * 1.2; c.fillStyle = z.yazi; c.font = `600 ${m * .62}px ${METIN}`; c.fillText('Ufuk', x, y + m * .06);
   c.fillStyle = z.soluk; c.font = `400 ${m * .4}px ${METIN}`; c.fillText(adres, x, y + m * .56);
   return { sigdi: true, arapcasiz };
+}
+/** Resmi kırpıp yerleştirir, yazının ve imzanın altını okunacak kadar karartır. */
+function resimCiz(c, r, W, H, z, ...bolge) {
+  const o = Math.max(W / r.width, H / r.height), w = r.width * o, h = r.height * o;
+  c.drawImage(r, (W - w) / 2, Math.min(0, Math.max(H - h, H / 2 - h * z.odak)), w, h);
+  const k = document.createElement('canvas'); k.width = k.height = 72; const kc = k.getContext('2d', { willReadFrequently: true });
+  const koyu = bolge.map(([a, b]) => { kc.drawImage(c.canvas, 80, a, W - 160, b - a, 0, 0, 72, 72); return Math.max(z.koyu || 0, karartma(kc.getImageData(0, 0, 72, 72).data)); });
+  if (z.koyu) { c.fillStyle = `rgba(6,10,28,${Math.max(...koyu)})`; c.fillRect(0, 0, W, H); return; }
+  bolge.forEach(([a, b], i) => {
+    if (!koyu[i]) return;
+    const pay = 170, g = c.createLinearGradient(0, a - pay, 0, b + pay), p = pay / (b - a + 2 * pay), q = koyu[i];
+    // Kenarlar yumuşak iner: bant gibi görünmez.
+    for (let t = 0; t <= 8; t++) { const s = t / 8, y = q * s * s * (3 - 2 * s); g.addColorStop(p * s, `rgba(6,10,28,${y})`); g.addColorStop(1 - p * s, `rgba(6,10,28,${y})`); }
+    c.fillStyle = g; c.fillRect(0, a - pay, W, b - a + 2 * pay);
+  });
 }
 
 const TEBRIK = { 'Ramazan başlangıcı': 'Hayırlı Ramazanlar', 'Kadir Gecesi': 'Kadir Geceniz mübarek olsun', 'Kurban Bayramı arefesi': 'Arefe Gününüz mübarek olsun', 'Hicri yılbaşı': 'Hicri yılınız mübarek olsun', 'Aşure Günü': 'Aşure Gününüz mübarek olsun', 'Üç ayların başlangıcı': 'Üç aylarınız mübarek olsun' };
@@ -79,22 +116,39 @@ export const tebrik = ad => TEBRIK[ad] || ad.replace(/Kandili$/, 'Kandiliniz').r
 export function durumKur({ $, el, oku, yaz, ileti, kaynaklar }) {
   const d = oku('durum', { zemin: 'aksam', kare: false });
   const adres = k => new URL(k.yol || '.', new URL('.', location.href)).href;
+  const resimler = {}; let foto = null;
+  const resimAl = id => id === 'foto' ? foto : RESIM[id] ? resimler[id] ||= new Promise((ok, hata) => { const r = new Image(); r.onload = () => ok(r); r.onerror = () => { delete resimler[id]; hata(); }; r.src = `zemin/${id}.jpg`; }) : null;
+  const zeminSec = id => { d.zemin = id; if (id !== 'foto') yaz('durum', d); goster(); };
+  $('durum-foto').onchange = async e => {
+    const f = e.target.files[0]; e.target.value = ''; if (!f) return;
+    try { foto = await createImageBitmap(f); zeminSec('foto'); } catch { ileti('Bu fotoğraf açılamadı. Başka bir fotoğraf dene.'); }
+  };
   let bag = '', liste = [], secili = null, n = 0, dosya = null, sira = 0;
   const sec = (kutu, ogeler, bu, f) => kutu.replaceChildren(...ogeler.map(([id, ad]) => { const b = el('button', { type: 'button', textContent: ad }); b.setAttribute('aria-pressed', id === bu); b.onclick = () => f(id); return b; }));
+  /* Şerit bir kez kurulur ki seçim yaparken kaydırma yeri kaybolmasın. */
+  function zeminYaz() {
+    const kutu = $('durum-zemin');
+    if (!kutu.children.length) {
+      const dugme = (id, ad, zemin) => { const b = el('button', { type: 'button', className: 'zemin' }); b.dataset.id = id; b.setAttribute('aria-label', ad); if (zemin) b.style.background = zemin; b.onclick = () => zeminSec(id); return b; };
+      const f = dugme('foto', 'Kendi fotoğrafın'); f.innerHTML = '<svg class="ik" aria-hidden="true"><use href="#i-foto"/></svg><span>Fotoğrafın</span>'; f.onclick = () => $('durum-foto').click();
+      const say = Object.keys(RESIM).length;
+      kutu.replaceChildren(f, ...Object.entries(RESIM).map(([id, z], i) => dugme(id, z.ad, `url(zemin/serit.jpg) ${i / (say - 1) * 100}% 0/${say * 100}% 100%`)),
+        ...Object.entries(ZEMIN).map(([id, z]) => dugme(id, z.ad, `linear-gradient(${z.gok.map(([p, r]) => `${r} ${p * 62}%`).join(',')},${z.deniz[0]} 62%,${z.deniz[1]})`)));
+    }
+    for (const b of kutu.children) b.setAttribute('aria-pressed', b.dataset.id === d.zemin);
+  }
   async function goster() {
     const s = ++sira, k = secili.kart(n); dosya = null; bag = adres(k);
     sec($('durum-tur'), liste.map(x => [x.id, x.ad]), secili.id, id => { secili = liste.find(x => x.id === id); n = 0; goster(); });
-    $('durum-zemin').replaceChildren(...Object.entries(ZEMIN).map(([id, z]) => {
-      const b = el('button', { type: 'button', className: 'renk' }); b.setAttribute('aria-label', z.ad); b.setAttribute('aria-pressed', id === d.zemin);
-      b.style.setProperty('--z', `linear-gradient(${z.gok.map(([p, r]) => `${r} ${p * 62}%`).join(',')},${z.deniz[0]} 62%,${z.deniz[1]})`);
-      b.onclick = () => { d.zemin = id; yaz('durum', d); goster(); }; return b;
-    }));
+    zeminYaz();
     sec($('durum-boy'), [['0', 'Durum'], ['1', 'Kare']], d.kare ? '1' : '0', id => { d.kare = id === '1'; yaz('durum', d); goster(); });
     $('durum-tur').hidden = liste.length < 2; $('durum-baska').hidden = !secili.cok; $('durum-gonder').disabled = true;
     const yazi = [k.baslik, k.metin, k.kaynak].filter(Boolean).join(' ');
     await Promise.all([document.fonts.load(`500 40px ${METIN}`, yazi + 'ğşıİ'), document.fonts.load(`600 40px ${METIN}`, yazi + 'ğşıİ'), document.fonts.load(`40px Ayet`, k.ar || 'ا'), document.fonts.load(`40px Arapca`, k.ar || 'ا')]).catch(() => {});
+    let resim = null;
+    try { resim = await resimAl(d.zemin); } catch { if (s === sira) { ileti('Görsel indirilemedi. İnternetini kontrol et.'); d.zemin = 'aksam'; zeminYaz(); } }
     if (s !== sira) return;
-    const t = $('durum-tuval'), r = ciz(t, k, d.zemin, d.kare);
+    const t = $('durum-tuval'), r = ciz(t, k, d.zemin, d.kare, resim);
     t.hidden = !r.sigdi; t.setAttribute('aria-label', yazi);
     $('durum-not').textContent = !r.sigdi ? `Bu metin ${d.kare ? 'kareye' : 'görsele'} sığmıyor. ${d.kare ? 'Durum boyunu dene.' : 'Ayeti kesmemek için görsel hazırlanmadı.'}` : r.arapcasiz ? 'Uzun olduğu için yalnızca meali yazıldı.' : '';
     if (!r.sigdi) return;
@@ -117,6 +171,7 @@ export function durumKur({ $, el, oku, yaz, ileti, kaynaklar }) {
     liste = kaynaklar(); n = 0;
     if (tur && typeof tur === 'object') liste = [{ id: 'secilen', ad: tur.ad, kart: () => tur.kart }];
     secili = liste.find(x => x.id === tur) || liste[0];
-    goster(); $('d-durum').showModal();
+    if (d.zemin === 'foto' && !foto || !(d.zemin in RESIM || d.zemin in ZEMIN || d.zemin === 'foto')) d.zemin = 'aksam';
+    goster(); $('d-durum').showModal(); $('durum-zemin').querySelector('[aria-pressed=true]')?.scrollIntoView({ block: 'nearest', inline: 'center' });
   } };
 }

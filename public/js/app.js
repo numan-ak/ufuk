@@ -6,7 +6,7 @@ import { SUNUCU } from './ayar.js';
 import { dahaKur, gununAyeti } from './daha.js';
 import { kuranKur } from './kuran.js';
 import { dalgaKur, dalgaCumlesi } from './dalga.js';
-import { denizKur } from './deniz.js';
+import { ortamKur, ORTAM, SURELER } from './ortam.js';
 import { ILLER } from './iller.js';
 import { sahneKur } from './sahne.js';
 import { kibleKur } from './kible.js';
@@ -24,14 +24,16 @@ const SIFIR = ILLER.find(i => i.ad === 'İstanbul');
 let yer = oku('yer', SIFIR);
 if (!Number.isFinite(yer.lat) || !Number.isFinite(yer.lng) || !yer.tz) yer = SIFIR;
 const tercih = oku('tercih2', structuredClone(VARSAYILAN));
-const gorunum = oku('gorunum', { arka: 'gok', yazi: '', ezan: true, ekran: false, goruldu: false, liste: false });
+const gorunum = oku('gorunum', { arka: 'gok', yazi: '', ezanlar: NAMAZ.map(n => n[0]), boy: 'tam', nobet: false, ekran: false, goruldu: false, liste: false });
+if (gorunum.ezan === false) gorunum.ezanlar = [];
+delete gorunum.ezan;
 let mahyaDk = 0, bakis = null, bakisSon = 0, sekme = 'vakit', bugun = null, notHedef = 'takvim';
 
 let iletiSayac;
 function ileti(m, sure = 3500) { $('ileti').textContent = m; $('ileti').classList.add('acik'); clearTimeout(iletiSayac); iletiSayac = setTimeout(() => $('ileti').classList.remove('acik'), sure); }
 
 const sahne = sahneKur($('sahne'), { sakin });
-const kible = kibleKur({ al: () => ({ yer, simdi: Date.now() }), isik: v => { sahne.s.isikHedef = v; sahne.yenile(); } });
+const kible = kibleKur({ al: () => ({ yer, simdi: Date.now() }), ileti, isik: v => { sahne.s.isikHedef = v; sahne.yenile(); } });
 const zikir = zikirKur({ oku, yaz, ileti, sakin });
 const daha = dahaKur({ ayetDurum: () => durum.ac('ayet'), ayetAc(no, n) { git('kuran'); kuran.ayetGoster(no, n); }, $, el, oku, yaz, ileti, al: () => ({ yer }), kildiDegisti(gun, namaz) { vakitYaz(); if (abonelikVar) kayit.pushManager.getSubscription().then(ab => ab && api('kildi', { endpoint: ab.endpoint, gun, namaz })).catch(() => {}); } });
 
@@ -463,12 +465,16 @@ $('bildirim-dene').onclick = async () => {
 function hatirlatAc() {
   gorunum.goruldu = true; yaz('gorunum', gorunum);
   $('h-once').replaceChildren(...ONCE.map(d => el('option', { value: d, textContent: d ? `${d === 60 ? '1 saat' : d + ' dakika'} önce` : 'Kapalı' })));
-  $('h-once').value = tercih.once; $('h-ezan').checked = gorunum.ezan; $('h-ekran').checked = gorunum.ekran;
+  $('h-once').value = tercih.once; $('h-boy').value = gorunum.boy; $('h-nobet').checked = gorunum.nobet; nobetNot(); $('h-ekran').checked = gorunum.ekran;
   $('h-vakit').replaceChildren(...NAMAZ.map(([id, ad]) => {
-    const i = el('input', { type: 'checkbox', checked: tercih.vakit.includes(id) });
-    i.setAttribute('role', 'switch'); i.setAttribute('aria-label', `${ad} vakti girince haber ver`);
-    i.onchange = () => { tercih.vakit = tercih.vakit.filter(x => x !== id); if (i.checked) tercih.vakit.push(id); tercihKaydet(); };
-    return el('div', { className: 'h' }, el('span', { textContent: ad }), el('label', { className: 'anahtar' }, i));
+    const i = el('select', {}, ...[['ezan', 'Ezan okunsun'], ['haber', 'Yalnızca bildirim'], ['', 'Kapalı']].map(([value, textContent]) => el('option', { value, textContent })));
+    i.setAttribute('aria-label', `${ad} vakti girince`); i.value = !tercih.vakit.includes(id) ? '' : gorunum.ezanlar.includes(id) ? 'ezan' : 'haber';
+    i.onchange = () => {
+      tercih.vakit = tercih.vakit.filter(x => x !== id); if (i.value) tercih.vakit.push(id);
+      gorunum.ezanlar = gorunum.ezanlar.filter(x => x !== id); if (i.value !== 'haber') gorunum.ezanlar.push(id);
+      yaz('gorunum', gorunum); tercihKaydet();
+    };
+    return el('div', { className: 'h' }, el('span', { textContent: ad }), i);
   }));
   $('h-sunnet').replaceChildren(...[{ id: 'gunun', ad: 'Günün sünneti', ne_zaman: 'Her sabah küçük bir hatırlatma' }, ...SUNNETLER].map(s =>
     el('div', { className: 'h' }, el('span', { textContent: s.ad }), anahtar(s.id, s.ad))));
@@ -480,9 +486,13 @@ $('ac-hatirlat').onclick = hatirlatAc;
 $('d-hatirlat').addEventListener('close', () => { sesSus(); if (sekme === 'sunnet') sunnet.ac(); notYaz(); });
 $('h-once').onchange = e => { tercih.once = +e.target.value; tercihKaydet(); };
 
-/* Ezan: ses/ezan.mp3 ve ses/ezan-sabah.mp3 dosyaları varsa çalınır, yoksa kısa bir ney ya da tını sesi */
+/*
+  Ezan. Tek çalar üç iş görür: ezan okur, dinletir, nöbet tutar.
+  Nöbet: duyulmayacak kadar kısık bir kayıt döner; telefon ses çalan sayfayı uyutmadığı için vakit gelince aynı çalar ezana geçer.
+*/
 const ses = new Audio(); ses.preload = 'none';
-let tinlama = null, ezanSayac;
+const TEKBIR = 16.8; // kayıtta ilk tekbirlerin bittiği an, saniye
+let tinlama = null, ezanSayac, mod = '', okunan = '', yalnizTekbir = false;
 function can() {
   tinlama ||= new (window.AudioContext || window.webkitAudioContext)();
   tinlama.resume();
@@ -493,8 +503,8 @@ function can() {
     o.connect(k).connect(tinlama.destination); o.start(t); o.stop(t + 2.5);
   }));
 }
-// Kayıt bir kez indirilip cihazda saklanır: ezan internetsiz de, beklemeden de çalar.
-const sesHazir = {};
+// Kayıt bir kez indirilip cihazda saklanır: internetsiz de, beklemeden de çalar.
+const sesHazir = {}, sesAdres = {};
 function sesAl(ad) {
   return sesHazir[ad] ||= (async () => {
     const yol = `ses/${ad}.mp3`, c = await caches.open('ufuk-ses').catch(() => null);
@@ -505,54 +515,93 @@ function sesAl(ad) {
       if (!r.ok) throw 0;
       await c?.put(yol, r.clone()).catch(() => {});
     }
-    return URL.createObjectURL(await r.blob());
+    return sesAdres[ad] = URL.createObjectURL(await r.blob());
   })().catch(() => { delete sesHazir[ad]; return null; });
 }
+const ezanOkunuyor = () => mod === 'ezan' && !ses.paused;
 async function sesCal(namaz) {
-  const url = await sesAl(namaz === 'imsak' ? 'ezan-sabah' : 'ezan');
+  if (gorunum.boy === 'tini') { can(); return false; }
+  const url = sesAdres.ezan || await sesAl('ezan');
   if (!url) { can(); return false; }
-  if (ses.src !== url) ses.src = url;
-  ses.currentTime = 0; await ses.play();
+  ortam.sus(); kuran.sus(); mod = 'ezan'; okunan = NAMAZ.find(n => n[0] === namaz)?.[1] || ''; yalnizTekbir = namaz === 'imsak' || gorunum.boy === 'tekbir';
+  ses.loop = false; if (ses.src !== url) ses.src = url;
+  ses.currentTime = 0; medyaYaz(); await ses.play();
   return true;
 }
-function sesSus() { ses.pause(); $('ezan-dugme').textContent = 'Ezanı dinle'; }
-ses.onended = () => { sesSus(); $('ezan-kutu').hidden = true; };
+function sesSus() { if (mod === 'ezan') { mod = ''; ses.pause(); nobetTut(); } $('ezan-dugme').textContent = 'Ezanı dinle'; }
+function ezanBitti() { sesSus(); $('ezan-kutu').hidden = true; }
+ses.onended = ezanBitti;
+ses.ontimeupdate = () => { if (mod === 'ezan') { if (yalnizTekbir && ses.currentTime >= TEKBIR) ezanBitti(); } else siraBak(); };
+ses.onpause = () => { if (!ses.paused) return; if (mod === 'nobet') { mod = ''; nobetNot(); medyaYaz(); } else if (mod === 'ezan' && !ses.ended) $('ezan-dugme').textContent = 'Ezanı dinle'; };
+
+/* Nöbet, tarayıcı izin vermezse ilk dokunuşta başlar. */
+async function nobetTut() {
+  if (!gorunum.nobet || mod) return;
+  mod = 'nobet'; ses.loop = true; ses.src = 'ses/nobet.mp3';
+  try { await ses.play(); } catch { if (mod === 'nobet') mod = ''; }
+  nobetNot(); medyaYaz();
+}
+const siradakiEzan = () => { const s = Date.now(), v = [...bugun.v, ...bugun.yarin].find(x => x.an > s && tercih.vakit.includes(x.id) && gorunum.ezanlar.includes(x.id)); return v && { ad: NAMAZ.find(n => n[0] === v.id)[1], saat: saat(v.an, yer.tz) }; };
+function nobetNot() {
+  const e = siradakiEzan();
+  $('nobet-not').textContent = !gorunum.nobet ? 'Telefon kilitliyken de ezan okunur' : !e ? 'Yukarıdan en az bir vakit için ezanı seç' : mod === 'nobet' ? `Nöbette. ${e.ad} ezanı ${e.saat} olunca okunacak. Ufuk’u kapatma, arkada açık kalsın` : 'Ekrana bir kez dokununca başlar';
+}
+$('h-nobet').onchange = e => {
+  gorunum.nobet = e.target.checked; yaz('gorunum', gorunum);
+  if (gorunum.nobet) { sesAl('ezan'); nobetTut(); } else if (mod === 'nobet') { mod = ''; ses.pause(); nobetNot(); medyaYaz(); } else nobetNot();
+};
+$('h-boy').onchange = e => { gorunum.boy = e.target.value; yaz('gorunum', gorunum); };
+addEventListener('pointerup', () => nobetTut());
+
+/* Kilit ekranındaki ses kartı */
+function medyaYaz() {
+  if (!('mediaSession' in navigator)) return;
+  const l = ortam.calanlar, e = mod === 'nobet' && siradakiEzan();
+  const baslik = mod === 'ezan' ? `${okunan} ezanı` : l.length ? `${l.join(', ')} sesi` : e ? `${e.ad} ezanı ${e.saat}` : '';
+  navigator.mediaSession.metadata = baslik ? new MediaMetadata({ title: baslik, artist: mod === 'nobet' && !l.length ? 'Ufuk, ezan nöbeti' : 'Ufuk', artwork: [{ src: 'simge/192.png', sizes: '192x192', type: 'image/png' }] }) : null;
+  const dur = () => { if (mod === 'ezan') ezanBitti(); else if (ortam.calanlar.length) ortam.sus(); else if (mod === 'nobet') { mod = ''; ses.pause(); nobetNot(); } };
+  for (const a of ['pause', 'stop']) try { navigator.mediaSession.setActionHandler(a, baslik ? dur : null); } catch { /* desteklenmiyor */ }
+}
+
 async function ezanKutu(namaz, baslik, cal) {
   $('ezan-ad').textContent = baslik; $('ezan-kutu').hidden = false; $('ezan-dugme').dataset.namaz = namaz;
-  clearTimeout(ezanSayac); ezanSayac = setTimeout(() => { if (ses.paused) $('ezan-kutu').hidden = true; }, 10 * 60000);
-  if (cal) try { if (await sesCal(namaz)) $('ezan-dugme').textContent = 'Durdur'; } catch { /* tarayıcı dokunma istiyor, düğme bekliyor */ }
+  clearTimeout(ezanSayac); ezanSayac = setTimeout(() => { if (!ezanOkunuyor()) $('ezan-kutu').hidden = true; }, 10 * 60000);
+  if (cal) try { if (await sesCal(namaz)) $('ezan-dugme').textContent = 'Durdur'; } catch { if (mod === 'ezan') { mod = ''; nobetTut(); } /* tarayıcı dokunma istiyor, düğme bekliyor */ }
 }
 $('ezan-dugme').onclick = async () => {
-  if (!ses.paused) { sesSus(); return; }
+  if (ezanOkunuyor()) { sesSus(); return; }
   try { if (await sesCal($('ezan-dugme').dataset.namaz)) $('ezan-dugme').textContent = 'Durdur'; } catch { ileti('Ses çalınamadı.'); }
 };
-$('ezan-kapat').onclick = () => { sesSus(); $('ezan-kutu').hidden = true; };
+$('ezan-kapat').onclick = ezanBitti;
 $('ezan-dene').onclick = async () => {
-  if (!ses.paused) { sesSus(); return; }
-  try { if (!await sesCal('ogle')) ileti('Ezan kaydına şu an ulaşılamıyor, onun yerine bu ses çalar.'); } catch { ileti('Ses çalınamadı.'); }
+  if (ezanOkunuyor()) { sesSus(); return; }
+  try { if (!await sesCal('ogle') && gorunum.boy !== 'tini') ileti('Ezan kaydına şu an ulaşılamıyor, onun yerine bu ses çalar.'); } catch { ileti('Ses çalınamadı.'); }
 };
 /* Bildirime dokunup gelen kişi, vaktin ilk 10 dakikasındaysa ezanı dinleyebilsin. */
 let sonEzan = 0;
-function ezanBak() {
-  if (!gorunum.ezan) return;
+function ezanBak(cal = false) {
   const simdi = Date.now(), v = [...bugun.v].reverse().find(x => x.an <= simdi);
-  if (v && v.an !== sonEzan && simdi - v.an < 10 * 60000 && tercih.vakit.includes(v.id)) { sonEzan = v.an; ezanKutu(v.id, `${NAMAZ.find(n => n[0] === v.id)[1]} vakti girdi`, false); }
+  if (!v || simdi - v.an >= 10 * 60000 || !tercih.vakit.includes(v.id) || !gorunum.ezanlar.includes(v.id) || ezanOkunuyor()) return;
+  if (v.an !== sonEzan || cal) { sonEzan = v.an; ezanKutu(v.id, `${NAMAZ.find(n => n[0] === v.id)[1]} vakti girdi`, cal); }
 }
 /* Uygulama açıkken uyarılar sunucu olmadan da çalışır. */
-let siraSayac;
+let siraSayac, bekleyen = null;
 function kur() {
   clearTimeout(siraSayac);
-  const b = siradaki(yer, tercih, Date.now());
-  if (!b) return;
-  siraSayac = setTimeout(() => {
-    const gec = Date.now() - b.an;
-    if (gec < -500) { kur(); return; }
-    if (gec < 120000) for (const x of b.liste) {
-      if (x.ezan && gorunum.ezan) { sonEzan = b.an; ezanKutu(x.namaz, x.baslik, !document.hidden); }
-      else if (gerekli(x, { [x.gun]: daha.kilinan(x.gun) })) ileti(`${x.baslik}. ${x.metin}`, 9000);
-    }
-    kur();
-  }, Math.min(b.an - Date.now(), 3600000));
+  bekleyen = siradaki(yer, tercih, Date.now());
+  if (bekleyen) siraSayac = setTimeout(() => { if (!siraBak()) kur(); }, Math.min(Math.max(0, bekleyen.an - Date.now()), 3600000));
+}
+/** Vakti gelen uyarıyı verir. Zamanlayıcı arkada gecikebildiği için çalan sesin kendisi de burayı yoklar. */
+function siraBak() {
+  const b = bekleyen, gec = b ? Date.now() - b.an : -1;
+  if (gec < 0) return false;
+  bekleyen = null;
+  if (gec < 120000) for (const x of b.liste) {
+    if (x.ezan && gorunum.ezanlar.includes(x.namaz)) { sonEzan = b.an; ezanKutu(x.namaz, x.baslik, !document.hidden || mod === 'nobet' || ortam.calanlar.length > 0); }
+    else if (gerekli(x, { [x.gun]: daha.kilinan(x.gun) })) ileti(`${x.baslik}. ${x.metin}`, 9000);
+  }
+  gunuKur(); medyaYaz(); nobetNot(); kur();
+  return true;
 }
 let ekranKilit = null;
 async function ekranTut() {
@@ -562,9 +611,9 @@ async function ekranTut() {
   } catch { if (gorunum.ekran && !document.hidden) ileti('Bu cihaz ekranı açık tutmaya izin vermiyor.'); }
 }
 document.addEventListener('visibilitychange', () => { if (gorunum.ekran) ekranTut(); });
-for (const [id, ad, sonra] of [['h-ezan', 'ezan'], ['h-ekran', 'ekran', ekranTut]]) $(id).onchange = e => { gorunum[ad] = e.target.checked; yaz('gorunum', gorunum); sonra?.(); };
+for (const [id, ad, sonra] of [['h-ekran', 'ekran', ekranTut]]) $(id).onchange = e => { gorunum[ad] = e.target.checked; yaz('gorunum', gorunum); sonra?.(); };
 
-/* Kur'an, ezan dalgası, deniz sesi, mahya */
+/* Kur'an, ezan dalgası, mahya */
 const kuran = kuranKur({
   $, el, oku, yaz, ileti, durum: x => durum.ac(x), bugun: () => gunAdi(Date.now(), yer.tz),
   // Hatim için: Ramazan'a ya da Ramazan'daysak bayrama kalan gün
@@ -575,7 +624,6 @@ const kuran = kuranKur({
   }
 });
 const dalgaPencere = dalgaKur({ $, sakin, al: () => ({ yer }) });
-const deniz = denizKur();
 /* Cuma */
 function cumaBul() {
   const orta = gunBasi(Date.now(), yer.tz) + GUN / 2;
@@ -618,7 +666,30 @@ const durum = durumKur({
 });
 $('ac-durum').onclick = () => durum.ac();
 $('ac-dalga').onclick = () => dalgaPencere.ac();
-$('deniz-ses').onclick = async () => { const a = await deniz.degistir(); $('deniz-ses').setAttribute('aria-pressed', a); $('deniz-ozet').textContent = a ? 'Çalıyor' : ''; };
+
+/* Huzur sesleri */
+const ortam = ortamKur({
+  hazir: ad => sesAdres[ad], sakla: ad => sesAl(ad), tik: () => { siraBak(); ortamSure(); },
+  degisti() { ortamYaz(); medyaYaz(); }
+});
+function ortamYaz() {
+  const l = ortam.calanlar;
+  $('ac-ortam').setAttribute('aria-pressed', l.length > 0); $('ortam-ozet').textContent = l.length > 2 ? `${l.length} ses çalıyor` : l.join(' ve ');
+  for (const b of $('ortam-liste').children) b.setAttribute('aria-pressed', ortam.acikMi(b.dataset.id));
+  ortamSure();
+}
+let ortamDk = 0;
+function ortamSure() {
+  if (!ortam.kalan) ortamDk = 0;
+  const kalan = Math.ceil(ortam.kalan / 60000);
+  [...$('ortam-sure').children].forEach((b, i) => { const [dk, ad] = SURELER[i], bu = dk === ortamDk; b.setAttribute('aria-pressed', bu); const y = bu && dk ? `${kalan} dk` : ad; if (b.textContent !== y) b.textContent = y; });
+}
+$('ortam-liste').replaceChildren(...ORTAM.map(([id, ad]) => {
+  const b = el('button', { type: 'button', innerHTML: `<svg class="ik" aria-hidden="true"><use href="#i-${id}"/></svg><b>${ad}</b>` }); b.dataset.id = id;
+  b.onclick = async () => { if (!await ortam.degistir(id)) ileti('Ses açılamadı. İnternetini kontrol et.'); }; return b;
+}));
+$('ortam-sure').replaceChildren(...SURELER.map(([dk, ad]) => { const b = el('button', { type: 'button', textContent: ad }); b.onclick = () => { ortamDk = dk; ortam.sure(dk); }; return b; }));
+$('ac-ortam').onclick = () => { ortamYaz(); $('d-ortam').showModal(); };
 function dalgaOzet() {
   const d = dalgaCumlesi(Date.now(), yer);
   $('dalga-ozet').textContent = d?.suruyor && d.okunan < 81 ? `${d.w.ad} ezanı şu an ${d.il} ilinde` : 'Ezanın Türkiye’yi dolaşmasını izle';
@@ -648,7 +719,7 @@ for (const [id, ad] of [['g-gorunum', 'arka'], ['g-yazi', 'yazi']]) $(id).onchan
 /* Başlangıç */
 gorunumUygula(); listeUygula(); gunuKur(); vakitYaz(); notYaz();
 // Paylaşılan bağlantılar: ?ayet=2:153, ?ac=cuma, #sunnet
-const gelen = new URLSearchParams(location.search), gelenAyet = /^(\d{1,3}):(\d{1,3})$/.exec(gelen.get('ayet') || ''), ilkSekme = SEKMELER.includes(location.hash.slice(1)) ? location.hash.slice(1) : 'vakit';
+const gelen = new URLSearchParams(location.search), gelenAyet = /^(\d{1,3}):(\d{1,3})$/.exec(gelen.get('ayet') || ''), ezanla = location.hash === '#ezan', ilkSekme = SEKMELER.includes(location.hash.slice(1)) ? location.hash.slice(1) : 'vakit';
 if (location.search) history.replaceState(null, '', location.pathname + location.hash);
 git(ilkSekme);
 if (gelenAyet && +gelenAyet[1] >= 1 && +gelenAyet[1] <= 114 && +gelenAyet[2] >= 1) { ilkBekle = true; git('kuran'); kuran.ayetGoster(+gelenAyet[1], +gelenAyet[2]); }
@@ -659,8 +730,8 @@ new ResizeObserver(() => { if (sekme === 'vakit') yerles(); }).observe($('gok'))
 document.fonts.ready.then(yerles);
 setInterval(() => { if (!document.hidden && bakis == null) vakitYaz(); }, 1000);
 if (gorunum.ekran) ekranTut();
-daha.bekleyenler().then(() => { vakitYaz(); kur(); ezanBak(); });
-if (gorunum.ezan && yer) setTimeout(() => sesAl('ezan'), 8000);
+daha.bekleyenler().then(() => { vakitYaz(); kur(); ezanBak(ezanla); });
+if (gorunum.ezanlar.length && yer) setTimeout(() => sesAl('ezan'), 8000);
 fetch(TABAN + 'api/anahtar').then(r => { sunucuVar = r.ok; }, () => { sunucuVar = false; });
 setInterval(() => { if (document.hidden) return; notYaz(); kible.yenile(); if (sekme === 'vakit') seritYaz(); if (sakin || gorunum.arka === 'sade') sahne.yenile(); }, 30000);
 document.addEventListener('visibilitychange', () => { if (!document.hidden) { vakitYaz(); notYaz(); if (sekme === 'sunnet') sunnet.ac(); if (sekme === 'daha') daha.ac(); daha.bekleyenler().then(vakitYaz); kur(); ezanBak(); } });
@@ -734,7 +805,7 @@ $('yedek-evet').onclick = () => {
 window.ufukHazir = true;
 try { sessionStorage.removeItem('ufuk.tazele'); } catch { /* gizli pencere */ }
 if ('serviceWorker' in navigator) {
-  navigator.serviceWorker.addEventListener('message', e => { if (e.data?.sekme) git(e.data.sekme); if (e.data?.kildi) daha.bekleyenler().then(vakitYaz); });
+  navigator.serviceWorker.addEventListener('message', e => { if (e.data?.sekme) git(e.data.sekme); if (e.data?.ezan) ezanBak(true); if (e.data?.kildi) daha.bekleyenler().then(vakitYaz); });
   navigator.serviceWorker.register('sw.js' + (SUNUCU ? '?api=' + encodeURIComponent(SUNUCU) : '')).then(async r => {
     kayit = r;
     if (destek && Notification.permission === 'granted' && await r.pushManager.getSubscription()) { abonelikVar = true; esitle(); notYaz(); hatirlatOzet(); }

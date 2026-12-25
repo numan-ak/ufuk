@@ -1,7 +1,23 @@
 import { gunes, kible, kibleSaati, farkAci, saat } from './vakit.js';
 
-const NS = 'http://www.w3.org/2000/svg';
-export function kibleKur({ al, isik }) {
+const NS = 'http://www.w3.org/2000/svg', R = Math.PI / 180;
+/**
+ * Yön sensörünün üç açısından telefonun baktığı yön (kuzeyden saat yönünde derece).
+ * Yatık telefonda üst kenarın, dik tutulan telefonda arka yüzün gösterdiği yön alınır; arada yumuşak geçilir.
+ */
+export function telefonYonu(alpha, beta, gamma) {
+  const [a, b, g] = [alpha * R, beta * R, (gamma || 0) * R], ca = Math.cos(a), sa = Math.sin(a), cb = Math.cos(b), sb = Math.sin(b), cg = Math.cos(g), sg = Math.sin(g);
+  const t = Math.min(1, Math.max(0, (Math.abs(sb) - .6) / .3)), w = t * t * (3 - 2 * t);
+  const x = -cb * sa * (1 - w) - (ca * sg + sa * sb * cg) * w, y = cb * ca * (1 - w) - (sa * sg - ca * sb * cg) * w;
+  return (Math.atan2(x, y) / R + 360) % 360;
+}
+/** Manyetik pusula ile dönüş sensörü aynı anda farklı dönüyorsa yakında metal ya da mıknatıs vardır. */
+export function bozukMu(farklar, sinir = 18) {
+  if (farklar.length < 8) return false;
+  const s = farklar.map(f => farkAci(f, farklar[0])); return Math.max(...s) - Math.min(...s) > sinir;
+}
+
+export function kibleKur({ al, isik, ileti }) {
   const $ = id => document.getElementById(id);
   const kutu = $('pusula');
   let cizgi = '';
@@ -10,15 +26,29 @@ export function kibleKur({ al, isik }) {
     if (!ana) cizgi += `<line x1="0" y1="-146" x2="0" y2="-${r}" transform="rotate(${a})" stroke="#fff" stroke-opacity="${a % 30 ? .45 : .85}" stroke-width="1.5"/>`;
   }
   kutu.innerHTML = `<svg viewBox="-170 -176 340 346" xmlns="${NS}" role="img" aria-label="Kıble yönünü gösteren pusula">
-    <circle r="150" fill="rgba(4,10,34,.42)" stroke="#fff" stroke-opacity=".7" stroke-width="1.5"/>
+    <circle class="hale" r="158" fill="none" stroke="#f2b861" stroke-width="10"/>
+    <circle class="cember" r="150" fill="rgba(4,10,34,.42)" stroke="#fff" stroke-opacity=".7" stroke-width="1.5"/>
     <g id="kadran">${cizgi}
       ${[['K', 0], ['D', 90], ['G', 180], ['B', 270]].map(([h, a]) => `<g transform="rotate(${a}) translate(0 -134)"><text class="yonharf" text-anchor="middle" dominant-baseline="central" fill="#fff" font-size="19" font-weight="600">${h}</text></g>`).join('')}
       <g id="k-gunes"><circle cx="0" cy="-104" r="10" fill="#fff6df"/><circle cx="0" cy="-104" r="17" fill="#fff6df" fill-opacity=".22"/></g>
       <g id="k-kabe"><path d="M0 -22V-78" stroke="#f2b861" stroke-width="3" stroke-linecap="round"/><rect x="-15" y="-112" width="30" height="30" rx="2" fill="#0b0d14" stroke="#f2b861" stroke-width="2"/><path d="M-15 -103H15" stroke="#f2b861" stroke-width="3"/></g>
     </g>
-    <path d="M0 -172 l9 16 h-18z" fill="#fff"/><circle r="5" fill="#fff"/></svg>`;
+    <path class="ibre" d="M0 -172 l9 16 h-18z" fill="#fff"/><circle r="5" fill="#fff"/></svg>`;
   const kadran = kutu.querySelector('#kadran');
   let yon = null, gosterilen = 0, sapma = null, sapmaYer = '', acik = false, hizali = false, dinliyor = false, zayif = false;
+  let duzeltme = 0, duzeltmeAn = 0, gore = null, farklar = [], sonTitresim = 0, basamak = null, ses = null;
+
+  /* Titreşim. iPhone tarayıcıya titreşim vermiyor: orada kısa bir tını çalar, destekleyen sürümlerde anahtar dokunuşu da hissedilir. */
+  const dokunus = document.createElement('label'); dokunus.hidden = true; dokunus.setAttribute('aria-hidden', 'true'); dokunus.innerHTML = '<input type="checkbox" switch tabindex="-1">'; document.body.append(dokunus);
+  function tini() {
+    if (!ses || ses.state !== 'running') return;
+    [[660, 0], [990, .13]].forEach(([f, g]) => { const o = ses.createOscillator(), k = ses.createGain(), t = ses.currentTime + g; o.frequency.value = f; k.gain.setValueAtTime(0, t); k.gain.linearRampToValueAtTime(.16, t + .015); k.gain.exponentialRampToValueAtTime(.0001, t + .7); o.connect(k).connect(ses.destination); o.start(t); o.stop(t + .75); });
+  }
+  function bulundu() {
+    if (Date.now() - sonTitresim < 1500) return;
+    sonTitresim = Date.now();
+    if (navigator.vibrate) navigator.vibrate([140, 70, 220]); else { dokunus.click(); tini(); }
+  }
 
   async function sapmaBul(yer) {
     const k = `${yer.lat},${yer.lng}`;
@@ -29,11 +59,14 @@ export function kibleKur({ al, isik }) {
   function olay(e) {
     let m = null;
     if (typeof e.webkitCompassHeading === 'number') { m = e.webkitCompassHeading; zayif = e.webkitCompassAccuracy < 0 || e.webkitCompassAccuracy > 25; }
-    else if (e.absolute && e.alpha != null) m = 360 - e.alpha;
+    else if (e.absolute && e.alpha != null) {
+      m = telefonYonu(e.alpha, e.beta || 0, e.gamma || 0);
+      if (gore != null) { farklar.push([Date.now(), farkAci(m, gore)]); farklar = farklar.filter(f => Date.now() - f[0] < 4000); zayif = bozukMu(farklar.map(f => f[1])); }
+    } else if (e.alpha != null) gore = telefonYonu(e.alpha, e.beta || 0, e.gamma || 0);
     if (m == null || sapma == null) return;
-    const h = m + sapma + (screen.orientation?.angle || 0);
+    const h = m + sapma + (screen.orientation?.angle || 0) + (Date.now() - duzeltmeAn < 3600000 ? duzeltme : 0);
     yon = yon == null ? h : yon + farkAci(h, yon) * .25;
-    yon = (yon + 360) % 360;
+    yon = (yon + 720) % 360; $('pusula-ac').hidden = true;
     if (acik) ciz();
   }
   function dinle() {
@@ -43,12 +76,31 @@ export function kibleKur({ al, isik }) {
     addEventListener('deviceorientation', olay);
   }
   $('pusula-ac').onclick = async () => {
+    try { ses ||= new (window.AudioContext || window.webkitAudioContext)(); ses.resume(); } catch { /* sessiz */ }
     try {
       if (await DeviceOrientationEvent.requestPermission() === 'granted') {
-        dinle(); $('pusula-ac').hidden = true; ciz();
+        removeEventListener('deviceorientation', olay); addEventListener('deviceorientation', olay); $('pusula-ac').hidden = true; ciz();
       }
       else $('kible-alt').textContent = 'Pusula izni verilmedi. Aşağıdaki güneş tarifini kullanabilirsin.';
     } catch { $('pusula-ac').hidden = true; }
+  };
+
+  /* Ayar: güneşin o anki yönü kesin bilinir, pusula ona göre denenir. */
+  const gunesBak = () => { const { yer, simdi } = al(); return gunes(simdi, yer.lat, yer.lng); };
+  const olur = g => g.yukseklik > 4 && g.yukseklik < 65;
+  $('pusula-ayar').onclick = () => {
+    const g = gunesBak(); $('ayar-sonuc').textContent = '';
+    $('ayar-gunes').hidden = !olur(g); $('ayar-gece').hidden = olur(g);
+    $('ayar-gece').textContent = g.yukseklik >= 65 ? 'Güneş şu an çok tepede. Birkaç saat sonra güneşle de deneyebilirsin.' : 'Güneş varken geri gelirsen pusulanı güneşle deneyip kesin olarak düzeltebilirsin.';
+    $('d-pusula').showModal();
+  };
+  $('ayar-bak').onclick = () => {
+    if (yon == null) { $('ayar-sonuc').textContent = 'Pusula verisi gelmiyor.'; return; }
+    const f = farkAci(gunesBak().aci, yon), d = Math.round(Math.abs(f));
+    if (d > 60) { $('ayar-sonuc').textContent = `Aradaki fark ${d}°, bu çok fazla. Telefonun üst kenarı güneşe bakmıyor olabilir, yeniden dene.`; return; }
+    if (d <= 4) $('ayar-sonuc').textContent = `Pusulan doğru gösteriyor. Fark yalnızca ${d}°.`;
+    else { duzeltme = (Date.now() - duzeltmeAn < 3600000 ? duzeltme : 0) + f; duzeltmeAn = Date.now(); yon = (yon + f + 360) % 360; $('ayar-sonuc').textContent = `Pusulan ${d}° şaşıyordu, düzeltildi. Düzeltme bir saat geçerli.`; navigator.vibrate?.(40); }
+    ciz();
   };
 
   function ciz() {
@@ -64,12 +116,17 @@ export function kibleKur({ al, isik }) {
     kg.style.display = g.yukseklik > -1 ? '' : 'none';
     const f = Math.round(farkAci(k.aci, bas)), taraf = f > 0 ? 'sağa' : 'sola', derece = Math.abs(f);
     const mesafe = `Kâbe ${Math.round(k.km).toLocaleString('tr')} km uzakta, kuzeyden ${Math.round(k.aci)}° açıda.`;
+    $('pusula-ayar').hidden = yon == null;
     if (yon != null) {
       const simdiHizali = hizali ? derece <= 5 : derece <= 3;
-      if (simdiHizali && !hizali) navigator.vibrate?.(60);
+      if (simdiHizali && !hizali) bulundu();
+      // Yaklaşırken her 5 derecede hafif bir tık: ekrana bakmadan da bulunur.
+      const b = derece <= 25 ? Math.ceil(derece / 5) : null;
+      if (b != null && basamak != null && b < basamak && !simdiHizali) navigator.vibrate?.(12);
+      basamak = b;
       hizali = simdiHizali;
       $('kible-yon').textContent = hizali ? 'Kıbleye dönüksün' : `${derece}° ${taraf} dön`;
-      $('kible-alt').textContent = zayif ? 'Pusula zayıf. Telefonu havada 8 çizer gibi çevir, metalden uzak tut.' : hizali ? mesafe : `Telefonu yere paralel tut. ${mesafe}`;
+      $('kible-alt').textContent = zayif ? 'Pusula şaşıyor olabilir. Telefonu havada 8 çizer gibi çevir, metalden ve mıknatıslı kılıftan uzak tut.' : hizali ? mesafe : `Telefonu yere paralel tut. ${mesafe}`;
     } else if (gunduz) {
       hizali = false;
       $('kible-yon').textContent = derece < 2 ? 'Yüzünü güneşe dön' : `Güneşe dön,\nsonra ${derece}° ${taraf}`;
@@ -79,6 +136,7 @@ export function kibleKur({ al, isik }) {
       $('kible-yon').textContent = `Kuzeye dön,\nsonra ${derece}° ${taraf}`;
       $('kible-alt').textContent = mesafe;
     }
+    kutu.classList.toggle('hizali', hizali);
     isik(hizali ? 1 : 0);
   }
   function saatYaz() {
@@ -91,10 +149,12 @@ export function kibleKur({ al, isik }) {
     ac() {
       acik = true; const { yer } = al(); sapmaBul(yer);
       const izinli = typeof DeviceOrientationEvent !== 'undefined' && typeof DeviceOrientationEvent.requestPermission === 'function';
-      if (izinli && !dinliyor) $('pusula-ac').hidden = false; else dinle();
+      // Bazı Android tarayıcılarında izin işlevi var ama gerekmiyor: önce dinle, veri gelirse düğme kaybolur.
+      if (izinli && yon == null) $('pusula-ac').hidden = false;
+      dinle();
       ciz(); saatYaz();
     },
-    kapat() { acik = false; isik(0); },
+    kapat() { acik = false; hizali = false; isik(0); },
     yenile() { if (acik) { sapmaBul(al().yer); ciz(); saatYaz(); } }
   };
 }

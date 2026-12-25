@@ -109,7 +109,7 @@ const TUR = {
   '.svg': 'image/svg+xml', '.png': 'image/png', '.woff2': 'font/woff2', '.mp3': 'audio/mpeg', '.json': 'application/json; charset=utf-8', '.webmanifest': 'application/manifest+json; charset=utf-8'
 };
 const GUVENLIK = {
-  'Content-Security-Policy': `default-src 'self'; img-src 'self' data:; connect-src 'self'${SUNUCU && ' ' + SUNUCU} https://overpass-api.de https://quranenc.com https://cdn.jsdelivr.net; media-src 'self' https://cdn.islamic.network https://*.islamic.network; object-src 'none'; base-uri 'none'; frame-ancestors 'none'`,
+  'Content-Security-Policy': `default-src 'self'; img-src 'self' data:; connect-src 'self'${SUNUCU && ' ' + SUNUCU} https://overpass-api.de https://quranenc.com https://cdn.jsdelivr.net; media-src 'self' blob: https://cdn.islamic.network https://*.islamic.network; object-src 'none'; base-uri 'none'; frame-ancestors 'none'`,
   'X-Content-Type-Options': 'nosniff', 'Referrer-Policy': 'no-referrer'
 };
 // Uygulama başka adresteyse (GitHub Pages) yalnızca izin verilen adreslerden istek kabul edilir.

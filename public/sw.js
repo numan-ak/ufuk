@@ -1,7 +1,7 @@
 // Çevrimdışı çalışma ve bildirimler. Dosyalar değişince sürümü artır.
-const SURUM = 'ufuk-14', VERI = 'ufuk-veri';
+const SURUM = 'ufuk-15', VERI = 'ufuk-veri';
 const API = new URL(location.href).searchParams.get('api') || self.registration.scope.replace(/\/$/, '');
-const DOSYALAR = ['./', 'stil.css', 'manifest.webmanifest', 'js/koru.js', 'js/app.js', 'js/ayar.js', 'js/vakit.js', 'js/sunnet.js', 'js/sunnetsayfa.js', 'js/hatirlat.js', 'js/iller.js', 'js/ayet.js', 'js/sahne.js', 'js/kible.js', 'js/zikir.js', 'js/daha.js', 'js/kuran.js', 'js/hatim.js', 'js/durum.js', 'js/kur.js', 'js/dalga.js', 'js/deniz.js', 'kuran/liste.json', 'kuran/sayfa.json',
+const DOSYALAR = ['./', 'stil.css', 'manifest.webmanifest', 'js/koru.js', 'js/app.js', 'js/ayar.js', 'js/vakit.js', 'js/sunnet.js', 'js/sunnetsayfa.js', 'js/hatirlat.js', 'js/iller.js', 'js/ayet.js', 'js/sahne.js', 'js/kible.js', 'js/zikir.js', 'js/daha.js', 'js/kuran.js', 'js/hatim.js', 'js/durum.js', 'js/kur.js', 'js/dalga.js', 'js/ortam.js', 'zemin/serit.jpg', 'kuran/liste.json', 'kuran/sayfa.json',
   'vendor/adhan.js', 'vendor/sapma.js', 'fonts/metin.woff2', 'fonts/metin-ext.woff2', 'fonts/arapca.woff2', 'fonts/ayet.woff2', 'simge/simge.svg', 'simge/192.png', 'simge/rozet.png'];
 self.addEventListener('install', e => { e.waitUntil(caches.open(SURUM).then(c => c.addAll(DOSYALAR.map(d => new Request(d, { cache: 'reload' })))).then(() => self.skipWaiting())); });
 // Aynı adreste başka uygulamalar olabilir: yalnızca kendi eski sürümlerini sil.
@@ -23,7 +23,7 @@ self.addEventListener('push', e => {
   try { b = e.data.json(); } catch { /* boş bildirim */ }
   e.waitUntil(self.registration.showNotification(b.baslik || 'Ufuk', {
     body: b.metin || '', tag: b.etiket || 'ufuk', renotify: true, icon: 'simge/192.png', badge: 'simge/rozet.png', lang: 'tr', vibrate: [80, 60, 80],
-    requireInteraction: !!b.namaz, actions: b.namaz ? [{ action: 'kildi', title: 'Kıldım' }] : [],
+    requireInteraction: !!b.namaz, actions: b.namaz ? [...(b.ezan ? [{ action: 'ezan', title: 'Ezanı dinle' }] : []), { action: 'kildi', title: 'Kıldım' }] : [],
     data: { sekme: b.sekme || 'vakit', namaz: b.namaz, gun: b.gun, ezan: b.ezan, an: b.an }
   }));
 });
@@ -40,7 +40,7 @@ self.addEventListener('notificationclick', e => {
   if (e.action === 'kildi') { e.waitUntil(kildi(d)); return; }
   e.waitUntil(self.clients.matchAll({ type: 'window' }).then(l => {
     const p = l.find(x => x.url.startsWith(self.registration.scope));
-    if (p) { p.postMessage({ sekme: d.sekme }); return p.focus(); }
-    return self.clients.openWindow(self.registration.scope + (d.sekme && d.sekme !== 'vakit' ? '#' + d.sekme : ''));
+    if (p) { p.postMessage({ sekme: d.sekme, ezan: d.ezan }); return p.focus(); }
+    return self.clients.openWindow(self.registration.scope + (d.ezan ? '#ezan' : d.sekme && d.sekme !== 'vakit' ? '#' + d.sekme : ''));
   }));
 });

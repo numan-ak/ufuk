@@ -324,6 +324,6 @@ export function kuranKur({ $, el, oku, yaz, ileti, bugun, ramazan, durum }) {
   gorunum();
   return {
     ac() { if (acik) document.body.dataset.okuma = ''; else listeYaz().catch(() => ileti('Sure listesi yüklenemedi.')); },
-    kapat() { sus(); delete document.body.dataset.okuma; }, sureAc, async ayetGoster(no, n) { await sureAc(no, n); if (acik === no) ayetAc(Math.min(n, metin.length)); }
+    sus, kapat() { sus(); delete document.body.dataset.okuma; }, sureAc, async ayetGoster(no, n) { await sureAc(no, n); if (acik === no) ayetAc(Math.min(n, metin.length)); }
   };
 }

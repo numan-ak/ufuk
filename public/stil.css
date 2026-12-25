@@ -239,11 +239,12 @@ input::placeholder{color:var(--soluk)}
 .haplar [aria-pressed=true]{background:var(--dolu);color:var(--dolu-yazi)}
 #durum-tuval{display:block;margin:12px auto;max-width:100%;max-height:46dvh;border-radius:16px}
 #durum-tuval[hidden]{display:none}
-.durum-ayar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px}
-#durum-zemin{display:flex;gap:4px;margin-left:-4px}
-.renk{width:44px;height:44px;padding:5px;border-radius:50%}
-.renk::before{content:"";display:block;height:100%;border-radius:50%;background:var(--z);box-shadow:0 0 0 1.5px var(--cizgi)}
-.renk[aria-pressed=true]::before{box-shadow:0 0 0 2px var(--deniz),0 0 0 4.5px var(--amber)}
+#durum-zemin{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;margin:0 calc(var(--kenar)*-1);padding:5px var(--kenar) 12px}
+#durum-zemin::-webkit-scrollbar{display:none}
+.zemin{flex:none;width:56px;height:88px;border-radius:10px;background:var(--yumusak);display:grid;place-content:center;justify-items:center;gap:5px;font-size:11.5px;line-height:1.1;color:var(--yazi)}
+.zemin span{max-width:54px;overflow:hidden}
+.zemin[aria-pressed=true]{box-shadow:0 0 0 2px var(--deniz),0 0 0 4.5px var(--amber)}
+#durum-boy{width:max-content}
 .durum-gonder{display:flex;gap:10px;margin:14px 0 10px}
 .durum-gonder .dugme{flex:1;margin:0}
 .durum-gonder .yumusak{border-radius:26px}
@@ -478,3 +479,24 @@ tr.bugun td{color:var(--amber);font-weight:600}
 [data-bitti] #karsila-gec{color:var(--yazi)}
 @media (min-width:900px){.karsila-cami{width:min(80%,620px)}.karsila-ay{width:72px}#d-karsila[open]{grid-template:1fr/1.15fr 1fr}.karsila-ic{align-self:center;padding:32px 40px}}
 @media (max-height:620px) and (max-width:899px){#d-karsila[open]{grid-template-rows:minmax(170px,1fr) auto}.karsila-cami{width:260px}#karsila-adim li{min-height:52px;padding:4px 0}}
+
+/* Huzur sesleri */
+#ortam-liste{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:16px}
+#ortam-liste button{display:grid;justify-items:center;align-content:center;gap:9px;min-height:92px;border-radius:18px;background:var(--yumusak);color:var(--yazi)}
+#ortam-liste b{font-weight:600;font-size:15px}
+#ortam-liste .ik{width:28px;height:28px}
+#ortam-liste button[aria-pressed=true]{background:var(--dolu);color:var(--dolu-yazi)}
+#ortam-sure button{min-width:0;padding:0 6px;white-space:nowrap}
+#ac-ortam[aria-pressed=true] .ik{color:var(--amber)}
+
+/* Pusula ayarı */
+#pusula-ayar{margin-bottom:12px}
+#d-hatirlat .kucuk{margin:4px 0 14px}
+.sekiz{display:block;width:min(230px,70%);margin:14px auto 4px;overflow:visible}
+.sekiz>path{fill:none;stroke:var(--cizgi);stroke-width:2;stroke-dasharray:3 6;stroke-linecap:round}
+.tel{offset-path:path("M100 45C120 10 175 10 175 45S120 80 100 45 25 10 25 45 80 80 100 45z");offset-rotate:0deg;animation:sekiz 4.5s linear infinite}
+.tel rect{fill:var(--deniz);stroke:var(--amber);stroke-width:2}.tel path{stroke:var(--amber);stroke-width:2;stroke-linecap:round}
+@keyframes sekiz{to{offset-distance:100%}}
+#ayar-sonuc{font-weight:600;min-height:1.4em}
+@media (prefers-reduced-motion:reduce){.tel{animation:none}}
+@media (min-width:700px){#durum-zemin{flex-wrap:wrap}}
