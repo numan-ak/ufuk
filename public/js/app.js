@@ -869,6 +869,17 @@ $('yedek-evet').onclick = () => {
   location.reload();
 };
 
+/* Kur'an'ın Arapça metni ilk kullanımda sessizce iner (yaklaşık 350 KB), internetsizken bütün sureler açılır. */
+async function kuranIndir() {
+  if (!navigator.onLine || navigator.connection?.saveData || !navigator.serviceWorker?.controller) return;
+  try {
+    const c = await caches.open('ufuk-kuran'), var_ = new Set((await c.keys()).map(r => r.url.split('/').pop()));
+    for (let i = 1; i <= 114; i++) if (!var_.has(i + '.json')) await (await fetch(`kuran/${i}.json`)).arrayBuffer();
+  } catch { /* sonraki açılışta kaldığı yerden sürer */ }
+}
+setTimeout(kuranIndir, 12000);
+if ('serviceWorker' in navigator && !navigator.serviceWorker.controller) navigator.serviceWorker.addEventListener('controllerchange', () => setTimeout(kuranIndir, 5000), { once: true });
+
 window.ufukHazir = true;
 try { sessionStorage.removeItem('ufuk.tazele'); } catch { /* gizli pencere */ }
 if ('serviceWorker' in navigator) {

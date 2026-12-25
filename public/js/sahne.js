@@ -133,7 +133,11 @@ export function sahneKur(tuval, { sakin: sakinIstek }) {
       }
       c.globalAlpha = 1;
       if (s.egri > .02 && s.ayGoster) ay(dar ? W - 58 : en() * .8, dar ? (s.mahya ? u - 30 : s.gokUst + 34) : u * .3, dar ? (s.mahya ? 15 : 24) : 34, gece * s.egri);
-      if (s.mahya && s.egri > .3 && (!dar || u - s.gokUst > mahyaNokta(s.mahya, en()).boy + 44)) {
+    }
+    // Mahya kandil temasında da asılır, orası zaten kandil ışığının dünyası.
+    const mahyaVar = !!s.mahya && (!sade || s.tema === 'kandil');
+    if (gece > 0 && mahyaVar) {
+      if (s.egri > .3 && (!dar || u - s.gokUst > mahyaNokta(s.mahya, en()).boy + 44)) {
         const m = mahyaNokta(s.mahya, en()), mx = en() / 2, my = dar ? s.gokUst + 30 : u - m.boy - 46;
         const sark = X => 16 * (1 - (X / (W / 2)) ** 2) + (sakin ? 0 : Math.sin(ms / 2600 + X / 160) * 1.6);
         c.globalAlpha = gece * s.egri;
@@ -144,6 +148,7 @@ export function sahneKur(tuval, { sakin: sakinIstek }) {
         c.fillStyle = '#ffe2ad';
         for (const [X, Y] of m.n) { c.beginPath(); c.arc(mx + X, my + Y + sark(X), m.r, 0, 7); c.fill(); }
       }
+      c.globalAlpha = 1;
     }
 
     // Ufuk parıltısı
@@ -170,7 +175,7 @@ export function sahneKur(tuval, { sakin: sakinIstek }) {
       c.strokeStyle = alttan ? `rgba(${sabit?.cizgi || '255,255,255'},${sade ? .5 : .3 - .08 * gece})` : `rgba(255,255,255,${.62 - .3 * gece})`;
       c.lineWidth = 1.5; c.setLineDash(alttan ? [2, 6] : []); c.stroke(); c.setLineDash([]);
     };
-    const mahyali = s.mahya && !sade ? gece : 0; // mahya asılıyken gündüz yayı geri çekilir
+    const mahyali = mahyaVar ? gece : 0; // mahya asılıyken gündüz yayı geri çekilir
     c.globalAlpha = s.egri * (1 - mahyali); c.save(); c.beginPath(); c.rect(0, 0, W, u); c.clip();
     if (sabit) {
       if (s.egri > .02) sabit.yol(c, e, s.yol.map((y, i) => [xOf(s.bas + i * 600000), yOf(y)]));

@@ -254,7 +254,7 @@ input::placeholder{color:var(--soluk)}
 .durum-gonder{display:flex;gap:10px;margin:14px 0 10px}
 .durum-gonder .dugme{flex:1;margin:0}
 .durum-gonder .yumusak{border-radius:26px}
-#durum-bag{width:100%;min-height:48px;border-radius:26px}
+#durum-bag{width:100%;min-height:48px;border-radius:26px;white-space:normal;line-height:1.3;padding:8px 17px}
 #kuran-sec button{padding:0 6px;min-width:0}
 #ayet-kaydet[aria-pressed=true]{background:var(--dolu);color:var(--dolu-yazi)}
 .cuma{padding:16px 0;border-bottom:1px solid var(--cizgi)}
@@ -347,7 +347,7 @@ input::placeholder{color:var(--soluk)}
 #ayet p+p{margin-top:8px;font-size:18px;max-width:52ch}
 #ayet .kaynak{font-size:14px;color:var(--soluk)}
 #ayet a{color:inherit}
-.hs{display:grid;grid-template-columns:58px repeat(7,1fr);align-items:center;font-size:15px}
+.hs{display:grid;grid-template-columns:58px repeat(7,minmax(0,1fr));align-items:center;font-size:15px}
 .hs b{font-weight:400;font-size:13px;color:var(--soluk);text-align:center}
 .hs b:last-child{color:var(--yazi);font-weight:600}
 .hs button{height:44px;display:grid;place-items:center}
@@ -574,3 +574,10 @@ html[data-aydin]{color-scheme:light}
 /* Ana ekrandan açılınca alt menü daha alçak ve ekranın en altında */
 @media (display-mode:standalone) and (max-width:899px){:root{--nav:56px}nav button{gap:2px;line-height:1.3}}
 [data-ios]{--nav:56px}[data-ios] nav button{gap:2px;line-height:1.3}
+.hs button{padding:0;min-width:0}
+[data-yazi=buyuk] .hs{grid-template-columns:52px repeat(7,minmax(0,1fr))}
+[data-yazi=buyuk] .hs b{font-size:11.5px}
+@media (max-width:360px){#g-tema{gap:7px}#g-tema button{font-size:12.5px}[data-yazi=buyuk] #ortam-sure button{font-size:14px;padding:0 3px}}
+@media (max-width:399px){[data-yazi=buyuk] #ozet{margin-inline:-7px}[data-yazi=buyuk] #ozet time{font-size:17px}[data-yazi=buyuk] #ozet span{font-size:14.5px}}
+@media (max-width:340px){[data-yazi=buyuk] #ozet time{font-size:14.5px}[data-yazi=buyuk] #ozet span{font-size:13px}}
+@media (max-width:340px){[data-yazi=buyuk] .hs b{font-size:10.5px;letter-spacing:-.02em}}
