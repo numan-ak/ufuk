@@ -33,7 +33,7 @@ let iletiSayac;
 function ileti(m, sure = 3500) { $('ileti').textContent = m; $('ileti').classList.add('acik'); clearTimeout(iletiSayac); iletiSayac = setTimeout(() => $('ileti').classList.remove('acik'), sure); }
 
 const sahne = sahneKur($('sahne'), { sakin });
-const kible = kibleKur({ al: () => ({ yer, simdi: Date.now() }), ileti, isik: v => { sahne.s.isikHedef = v; sahne.yenile(); } });
+const kible = kibleKur({ al: () => ({ yer, simdi: Date.now() }), oku, yaz, isik: v => { sahne.s.isikHedef = v; sahne.yenile(); } });
 const zikir = zikirKur({ oku, yaz, ileti, sakin });
 const daha = dahaKur({ ayetDurum: () => durum.ac('ayet'), ayetAc(no, n) { git('kuran'); kuran.ayetGoster(no, n); }, $, el, oku, yaz, ileti, al: () => ({ yer }), kildiDegisti(gun, namaz) { vakitYaz(); if (abonelikVar) kayit.pushManager.getSubscription().then(ab => ab && api('kildi', { endpoint: ab.endpoint, gun, namaz })).catch(() => {}); } });
 

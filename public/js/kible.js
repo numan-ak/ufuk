@@ -17,7 +17,10 @@ export function bozukMu(farklar, sinir = 18) {
   const s = farklar.map(f => farkAci(f, farklar[0])); return Math.max(...s) - Math.min(...s) > sinir;
 }
 
-export function kibleKur({ al, isik, ileti }) {
+/** Kıbleye kalan dereceye göre iki tık arası, milisaniye. Uzakta ya da bulununca null: tık yok. */
+export function tikArasi(derece) { return derece > 60 || derece <= 3 ? null : Math.round(110 + 890 * ((derece - 3) / 57) ** .8); }
+
+export function kibleKur({ al, isik, oku, yaz }) {
   const $ = id => document.getElementById(id);
   const kutu = $('pusula');
   let cizgi = '';
@@ -36,18 +39,39 @@ export function kibleKur({ al, isik, ileti }) {
     <path class="ibre" d="M0 -172 l9 16 h-18z" fill="#fff"/><circle r="5" fill="#fff"/></svg>`;
   const kadran = kutu.querySelector('#kadran');
   let yon = null, gosterilen = 0, sapma = null, sapmaYer = '', acik = false, hizali = false, dinliyor = false, zayif = false;
-  let duzeltme = 0, duzeltmeAn = 0, gore = null, farklar = [], sonTitresim = 0, basamak = null, ses = null;
+  let duzeltme = 0, duzeltmeAn = 0, gore = null, farklar = [], sonTitresim = 0, ses = null, kalan = null, tikSayac = null, sonYon = 0, sonHareket = 0;
+  const ayar = oku('kible', { ses: true });
 
-  /* Titreşim. iPhone tarayıcıya titreşim vermiyor: orada kısa bir tını çalar, destekleyen sürümlerde anahtar dokunuşu da hissedilir. */
+  /* Yönlendirme: yaklaştıkça sıklaşan tıklar, bulununca tını. Titreşim yalnızca tarayıcı veriyorsa eklenir (iPhone vermiyor). */
   const dokunus = document.createElement('label'); dokunus.hidden = true; dokunus.setAttribute('aria-hidden', 'true'); dokunus.innerHTML = '<input type="checkbox" switch tabindex="-1">'; document.body.append(dokunus);
+  // Tarayıcı sesi ancak bir dokunuşla açar: sekmeye ya da ekrana dokunmak yeter.
+  function sesAc() { if (!ayar.ses) return; try { ses ||= new (window.AudioContext || window.webkitAudioContext)(); if (ses.state !== 'running') ses.resume(); } catch { /* sessiz */ } }
+  addEventListener('pointerup', () => { if (acik) sesAc(); });
+  const calar = () => ayar.ses && ses?.state === 'running';
+  function tik() {
+    if (!calar()) return;
+    const o = ses.createOscillator(), k = ses.createGain(), t = ses.currentTime;
+    o.type = 'triangle'; o.frequency.setValueAtTime(1500, t); o.frequency.exponentialRampToValueAtTime(700, t + .03);
+    k.gain.setValueAtTime(.22, t); k.gain.exponentialRampToValueAtTime(.0001, t + .045); o.connect(k).connect(ses.destination); o.start(t); o.stop(t + .05);
+  }
+  function tikla() {
+    clearTimeout(tikSayac); tikSayac = null;
+    const ara = acik && !hizali && !document.hidden && kalan != null ? tikArasi(kalan) : null;
+    // Telefon bırakıldıysa susar, yeniden çevrilince devam eder.
+    if (ara == null || Date.now() - sonHareket > 5000) return;
+    tik(); navigator.vibrate?.(16); tikSayac = setTimeout(tikla, ara);
+  }
+  function sesYaz() { $('kible-ses').textContent = ayar.ses ? 'Ses açık' : 'Ses kapalı'; $('kible-ses').setAttribute('aria-pressed', ayar.ses); }
+  $('kible-ses').onclick = () => { ayar.ses = !ayar.ses; yaz('kible', ayar); sesYaz(); sesAc(); };
+  sesYaz();
   function tini() {
-    if (!ses || ses.state !== 'running') return;
-    [[660, 0], [990, .13]].forEach(([f, g]) => { const o = ses.createOscillator(), k = ses.createGain(), t = ses.currentTime + g; o.frequency.value = f; k.gain.setValueAtTime(0, t); k.gain.linearRampToValueAtTime(.16, t + .015); k.gain.exponentialRampToValueAtTime(.0001, t + .7); o.connect(k).connect(ses.destination); o.start(t); o.stop(t + .75); });
+    if (!calar()) return;
+    [[660, 0], [880, .12], [1320, .24]].forEach(([f, g]) => { const o = ses.createOscillator(), k = ses.createGain(), t = ses.currentTime + g; o.frequency.value = f; k.gain.setValueAtTime(0, t); k.gain.linearRampToValueAtTime(.24, t + .015); k.gain.exponentialRampToValueAtTime(.0001, t + .7); o.connect(k).connect(ses.destination); o.start(t); o.stop(t + .75); });
   }
   function bulundu() {
     if (Date.now() - sonTitresim < 1500) return;
     sonTitresim = Date.now();
-    if (navigator.vibrate) navigator.vibrate([140, 70, 220]); else { dokunus.click(); tini(); }
+    tini(); if (navigator.vibrate) navigator.vibrate([220, 80, 320]); else dokunus.click();
   }
 
   async function sapmaBul(yer) {
@@ -76,7 +100,7 @@ export function kibleKur({ al, isik, ileti }) {
     addEventListener('deviceorientation', olay);
   }
   $('pusula-ac').onclick = async () => {
-    try { ses ||= new (window.AudioContext || window.webkitAudioContext)(); ses.resume(); } catch { /* sessiz */ }
+    sesAc();
     try {
       if (await DeviceOrientationEvent.requestPermission() === 'granted') {
         removeEventListener('deviceorientation', olay); addEventListener('deviceorientation', olay); $('pusula-ac').hidden = true; ciz();
@@ -116,15 +140,13 @@ export function kibleKur({ al, isik, ileti }) {
     kg.style.display = g.yukseklik > -1 ? '' : 'none';
     const f = Math.round(farkAci(k.aci, bas)), taraf = f > 0 ? 'sağa' : 'sola', derece = Math.abs(f);
     const mesafe = `Kâbe ${Math.round(k.km).toLocaleString('tr')} km uzakta, kuzeyden ${Math.round(k.aci)}° açıda.`;
-    $('pusula-ayar').hidden = yon == null;
+    $('pusula-ayar').hidden = $('kible-ses').hidden = yon == null;
     if (yon != null) {
       const simdiHizali = hizali ? derece <= 5 : derece <= 3;
-      if (simdiHizali && !hizali) bulundu();
-      // Yaklaşırken her 5 derecede hafif bir tık: ekrana bakmadan da bulunur.
-      const b = derece <= 25 ? Math.ceil(derece / 5) : null;
-      if (b != null && basamak != null && b < basamak && !simdiHizali) navigator.vibrate?.(12);
-      basamak = b;
-      hizali = simdiHizali;
+      const yeni = simdiHizali && !hizali;
+      hizali = simdiHizali; kalan = derece;
+      if (Math.abs(farkAci(yon, sonYon)) > 1.5) { sonYon = yon; sonHareket = Date.now(); }
+      if (yeni) { clearTimeout(tikSayac); tikSayac = null; bulundu(); } else if (!tikSayac) tikla();
       $('kible-yon').textContent = hizali ? 'Kıbleye dönüksün' : `${derece}° ${taraf} dön`;
       $('kible-alt').textContent = zayif ? 'Pusula şaşıyor olabilir. Telefonu havada 8 çizer gibi çevir, metalden ve mıknatıslı kılıftan uzak tut.' : hizali ? mesafe : `Telefonu yere paralel tut. ${mesafe}`;
     } else if (gunduz) {
@@ -147,14 +169,14 @@ export function kibleKur({ al, isik, ileti }) {
   }
   return {
     ac() {
-      acik = true; const { yer } = al(); sapmaBul(yer);
+      acik = true; sesAc(); const { yer } = al(); sapmaBul(yer);
       const izinli = typeof DeviceOrientationEvent !== 'undefined' && typeof DeviceOrientationEvent.requestPermission === 'function';
       // Bazı Android tarayıcılarında izin işlevi var ama gerekmiyor: önce dinle, veri gelirse düğme kaybolur.
       if (izinli && yon == null) $('pusula-ac').hidden = false;
       dinle();
       ciz(); saatYaz();
     },
-    kapat() { acik = false; hizali = false; isik(0); },
+    kapat() { acik = false; clearTimeout(tikSayac); tikSayac = null; hizali = false; isik(0); },
     yenile() { if (acik) { sapmaBul(al().yer); ciz(); saatYaz(); } }
   };
 }

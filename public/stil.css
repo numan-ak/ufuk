@@ -120,6 +120,8 @@ nav button[aria-current]{color:var(--amber);font-weight:600}
 #pusula{min-height:0;display:grid;grid-template:minmax(0,1fr)/minmax(0,1fr);place-items:center;padding:8px}
 #pusula svg{width:100%;height:100%;max-width:420px;max-height:420px;min-height:0;overflow:visible}
 #kadran{transition:none}
+.hale{opacity:0;transition:opacity .35s}
+.hizali .hale{opacity:1}
 .kible-ayak{padding:0 var(--kenar) 16px;font-size:16px;min-height:76px}
 .kible-ayak p{max-width:52ch}
 .dugme{background:var(--dolu);color:var(--dolu-yazi);font-weight:600;border-radius:26px;padding:0 18px;min-height:48px}
@@ -490,7 +492,7 @@ tr.bugun td{color:var(--amber);font-weight:600}
 #ac-ortam[aria-pressed=true] .ik{color:var(--amber)}
 
 /* Pusula ayarı */
-#pusula-ayar{margin-bottom:12px}
+.kible-dugme{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}
 #d-hatirlat .kucuk{margin:4px 0 14px}
 .sekiz{display:block;width:min(230px,70%);margin:14px auto 4px;overflow:visible}
 .sekiz>path{fill:none;stroke:var(--cizgi);stroke-width:2;stroke-dasharray:3 6;stroke-linecap:round}

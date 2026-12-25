@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import { telefonYonu, bozukMu } from '../public/js/kible.js';
+import { telefonYonu, bozukMu, tikArasi } from '../public/js/kible.js';
 import { karartma, RESIM } from '../public/js/durum.js';
 import { ORTAM } from '../public/js/ortam.js';
 import { farkAci } from '../public/js/vakit.js';
@@ -20,4 +20,8 @@ test('durum: karartma beyaz yazıyı okunur yapar', () => {
 test('dosyalar: her zeminin resmi, her huzur sesinin kaydı var', () => {
   for (const id in RESIM) assert.ok(fs.existsSync(`public/zemin/${id}.jpg`), id);
   for (const [id] of ORTAM) assert.ok(fs.existsSync(`public/ses/${id}.mp3`), id);
+});
+test('kıble: tıklar yaklaştıkça sıklaşır, bulununca susar', () => {
+  assert.equal(tikArasi(90), null); assert.equal(tikArasi(2), null);
+  const a = [60, 40, 20, 10, 4].map(tikArasi); for (let i = 1; i < a.length; i++) assert.ok(a[i] < a[i - 1]); assert.ok(a.at(-1) >= 110);
 });
