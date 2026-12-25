@@ -1,4 +1,5 @@
 // Ezan dalgası: güneş doğudan batıya ilerlerken ezan da 81 ili sırayla dolaşır.
+import { T } from './dil.js';
 import { gunVakitleri, saat, GUN } from './vakit.js';
 import { ILLER } from './iller.js';
 import { NAMAZ } from './hatirlat.js';
@@ -22,7 +23,7 @@ export function dalga(simdi) {
   }
   return bellek.l.find(x => simdi < x.son + 60000);
 }
-const ekler = { imsak: 'Sabah', ogle: 'Öğle', ikindi: 'İkindi', aksam: 'Akşam', yatsi: 'Yatsı' };
+const ekler = Object.fromEntries(NAMAZ);
 export function dalgaCumlesi(simdi, yer) {
   const w = dalga(simdi);
   if (!w || yer.tz !== TZ) return null;
@@ -45,7 +46,7 @@ export function dalgaKur({ $, al, sakin }) {
     const { yer } = al(), w = oyun?.w || dalga(an), m = 14;
     c.clearRect(0, 0, W, H);
     ILLER.forEach((il, i) => {
-      const X = m + x(il.lng) * (W - 2 * m), Y = m + y(il.lat) * (H - 2 * m), f = an - w.an[i], ben = yer.ad.startsWith(il.ad);
+      const X = m + x(il.lng) * (W - 2 * m), Y = m + y(il.lat) * (H - 2 * m), f = an - w.an[i], ben = (yer.ad.startsWith(il.ad) || (yer.ad === 'Istanbul' && il.ad === 'İstanbul') || yer.ad === `Near ${il.ad}`);
       if (f >= 0) {
         const taze = Math.max(0, 1 - f / 420000);
         if (taze > 0) { c.fillStyle = `rgba(255,214,150,${.28 * taze})`; c.beginPath(); c.arc(X, Y, 6 + 22 * (1 - taze), 0, 7); c.fill(); }
@@ -57,9 +58,9 @@ export function dalgaKur({ $, al, sakin }) {
     const n = w.an.filter(a => a <= an).length, son = w.an.reduce((e, a, i) => (a <= an && (e < 0 || a > w.an[e]) ? i : e), -1);
     $('dalga-saat').textContent = saat(an, TZ);
     $('dalga-metin').textContent = n === 0
-      ? `${ekler[w.id]} dalgası saat ${saat(w.bas, TZ)} olunca ${ILLER[w.an.indexOf(w.bas)].ad} ilinden başlayacak.`
-      : n === 81 ? `${ekler[w.id]} ezanı 81 ilde okundu. İlk ille son il arasında ${Math.round((w.son - w.bas) / 60000)} dakika var.`
-        : `${ekler[w.id]} ezanı ${ILLER[son].ad} iline ulaştı. ${n} ilde okundu.`;
+      ? T(`${ekler[w.id]} dalgası saat ${saat(w.bas, TZ)} olunca ${ILLER[w.an.indexOf(w.bas)].ad} ilinden başlayacak.`, `The ${ekler[w.id]} wave will start from ${ILLER[w.an.indexOf(w.bas)].ad} at ${saat(w.bas, TZ)} Türkiye time.`)
+      : n === 81 ? T(`${ekler[w.id]} ezanı 81 ilde okundu. İlk ille son il arasında ${Math.round((w.son - w.bas) / 60000)} dakika var.`, `The ${ekler[w.id]} adhan has been called in all 81 provinces. ${Math.round((w.son - w.bas) / 60000)} minutes passed between the first and the last.`)
+        : T(`${ekler[w.id]} ezanı ${ILLER[son].ad} iline ulaştı. ${n} ilde okundu.`, `The ${ekler[w.id]} adhan has reached ${ILLER[son].ad}. Called in ${n} of 81 provinces.`);
   }
   function dongu(z) {
     if (!$('d-dalga').open) { kare = null; oyun = null; return; }

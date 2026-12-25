@@ -26,3 +26,11 @@ test('arama: Türkçe harf, sözcük başı, birden çok kelime', () => {
   assert.equal(bul(m, 'maz'), null); assert.equal(bul(m, 'sabır oruç'), null); assert.equal(bul(m, '!!'), null);
   assert.equal(parca(m, bul(m, 'sabr'))[1], 'sabredenlerle');
 });
+import { okunusTr, okunusEn } from '../public/js/kuran.js';
+test('okunuş: durak ayraçları ve yazım kalıntıları temizlenir', () => {
+  assert.equal(okunusTr('Kul huvallâhu ehad(ehadun)'), 'Kul huvallâhu ehad');
+  assert.equal(okunusTr('fîh(fîhi), huden lil muttekîn(muttekîne)'), 'fîh, huden lil muttekîn');
+  assert.equal(okunusEn('Alrrahmani alrraheemi'), 'Ar-rahmani ar-raheemi');
+  assert.equal(okunusEn('Alhamdu lillahi rabbi alAAalameena'), 'Alhamdu lillahi rabbi al’alameena');
+  assert.equal(okunusEn('Qul huwa Allahu ahadun'), 'Qul huwa Allahu ahadun');
+});

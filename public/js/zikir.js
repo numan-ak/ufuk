@@ -1,11 +1,12 @@
 // Zikir bölümü: sayının çevresinde dönen halka tesbih.
+import { YEREL, T } from './dil.js';
 // adım: Arapça, okunuş, hedef, kısa anlam
 const TAKIM = [
-  { id: 'namaz', ad: 'Namaz tesbihi', adim: [
-    ['سُبْحَانَ اللّٰهِ', 'Sübhânallah', 33, 'Allah her eksiklikten uzaktır'], ['اَلْحَمْدُ لِلّٰهِ', 'Elhamdülillah', 33, 'Hamd Allah’a mahsustur'], ['اَللّٰهُ اَكْبَرُ', 'Allahu ekber', 33, 'Allah en büyüktür']] },
-  { id: 'istigfar', ad: 'İstiğfar', adim: [['اَسْتَغْفِرُ اللّٰهَ', 'Estağfirullah', 100, 'Allah’tan bağışlanma dilerim']] },
-  { id: 'salavat', ad: 'Salavat', adim: [['اَللّٰهُمَّ صَلِّ عَلٰى سَيِّدِنَا مُحَمَّدٍ', 'Allâhümme salli alâ seyyidinâ Muhammed', 100, 'Allah’ım, Efendimiz Muhammed’e rahmet eyle']] },
-  { id: 'tevhid', ad: 'Tevhid', adim: [['لَا اِلٰهَ اِلَّا اللّٰهُ', 'Lâ ilâhe illallah', 100, 'Allah’tan başka ilah yoktur']] }
+  { id: 'namaz', ad: T('Namaz tesbihi', 'Tasbih after prayer'), adim: [
+    ['سُبْحَانَ اللّٰهِ', T('Sübhânallah', 'SubhanAllah'), 33, T('Allah her eksiklikten uzaktır', 'Glory be to Allah')], ['اَلْحَمْدُ لِلّٰهِ', T('Elhamdülillah', 'Alhamdulillah'), 33, T('Hamd Allah’a mahsustur', 'All praise is for Allah')], ['اَللّٰهُ اَكْبَرُ', T('Allahu ekber', 'Allahu Akbar'), 33, T('Allah en büyüktür', 'Allah is the Greatest')]] },
+  { id: 'istigfar', ad: T('İstiğfar', 'Istighfar'), adim: [['اَسْتَغْفِرُ اللّٰهَ', T('Estağfirullah', 'Astaghfirullah'), 100, T('Allah’tan bağışlanma dilerim', 'I ask Allah for forgiveness')]] },
+  { id: 'salavat', ad: T('Salavat', 'Salawat'), adim: [['اَللّٰهُمَّ صَلِّ عَلٰى سَيِّدِنَا مُحَمَّدٍ', T('Allâhümme salli alâ seyyidinâ Muhammed', 'Allahumma salli ala sayyidina Muhammad'), 100, T('Allah’ım, Efendimiz Muhammed’e rahmet eyle', 'O Allah, send blessings upon our master Muhammad')]] },
+  { id: 'tevhid', ad: T('Tevhid', 'Tawhid'), adim: [['لَا اِلٰهَ اِلَّا اللّٰهُ', T('Lâ ilâhe illallah', 'La ilaha illa Allah'), 100, T('Allah’tan başka ilah yoktur', 'There is no god but Allah')]] }
 ];
 /** Halkadaki tane sayısı: hedef büyükse birkaç tura bölünür. */
 export const taneSayisi = h => (!h ? 33 : h <= 40 ? h : Math.ceil(h / Math.ceil(h / 50)));
@@ -14,7 +15,8 @@ export function zikirKur({ oku, yaz, ileti, sakin }) {
   const $ = id => document.getElementById(id);
   const d = oku('zikir', { takim: 'namaz', sayilar: {}, ses: false, ozel: { ad: 'Kendi zikrim', hedef: 0 }, gun: '', bugun: 0 });
   let gecmis = null, ses = null, kilit = null, acik = false, parla = 0;
-  const hepsi = () => [...TAKIM, { id: 'serbest', ad: d.ozel.ad, adim: [['', d.ozel.ad, d.ozel.hedef, '']] }];
+  const ozelAd = () => (d.ozel.ad === 'Kendi zikrim' ? T('Kendi zikrim', 'My own dhikr') : d.ozel.ad);
+  const hepsi = () => [...TAKIM, { id: 'serbest', ad: ozelAd(), adim: [['', ozelAd(), d.ozel.hedef, '']] }];
   const takim = () => hepsi().find(t => t.id === d.takim) || TAKIM[0];
   const n = () => d.sayilar[d.takim] || 0;
   const toplam = t => t.adim.reduce((a, x) => a + x[2], 0);
@@ -33,13 +35,13 @@ export function zikirKur({ oku, yaz, ileti, sakin }) {
     $('zikir-arapca').textContent = s.adim[0]; $('zikir-arapca').hidden = !s.adim[0];
     $('zikir-ad').textContent = s.adim[1]; $('zikir-anlam').textContent = s.adim[3];
     for (const k of ['sayi', 'karanlik-sayi']) $(k).textContent = s.sayi;
-    $('hedef-sayi').textContent = s.bitti ? 'Tamamlandı' : s.adim[2] ? `Hedef ${s.adim[2]}` : 'Dokun, say';
-    if (s.bitti) $('zikir-anlam').textContent = 'Allah kabul etsin. Dokunursan yeniden başlar.';
+    $('hedef-sayi').textContent = s.bitti ? T('Tamamlandı', 'Complete') : s.adim[2] ? T(`Hedef ${s.adim[2]}`, `Goal ${s.adim[2]}`) : T('Dokun, say', 'Tap to count');
+    if (s.bitti) $('zikir-anlam').textContent = T('Allah kabul etsin. Dokunursan yeniden başlar.', 'May Allah accept it. Tap to start again.');
     let kalan = n();
     $('zikir-yol').replaceChildren(...(t.adim.length > 1 ? t.adim : []).map(a => { const i = document.createElement('i'), dolu = Math.min(a[2], Math.max(0, kalan)); kalan -= a[2]; i.style.setProperty('--d', dolu / a[2]); return i; }));
-    $('zikir-ses').setAttribute('aria-pressed', d.ses); $('zikir-ses').lastElementChild.textContent = d.ses ? 'Ses açık' : 'Sessiz';
+    $('zikir-ses').setAttribute('aria-pressed', d.ses); $('zikir-ses').lastElementChild.textContent = d.ses ? T('Ses açık', 'Sound on') : T('Sessiz', 'Silent');
     $('zikir-geri').disabled = gecmis == null && !n(); $('zikir-sifir').disabled = !n();
-    for (const k of ['cek', 'karanlik']) $(k).setAttribute('aria-label', `Çek. ${s.adim[1]}, ${s.sayi}`);
+    for (const k of ['cek', 'karanlik']) $(k).setAttribute('aria-label', T(`Çek. ${s.adim[1]}, ${s.sayi}`, `Count. ${s.adim[1]}, ${s.sayi}`));
   }
 
   function tik(buyuk) {
@@ -84,14 +86,14 @@ export function zikirKur({ oku, yaz, ileti, sakin }) {
   $('zikir-sifir').onclick = () => {
     if (!n()) return;
     gecmis = n(); d.sayilar[d.takim] = 0; yaz('zikir', d); goster(); hemen();
-    ileti('Sıfırlandı. Yanlışlıkla olduysa Geri al’a dokun.');
+    ileti(T('Sıfırlandı. Yanlışlıkla olduysa Geri al’a dokun.', 'Reset. If that was a mistake, tap Undo.'));
   };
   $('zikir-ses').onclick = () => { d.ses = !d.ses; yaz('zikir', d); goster(); if (d.ses) tik(); };
 
   /* Karanlıkta çekme: ekran neredeyse söner, her yeri düğmedir. Çıkmak için basılı tutulur. */
   const kr = $('karanlik'), cik = $('karanlik-cik'); let tut;
   const kapa = () => { clearTimeout(tut); if (kr.open) kr.close(); };
-  $('zikir-karanlik').onclick = () => { kr.showModal(); kr.focus(); if (!navigator.vibrate && !d.ses) ileti('Bu telefon titreşim vermiyor. Dokunuşları duymak için sesi açabilirsin.', 5000); };
+  $('zikir-karanlik').onclick = () => { kr.showModal(); kr.focus(); if (!navigator.vibrate && !d.ses) ileti(T('Bu telefon titreşim vermiyor. Dokunuşları duymak için sesi açabilirsin.', 'This phone does not vibrate. You can turn on sound to hear your taps.'), 5000); };
   dugmeBagla(kr, e => !e.target.closest('#karanlik-cik'));
   cik.addEventListener('pointerdown', () => { cik.dataset.tut = ''; tut = setTimeout(() => { navigator.vibrate?.(30); kapa(); }, 700); });
   for (const o of ['pointerup', 'pointercancel', 'pointerleave']) cik.addEventListener(o, () => { delete cik.dataset.tut; clearTimeout(tut); });
@@ -100,12 +102,12 @@ export function zikirKur({ oku, yaz, ileti, sakin }) {
 
   /* Zikir seçme penceresi */
   $('zikir-ac').onclick = () => {
-    $('zikir-bugun').textContent = d.gun === gunNo() && d.bugun ? `Bugün toplam ${d.bugun.toLocaleString('tr')} zikir çektin.` : 'Hangisini çekmek istersin?';
+    $('zikir-bugun').textContent = d.gun === gunNo() && d.bugun ? T(`Bugün toplam ${d.bugun.toLocaleString(YEREL)} zikir çektin.`, `You have counted ${d.bugun.toLocaleString(YEREL)} today.`) : T('Hangisini çekmek istersin?', 'Which one would you like?');
     $('zikir-liste').replaceChildren(...hepsi().map(t => {
       const b = document.createElement('button'), ad = document.createElement('b'), alt = document.createElement('small'), ar = document.createElement('span');
       b.type = 'button'; ad.textContent = t.ad; ar.lang = 'ar'; ar.dir = 'rtl'; ar.textContent = t.adim.length > 1 ? '' : t.adim[0][0];
       const s = d.sayilar[t.id] || 0, top = toplam(t);
-      alt.textContent = [t.adim.length > 1 ? '33 sübhânallah, 33 elhamdülillah, 33 Allahu ekber' : t.adim[0][3] || (top ? `Hedef ${top}` : 'Sınırsız sayar'), s && (!top || s < top) && `${s} çekildi`].filter(Boolean).join(', ');
+      alt.textContent = [t.adim.length > 1 ? T('33 sübhânallah, 33 elhamdülillah, 33 Allahu ekber', '33 SubhanAllah, 33 Alhamdulillah, 33 Allahu Akbar') : t.adim[0][3] || (top ? T(`Hedef ${top}`, `Goal ${top}`) : T('Sınırsız sayar', 'Counts without limit')), s && (!top || s < top) && T(`${s} çekildi`, `${s} counted`)].filter(Boolean).join(', ');
       b.setAttribute('aria-pressed', t.id === takim().id); b.append(ad, ...(ar.textContent ? [ar] : []), alt);
       b.onclick = () => { sec(t.id); $('d-zikir').close(); };
       const li = document.createElement('li'); li.append(b); return li;

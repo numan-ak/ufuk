@@ -1,3 +1,4 @@
+import { YEREL, T } from './dil.js';
 import { gunes, kible, kibleSaati, farkAci, saat } from './vakit.js';
 
 const NS = 'http://www.w3.org/2000/svg', R = Math.PI / 180;
@@ -28,11 +29,11 @@ export function kibleKur({ al, isik, oku, yaz }) {
     const ana = a % 90 === 0, r = a % 30 === 0 ? 132 : 138;
     if (!ana) cizgi += `<line x1="0" y1="-146" x2="0" y2="-${r}" transform="rotate(${a})" stroke="#fff" stroke-opacity="${a % 30 ? .45 : .85}" stroke-width="1.5"/>`;
   }
-  kutu.innerHTML = `<svg viewBox="-170 -176 340 346" xmlns="${NS}" role="img" aria-label="Kıble yönünü gösteren pusula">
+  kutu.innerHTML = `<svg viewBox="-170 -176 340 346" xmlns="${NS}" role="img" aria-label="${T('Kıble yönünü gösteren pusula', 'Compass showing the qibla')}">
     <circle class="hale" r="158" fill="none" stroke="#f2b861" stroke-width="10"/>
     <circle class="cember" r="150" fill="rgba(4,10,34,.42)" stroke="#fff" stroke-opacity=".7" stroke-width="1.5"/>
     <g id="kadran">${cizgi}
-      ${[['K', 0], ['D', 90], ['G', 180], ['B', 270]].map(([h, a]) => `<g transform="rotate(${a}) translate(0 -134)"><text class="yonharf" text-anchor="middle" dominant-baseline="central" fill="#fff" font-size="19" font-weight="600">${h}</text></g>`).join('')}
+      ${[[T('K', 'N'), 0], [T('D', 'E'), 90], [T('G', 'S'), 180], [T('B', 'W'), 270]].map(([h, a]) => `<g transform="rotate(${a}) translate(0 -134)"><text class="yonharf" text-anchor="middle" dominant-baseline="central" fill="#fff" font-size="19" font-weight="600">${h}</text></g>`).join('')}
       <g id="k-gunes"><circle cx="0" cy="-104" r="10" fill="#fff6df"/><circle cx="0" cy="-104" r="17" fill="#fff6df" fill-opacity=".22"/></g>
       <g id="k-kabe"><path d="M0 -22V-78" stroke="#f2b861" stroke-width="3" stroke-linecap="round"/><rect x="-15" y="-112" width="30" height="30" rx="2" fill="#0b0d14" stroke="#f2b861" stroke-width="2"/><path d="M-15 -103H15" stroke="#f2b861" stroke-width="3"/></g>
     </g>
@@ -61,7 +62,7 @@ export function kibleKur({ al, isik, oku, yaz }) {
     if (ara == null || Date.now() - sonHareket > 5000) return;
     tik(); navigator.vibrate?.(16); tikSayac = setTimeout(tikla, ara);
   }
-  function sesYaz() { $('kible-ses').textContent = ayar.ses ? 'Ses açık' : 'Ses kapalı'; $('kible-ses').setAttribute('aria-pressed', ayar.ses); }
+  function sesYaz() { $('kible-ses').textContent = ayar.ses ? T('Ses açık', 'Sound on') : T('Ses kapalı', 'Sound off'); $('kible-ses').setAttribute('aria-pressed', ayar.ses); }
   $('kible-ses').onclick = () => { ayar.ses = !ayar.ses; yaz('kible', ayar); sesYaz(); sesAc(); };
   sesYaz();
   function tini() {
@@ -105,7 +106,7 @@ export function kibleKur({ al, isik, oku, yaz }) {
       if (await DeviceOrientationEvent.requestPermission() === 'granted') {
         removeEventListener('deviceorientation', olay); addEventListener('deviceorientation', olay); $('pusula-ac').hidden = true; ciz();
       }
-      else $('kible-alt').textContent = 'Pusula izni verilmedi. Aşağıdaki güneş tarifini kullanabilirsin.';
+      else $('kible-alt').textContent = T('Pusula izni verilmedi. Aşağıdaki güneş tarifini kullanabilirsin.', 'Compass permission was not given. You can use the sun directions below.');
     } catch { $('pusula-ac').hidden = true; }
   };
 
@@ -115,15 +116,15 @@ export function kibleKur({ al, isik, oku, yaz }) {
   $('pusula-ayar').onclick = () => {
     const g = gunesBak(); $('ayar-sonuc').textContent = '';
     $('ayar-gunes').hidden = !olur(g); $('ayar-gece').hidden = olur(g);
-    $('ayar-gece').textContent = g.yukseklik >= 65 ? 'Güneş şu an çok tepede. Birkaç saat sonra güneşle de deneyebilirsin.' : 'Güneş varken geri gelirsen pusulanı güneşle deneyip kesin olarak düzeltebilirsin.';
+    $('ayar-gece').textContent = g.yukseklik >= 65 ? T('Güneş şu an çok tepede. Birkaç saat sonra güneşle de deneyebilirsin.', 'The sun is too high right now. You can check with the sun in a few hours.') : T('Güneş varken geri gelirsen pusulanı güneşle deneyip kesin olarak düzeltebilirsin.', 'Come back while the sun is out and you can check your compass against it and correct it exactly.');
     $('d-pusula').showModal();
   };
   $('ayar-bak').onclick = () => {
-    if (yon == null) { $('ayar-sonuc').textContent = 'Pusula verisi gelmiyor.'; return; }
+    if (yon == null) { $('ayar-sonuc').textContent = T('Pusula verisi gelmiyor.', 'No compass data.'); return; }
     const f = farkAci(gunesBak().aci, yon), d = Math.round(Math.abs(f));
-    if (d > 60) { $('ayar-sonuc').textContent = `Aradaki fark ${d}°, bu çok fazla. Telefonun üst kenarı güneşe bakmıyor olabilir, yeniden dene.`; return; }
-    if (d <= 4) $('ayar-sonuc').textContent = `Pusulan doğru gösteriyor. Fark yalnızca ${d}°.`;
-    else { duzeltme = (Date.now() - duzeltmeAn < 3600000 ? duzeltme : 0) + f; duzeltmeAn = Date.now(); yon = (yon + f + 360) % 360; $('ayar-sonuc').textContent = `Pusulan ${d}° şaşıyordu, düzeltildi. Düzeltme bir saat geçerli.`; navigator.vibrate?.(40); }
+    if (d > 60) { $('ayar-sonuc').textContent = T(`Aradaki fark ${d}°, bu çok fazla. Telefonun üst kenarı güneşe bakmıyor olabilir, yeniden dene.`, `The difference is ${d}°, which is too much. The top edge of the phone may not be facing the sun. Try again.`); return; }
+    if (d <= 4) $('ayar-sonuc').textContent = T(`Pusulan doğru gösteriyor. Fark yalnızca ${d}°.`, `Your compass is right. The difference is only ${d}°.`);
+    else { duzeltme = (Date.now() - duzeltmeAn < 3600000 ? duzeltme : 0) + f; duzeltmeAn = Date.now(); yon = (yon + f + 360) % 360; $('ayar-sonuc').textContent = T(`Pusulan ${d}° şaşıyordu, düzeltildi. Düzeltme bir saat geçerli.`, `Your compass was off by ${d}°, now corrected. The correction lasts one hour.`); navigator.vibrate?.(40); }
     ciz();
   };
 
@@ -138,8 +139,8 @@ export function kibleKur({ al, isik, oku, yaz }) {
     const kg = kutu.querySelector('#k-gunes');
     kg.setAttribute('transform', `rotate(${g.aci})`);
     kg.style.display = g.yukseklik > -1 ? '' : 'none';
-    const f = Math.round(farkAci(k.aci, bas)), taraf = f > 0 ? 'sağa' : 'sola', derece = Math.abs(f);
-    const mesafe = `Kâbe ${Math.round(k.km).toLocaleString('tr')} km uzakta, kuzeyden ${Math.round(k.aci)}° açıda.`;
+    const f = Math.round(farkAci(k.aci, bas)), taraf = f > 0 ? T('sağa', 'right') : T('sola', 'left'), derece = Math.abs(f);
+    const mesafe = T(`Kâbe ${Math.round(k.km).toLocaleString(YEREL)} km uzakta, kuzeyden ${Math.round(k.aci)}° açıda.`, `The Kaaba is ${Math.round(k.km).toLocaleString(YEREL)} km away, ${Math.round(k.aci)}° from north.`);
     $('pusula-ayar').hidden = $('kible-ses').hidden = yon == null;
     if (yon != null) {
       const simdiHizali = hizali ? derece <= 5 : derece <= 3;
@@ -147,15 +148,15 @@ export function kibleKur({ al, isik, oku, yaz }) {
       hizali = simdiHizali; kalan = derece;
       if (Math.abs(farkAci(yon, sonYon)) > 1.5) { sonYon = yon; sonHareket = Date.now(); }
       if (yeni) { clearTimeout(tikSayac); tikSayac = null; bulundu(); } else if (!tikSayac) tikla();
-      $('kible-yon').textContent = hizali ? 'Kıbleye dönüksün' : `${derece}° ${taraf} dön`;
-      $('kible-alt').textContent = zayif ? 'Pusula şaşıyor olabilir. Telefonu havada 8 çizer gibi çevir, metalden ve mıknatıslı kılıftan uzak tut.' : hizali ? mesafe : `Telefonu yere paralel tut. ${mesafe}`;
+      $('kible-yon').textContent = hizali ? T('Kıbleye dönüksün', 'You are facing the qibla') : T(`${derece}° ${taraf} dön`, `Turn ${derece}° ${taraf}`);
+      $('kible-alt').textContent = zayif ? T('Pusula şaşıyor olabilir. Telefonu havada 8 çizer gibi çevir, metalden ve mıknatıslı kılıftan uzak tut.', 'The compass may be off. Move the phone in a figure of 8 and keep it away from metal and magnetic cases.') : hizali ? mesafe : T(`Telefonu yere paralel tut. ${mesafe}`, `Hold the phone flat. ${mesafe}`);
     } else if (gunduz) {
       hizali = false;
-      $('kible-yon').textContent = derece < 2 ? 'Yüzünü güneşe dön' : `Güneşe dön,\nsonra ${derece}° ${taraf}`;
-      $('kible-alt').textContent = `${$('pusula-ac').hidden ? 'Pusula verisi yok, yönü güneşten bulduk.' : 'Pusulayı açabilir ya da yönü güneşten bulabilirsin.'} ${mesafe}`;
+      $('kible-yon').textContent = derece < 2 ? T('Yüzünü güneşe dön', 'Face the sun') : T(`Güneşe dön,\nsonra ${derece}° ${taraf}`, `Face the sun,\nthen ${derece}° ${taraf}`);
+      $('kible-alt').textContent = `${$('pusula-ac').hidden ? T('Pusula verisi yok, yönü güneşten bulduk.', 'No compass data, so we found the direction from the sun.') : T('Pusulayı açabilir ya da yönü güneşten bulabilirsin.', 'You can turn on the compass or find the direction from the sun.')} ${mesafe}`;
     } else {
       hizali = false;
-      $('kible-yon').textContent = `Kuzeye dön,\nsonra ${derece}° ${taraf}`;
+      $('kible-yon').textContent = T(`Kuzeye dön,\nsonra ${derece}° ${taraf}`, `Face north,\nthen ${derece}° ${taraf}`);
       $('kible-alt').textContent = mesafe;
     }
     kutu.classList.toggle('hizali', hizali);
@@ -164,8 +165,8 @@ export function kibleKur({ al, isik, oku, yaz }) {
   function saatYaz() {
     const { yer, simdi } = al(), s = kibleSaati(yer, simdi);
     $('kible-saat').textContent = !s ? '' : s.ters
-      ? `Saat ${saat(s.an, yer.tz)} olduğunda güneş tam arkanda kalırken kıbleye bakmış olursun.`
-      : `Bugün saat ${saat(s.an, yer.tz)} olduğunda güneş tam kıble yönünde. O an güneşe dönmen yeter.`;
+      ? T(`Saat ${saat(s.an, yer.tz)} olduğunda güneş tam arkanda kalırken kıbleye bakmış olursun.`, `At ${saat(s.an, yer.tz)}, with the sun right behind you, you are facing the qibla.`)
+      : T(`Bugün saat ${saat(s.an, yer.tz)} olduğunda güneş tam kıble yönünde. O an güneşe dönmen yeter.`, `Today at ${saat(s.an, yer.tz)} the sun is exactly in the direction of the qibla. Just face the sun at that moment.`);
   }
   return {
     ac() {

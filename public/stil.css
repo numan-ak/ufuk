@@ -502,3 +502,24 @@ tr.bugun td{color:var(--amber);font-weight:600}
 #ayar-sonuc{font-weight:600;min-height:1.4em}
 @media (prefers-reduced-motion:reduce){.tel{animation:none}}
 @media (min-width:700px){#durum-zemin{flex-wrap:wrap}}
+
+/* Dil */
+.cevriliyor body{visibility:hidden}
+#karsila-dil{position:absolute;z-index:3;top:calc(12px + env(safe-area-inset-top));left:14px;min-height:44px;padding:0 16px;border-radius:22px;background:rgba(8,13,38,.45);color:#fff;font-weight:600}
+#dil-ad small{display:inline;margin-left:6px}
+#iller .dis small{display:block;font-size:14px;color:var(--soluk);font-weight:400}
+#yontem-kutu{margin-top:18px}
+#yontem-kutu summary small{display:block;font-size:14px;font-weight:400;color:var(--soluk)}
+
+/* Okunuş */
+.okunus{font-size:calc(17px*var(--boy,1));line-height:1.55;color:var(--soluk);font-style:italic}
+#ayet-okunus:empty{display:none}
+.sure-bas .goster{width:max-content;max-width:100%;margin:14px auto 0}
+.goster button{min-width:0;padding:0 14px}
+dialog .goster{margin-top:8px}
+.tefsir p+p{margin-top:12px}
+.tefsir select{max-width:66%}
+@media (max-width:360px){#ozet{margin-inline:-6px}#ozet time{font-size:15px}}
+.sec.goster button{flex:1 1 auto;padding:0 12px}
+#sure-arapca{margin-bottom:10px}
+.ayet-alet:has(#ayet-tefsir-ac[hidden]) #ayet-dinle{grid-column:span 2}

@@ -1,0 +1,115 @@
+{
+  "name": "Ufuk: prayer times",
+  "short_name": "Ufuk",
+  "description": "Prayer times, Quran, sunnah, dhikr and qibla. Free and without ads.",
+  "lang": "en",
+  "id": "./",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#0b1030",
+  "theme_color": "#0b1030",
+  "categories": [
+    "lifestyle",
+    "utilities"
+  ],
+  "icons": [
+    {
+      "src": "simge/192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "simge/512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    },
+    {
+      "src": "simge/maske.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "Quran",
+      "url": "./#kuran",
+      "icons": [
+        {
+          "src": "simge/192.png",
+          "sizes": "192x192"
+        }
+      ]
+    },
+    {
+      "name": "Dhikr",
+      "url": "./#zikir",
+      "icons": [
+        {
+          "src": "simge/192.png",
+          "sizes": "192x192"
+        }
+      ]
+    },
+    {
+      "name": "Qibla",
+      "url": "./#kible",
+      "icons": [
+        {
+          "src": "simge/192.png",
+          "sizes": "192x192"
+        }
+      ]
+    },
+    {
+      "name": "Sunnah",
+      "url": "./#sunnet",
+      "icons": [
+        {
+          "src": "simge/192.png",
+          "sizes": "192x192"
+        }
+      ]
+    }
+  ],
+  "dir": "ltr",
+  "orientation": "any",
+  "screenshots": [
+    {
+      "src": "ekran/en/vakit.jpg",
+      "sizes": "780x1688",
+      "type": "image/jpeg",
+      "label": "The path of the sun and prayer times",
+      "form_factor": "narrow"
+    },
+    {
+      "src": "ekran/en/kuran.jpg",
+      "sizes": "780x1688",
+      "type": "image/jpeg",
+      "label": "Quran reading page",
+      "form_factor": "narrow"
+    },
+    {
+      "src": "ekran/en/sunnet.jpg",
+      "sizes": "780x1688",
+      "type": "image/jpeg",
+      "label": "Sunnahs and the olive branch",
+      "form_factor": "narrow"
+    },
+    {
+      "src": "ekran/en/zikir.jpg",
+      "sizes": "780x1688",
+      "type": "image/jpeg",
+      "label": "Tasbih ring",
+      "form_factor": "narrow"
+    },
+    {
+      "src": "ekran/en/genis.jpg",
+      "sizes": "1280x800",
+      "type": "image/jpeg",
+      "label": "Desktop view",
+      "form_factor": "wide"
+    }
+  ]
+}

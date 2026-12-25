@@ -1,4 +1,5 @@
 // Gökyüzü: renkler güneşin o anki gerçek yüksekliğinden hesaplanır.
+import { T } from './dil.js';
 import { gunes, ayEvresi, gunBasi, GUN } from './vakit.js';
 
 // yükseklik, gök üstü, gök ortası, ufuk, deniz üstü, deniz altı
@@ -38,6 +39,7 @@ const HARF = {
   I: [4, 4, 4, 4, 4, 4, 4], K: [17, 18, 20, 24, 20, 18, 17], L: [16, 16, 16, 16, 16, 16, 31], M: [17, 27, 21, 21, 17, 17, 17],
   N: [17, 25, 21, 21, 19, 17, 17], O: [14, 17, 17, 17, 17, 17, 14], P: [30, 17, 17, 30, 16, 16, 16], R: [30, 17, 17, 30, 20, 18, 17],
   S: [15, 16, 16, 14, 1, 1, 30], T: [31, 4, 4, 4, 4, 4, 4], U: [17, 17, 17, 17, 17, 17, 14], V: [17, 17, 17, 17, 17, 10, 4],
+  J: [7, 2, 2, 2, 2, 18, 12], Q: [14, 17, 17, 17, 21, 18, 13], W: [17, 17, 17, 21, 21, 27, 17],
   Y: [17, 17, 10, 4, 4, 4, 4], Z: [31, 1, 2, 4, 8, 16, 31], '’': [4, 4, 0, 0, 0, 0, 0]
 };
 const EK = { İ: ['I', [[2, -2]]], Ü: ['U', [[1, -2], [3, -2]]], Ö: ['O', [[1, -2], [3, -2]]], Ğ: ['G', [[1, -2], [2, -1.6], [3, -2]]], Ç: ['C', [[2, 7], [2, 8]]], Ş: ['S', [[2, 7], [2, 8]]] };
@@ -215,7 +217,7 @@ export function sahneKur(tuval, { sakin: sakinIstek }) {
       if (dar && s.vakitler.length) {
         c.globalAlpha = s.egri * .85; c.fillStyle = '#fff'; c.font = '500 14px Metin, sans-serif'; c.textBaseline = 'top';
         // Güneş o noktaya yakınken yansıması yazının üstüne düşer, yazı çekilir.
-        for (const [i, ad, yon, k] of [[1, 'Doğuş', 'left', 9], [4, 'Batış', 'right', -9]]) {
+        for (const [i, ad, yon, k] of [[1, T('Doğuş', 'Sunrise'), 'left', 9], [4, T('Batış', 'Sunset'), 'right', -9]]) {
           const X = xOf(s.vakitler[i].an);
           if (yan > .03 && Math.abs(X + k * 3 - gx) < 58) continue;
           c.globalAlpha = s.egri * (.85 - .25 * gece); c.textAlign = yon; c.fillText(ad, X + k, u + 9);

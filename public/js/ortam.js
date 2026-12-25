@@ -1,6 +1,7 @@
 // Dinlendiren sesler. Her kayıt başta yükselip sonda kısılır; iki çalar nöbetleşe bindirilince döngünün dikişi duyulmaz.
-export const ORTAM = [['deniz', 'Dalga'], ['yagmur', 'Yağmur'], ['dere', 'Dere'], ['ruzgar', 'Rüzgâr'], ['ates', 'Ateş'], ['gece', 'Gece']];
-export const SURELER = [[0, 'Süresiz'], [15, '15 dk'], [30, '30 dk'], [60, '1 saat']];
+import { T } from './dil.js';
+export const ORTAM = [['deniz', T('Dalga', 'Waves')], ['yagmur', T('Yağmur', 'Rain')], ['dere', T('Dere', 'Stream')], ['ruzgar', T('Rüzgâr', 'Wind')], ['ates', T('Ateş', 'Fire')], ['gece', T('Gece', 'Night')]];
+export const SURELER = [[0, T('Süresiz', 'No limit')], [15, T('15 dk', '15 min')], [30, T('30 dk', '30 min')], [60, T('1 saat', '1 hour')]];
 const GEC = 5; // kayıtların başındaki ve sonundaki geçiş, saniye
 
 /** hazir(ad): cihazda saklanan kopyanın adresi ya da null. tik(): ses çalarken saniyede birkaç kez çağrılır. */

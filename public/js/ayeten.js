@@ -1,0 +1,27 @@
+// Günün ayetlerinin İngilizce kısa anlamı (resmî bir meal değildir). Anahtar: sure/ayet
+export const AYET_EN = {
+  '2/201': 'Our Lord, give us good in this world and good in the Hereafter, and protect us from the punishment of the Fire.',
+  '94/5': 'Surely, with hardship comes ease.',
+  '3/8': 'Our Lord, do not let our hearts turn away after You have guided us, and grant us mercy from Yourself. You are the One who gives freely.',
+  '13/28': 'Truly, it is in the remembrance of Allah that hearts find rest.',
+  '14/40': 'My Lord, make me one who keeps up the prayer, and my descendants too. Our Lord, accept my prayer.',
+  '2/152': 'Remember Me, and I will remember you. Be thankful to Me, and do not be ungrateful.',
+  '14/41': 'Our Lord, forgive me, my parents and the believers on the day the reckoning takes place.',
+  '2/153': 'O you who believe, seek help through patience and prayer. Allah is with those who are patient.',
+  '20/114': 'My Lord, increase me in knowledge.',
+  '93/5': 'Your Lord will give to you, and you will be content.',
+  '23/118': 'My Lord, forgive and have mercy. You are the best of those who show mercy.',
+  '55/60': 'Can the reward of goodness be anything but goodness?',
+  '25/74': 'Our Lord, grant us spouses and children who are a joy to our eyes, and make us an example for those who are mindful of You.',
+  '50/16': 'We are closer to him than his jugular vein.',
+  '21/87': 'There is no god but You. Glory be to You. Truly, I was among those who did wrong.',
+  '29/45': 'Prayer keeps one away from indecency and wrongdoing.',
+  '18/10': 'Our Lord, grant us mercy from Yourself and guide us rightly through our affair.',
+  '57/4': 'He is with you wherever you are.',
+  '28/24': 'My Lord, I am in need of whatever good You send down to me.',
+  '94/6': 'Truly, with hardship comes ease.',
+  '59/10': 'Our Lord, forgive us and our brothers who came before us in faith. Leave no ill will in our hearts toward the believers. Our Lord, You are Most Kind, Most Merciful.',
+  '2/186': 'When My servants ask you about Me, I am near. I answer the call of the one who calls when he calls on Me.',
+  '3/173': 'Allah is enough for us, and He is the best guardian.',
+  '40/60': 'Call on Me, and I will answer you.'
+};

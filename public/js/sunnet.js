@@ -1,4 +1,6 @@
 // Vakte ve güne bağlı sünnetler. Açıklamalar özet anlatımdır, kaynak satırı hadis kitabını, bölümünü ve bab ya da hadis numarasını gösterir.
+import { sunnetEn } from './sunneten.js';
+import { EN } from './dil.js';
 import { gunVakitleri, hicri, parcalar, gunBasi, saat, GUN } from './vakit.js';
 
 const DK = 60000;
@@ -159,6 +161,7 @@ export const HER_AN = [
   { ad: 'Namazdan sonra tesbih', ne: '33 sübhânallah, 33 elhamdülillah, 33 Allahu ekber.', kaynak: 'Müslim, Mesâcid, 146', zikir: 'namaz' },
   { ad: 'Günde on iki rekât', ne: 'Farzların yanında sabah 2, öğleden önce 4, sonra 2, akşam 2, yatsı 2 rekât.', kaynak: 'Müslim, Müsâfirîn, 101; Tirmizî, Salât, 189' }
 ];
+if (EN) for (const l of [SUNNETLER, HER_AN]) for (const s of l) Object.assign(s, sunnetEn(s));
 export const gununSunneti = g => HER_AN[g.sira % HER_AN.length];
 
 /** Verilen anda penceresi açık olan sünnetler. */
@@ -176,14 +179,15 @@ export function simdikiler(yer, ms) {
 }
 
 /** O günün sünnet bildirimleri. */
-export function sunnetBildirimleri(yer, secim, ms) {
+export function sunnetBildirimleri(yer, secim, ms, dil) {
   if (!secim.length) return [];
+  const en = dil === 'en', cevir = s => (en ? sunnetEn(s) : s);
   const [o, g, y] = [-1, 0, 1].map(d => gunBilgisi(yer, ms + d * GUN));
-  const l = SUNNETLER.filter(s => secim.includes(s.id) && (!s.gun || s.gun(g, y)))
+  const l = SUNNETLER.filter(s => secim.includes(s.id) && (!s.gun || s.gun(g, y))).map(cevir)
     .map(s => ({ an: s.hatirlat(g, o, y), id: s.id, baslik: s.bildirim, metin: s.ne, sekme: 'sunnet' }));
   if (secim.includes('gunun')) {
-    const s = gununSunneti(g);
-    l.push({ an: Math.max(g.v.gunes + 30 * DK, g.bas + 9.5 * 60 * DK), id: 'gunun', baslik: `Günün sünneti: ${s.ad}`, metin: s.ne, sekme: 'sunnet' });
+    const s = cevir(gununSunneti(g));
+    l.push({ an: Math.max(g.v.gunes + 30 * DK, g.bas + 9.5 * 60 * DK), id: 'gunun', baslik: `${en ? 'Sunnah of the day' : 'Günün sünneti'}: ${s.ad}`, metin: s.ne, sekme: 'sunnet' });
   }
   return l;
 }

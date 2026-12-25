@@ -1,5 +1,6 @@
 // Hangi bildirim ne zaman gidecek: vakitler ve sünnetler tek sırada.
 import { gunVakitleri, hicri, saat, gunBasi, parcalar, GUN } from './vakit.js';
+import { EN, NAMAZ_EN } from './dil.js';
 import { sunnetBildirimleri } from './sunnet.js';
 
 /*
@@ -9,30 +10,33 @@ import { sunnetBildirimleri } from './sunnet.js';
 */
 export const VARSAYILAN = { vakit: ['ogle', 'ikindi', 'aksam', 'yatsi'], once: 30, sunnet: ['kusluk', 'uyku', 'cuma', 'sahur', 'iftar', 'bayram', 'gunun'] };
 export const ONCE = [0, 10, 15, 20, 30, 45, 60];
-export const NAMAZ = [['imsak', 'Sabah'], ['ogle', 'Öğle'], ['ikindi', 'İkindi'], ['aksam', 'Akşam'], ['yatsi', 'Yatsı']];
-const AD = Object.fromEntries(NAMAZ);
+export const NAMAZ = [['imsak', 'Sabah'], ['ogle', 'Öğle'], ['ikindi', 'İkindi'], ['aksam', 'Akşam'], ['yatsi', 'Yatsı']].map(([id, ad]) => [id, EN ? NAMAZ_EN[id] : ad]);
+const ADLAR = { tr: { imsak: 'Sabah', ogle: 'Öğle', ikindi: 'İkindi', aksam: 'Akşam', yatsi: 'Yatsı' }, en: NAMAZ_EN };
 const ONCEKI = { gunes: 'imsak', ikindi: 'ogle', aksam: 'ikindi', yatsi: 'aksam' };
 
 export const gunAdi = (ms, tz) => { const p = parcalar(ms, tz); return `${p.year}-${String(p.month).padStart(2, '0')}-${String(p.day).padStart(2, '0')}`; };
 
 function vakitBildirimleri(yer, tercih, ms) {
   const liste = [], secili = tercih.vakit || [], once = tercih.once || 0;
+  const en = tercih.dil === 'en', AD = ADLAR[en ? 'en' : 'tr'], vakitli = new Set(NAMAZ.map(x => x[0]));
   const ramazan = hicri(ms, yer.tz).ay === 9, gun = gunAdi(ms, yer.tz);
   for (const v of gunVakitleri(yer, ms)) {
     const s = saat(v.an, yer.tz), iftar = ramazan && v.id === 'aksam';
-    if (secili.includes(v.id) && AD[v.id]) {
+    if (secili.includes(v.id) && vakitli.has(v.id)) {
       liste.push({
         an: v.an, id: 'vakit', sekme: 'vakit', namaz: v.id, gun, ezan: true,
+        ...(en ? { baslik: iftar ? 'Time for iftar' : `${AD[v.id]} time has begun`, metin: iftar ? `${s}. May Allah accept your fast.` : v.id === 'imsak' && ramazan ? `${s}. The fast has begun.` : `It is ${s}.` } : {
         baslik: iftar ? 'İftar vakti' : v.id === 'imsak' ? 'Sabah namazı vakti girdi' : `${AD[v.id]} vakti girdi`,
-        metin: iftar ? `Saat ${s}. Allah kabul etsin.` : v.id === 'imsak' && ramazan ? `Saat ${s}. Oruç başladı.` : `Saat ${s}.`
+        metin: iftar ? `Saat ${s}. Allah kabul etsin.` : v.id === 'imsak' && ramazan ? `Saat ${s}. Oruç başladı.` : `Saat ${s}.` })
       });
     }
     if (once && v.id !== 'imsak') {
       const o = ONCEKI[v.id];
       liste.push({
         an: v.an - once * 60000, id: 'vakit', sekme: 'vakit', uyari: true, ...(o && { namaz: o, gun }),
+        ...(en ? { baslik: `${once} minutes to ${iftar ? 'iftar' : v.id === 'gunes' ? 'sunrise' : AD[v.id]}`, metin: o ? `If you have not prayed ${AD[o]}, its time ends at ${s}.` : `Dhuhr begins at ${s}.` } : {
         baslik: v.id === 'gunes' ? `Güneşin doğmasına ${once} dakika` : `${iftar ? 'İftara' : v.yonelme} ${once} dakika`,
-        metin: o ? `${AD[o]} namazını kılmadıysan vakti ${s} itibarıyla çıkıyor.` : `Öğle vakti ${s}.`
+        metin: o ? `${AD[o]} namazını kılmadıysan vakti ${s} itibarıyla çıkıyor.` : `Öğle vakti ${s}.` })
       });
     }
   }
@@ -46,7 +50,7 @@ export function siradaki(yer, tercih, sonra) {
   const ogle = gunBasi(sonra, yer.tz) + GUN / 2, hepsi = [];
   for (let d = 0, bulundu = -1; d < 8 && (bulundu < 0 || d <= bulundu + 1); d++) {
     const ms = ogle + d * GUN;
-    hepsi.push(...[...vakitBildirimleri(yer, tercih, ms), ...sunnetBildirimleri(yer, sunnet, ms)].filter(b => b.an > sonra));
+    hepsi.push(...[...vakitBildirimleri(yer, tercih, ms), ...sunnetBildirimleri(yer, sunnet, ms, tercih.dil)].filter(b => b.an > sonra));
     if (hepsi.length && bulundu < 0) bulundu = d;
   }
   if (!hepsi.length) return { an: sonra + 6 * GUN, liste: [] };

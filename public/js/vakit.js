@@ -1,5 +1,6 @@
 // Vakit, güneş, ay ve kıble hesapları. Hem tarayıcı hem sunucu bu dosyayı kullanır.
-import { CalculationMethod, Coordinates, PrayerTimes, HighLatitudeRule } from '../vendor/adhan.js';
+import { CalculationMethod, Coordinates, PrayerTimes, HighLatitudeRule, Madhab } from '../vendor/adhan.js';
+import { EN, NAMAZ_EN, AY_EN } from './dil.js';
 
 const D = Math.PI / 180;
 export const GUN = 86400000;
@@ -11,6 +12,21 @@ export const VAKITLER = [
   { id: 'aksam', ad: 'Akşam', yonelme: 'Akşama', kaynak: 'maghrib' },
   { id: 'yatsi', ad: 'Yatsı', yonelme: 'Yatsıya', kaynak: 'isha' }
 ];
+if (EN) for (const v of VAKITLER) Object.assign(v, { ad: NAMAZ_EN[v.id], yonelme: NAMAZ_EN[v.id] });
+
+/* Hesap yöntemleri: kimlik, Türkçe ad, İngilizce ad */
+export const YONTEMLER = [
+  ['Turkey', 'Diyanet', 'Diyanet, Türkiye'], ['MuslimWorldLeague', 'Dünya İslam Birliği', 'Muslim World League'], ['NorthAmerica', 'Kuzey Amerika (ISNA)', 'North America (ISNA)'],
+  ['MoonsightingCommittee', 'Moonsighting Committee', 'Moonsighting Committee'], ['UmmAlQura', 'Ümmü’l Kura, Mekke', 'Umm al-Qura, Makkah'], ['Egyptian', 'Mısır', 'Egyptian Survey Authority'],
+  ['Karachi', 'Karaçi', 'University of Karachi'], ['Dubai', 'Dubai', 'Dubai'], ['Kuwait', 'Kuveyt', 'Kuwait'], ['Qatar', 'Katar', 'Qatar'], ['Singapore', 'Singapur, Malezya, Endonezya', 'Singapore, Malaysia, Indonesia'], ['Tehran', 'Tahran', 'Tehran']
+];
+const HANEFI = /^Asia\/(Karachi|Kolkata|Calcutta|Dhaka|Kabul|Tashkent|Samarkand|Almaty|Bishkek|Dushanbe)$/;
+/** Yerin saat dilimine göre o ülkede yaygın olan yöntem. */
+export function yontemBul(tz) {
+  const b = [[/^Europe\/Istanbul$/, 'Turkey'], [/^(America|US|Canada)\/|^Pacific\/Honolulu$/, 'NorthAmerica'], [/^Asia\/(Riyadh|Aden)$/, 'UmmAlQura'], [/^Africa\/(Cairo|Tripoli|Khartoum)$/, 'Egyptian'], [/^Asia\/Tehran$/, 'Tehran'],
+    [/^Asia\/(Dubai|Muscat)$/, 'Dubai'], [/^Asia\/Kuwait$/, 'Kuwait'], [/^Asia\/(Qatar|Bahrain)$/, 'Qatar'], [/^Asia\/(Singapore|Kuala_Lumpur|Kuching|Brunei|Jakarta|Makassar|Jayapura|Pontianak)$/, 'Singapore'], [HANEFI, 'Karachi']].find(([r]) => r.test(tz));
+  return { yontem: b ? b[1] : 'MuslimWorldLeague', hanefi: HANEFI.test(tz) };
+}
 
 const bicimler = new Map();
 function bicim(tz) {
@@ -40,11 +56,12 @@ export function gunBasi(ms, tz) {
   return Math.floor(ms / 1000) * 1000 - (p.hour * 3600 + p.minute * 60 + p.second) * 1000;
 }
 
-/** Diyanet yöntemi (imsak 18°, yatsı 17°, temkinli). Sonuçlar dakikaya yuvarlıdır. */
+/** Yerin yöntemi, yazılmamışsa Diyanet (imsak 18°, yatsı 17°, temkinli). Sonuçlar dakikaya yuvarlıdır. */
 export function gunVakitleri(yer, ms) {
   const p = parcalar(ms, yer.tz);
   const k = new Coordinates(yer.lat, yer.lng);
-  const yontem = CalculationMethod.Turkey();
+  const yontem = (YONTEMLER.some(y => y[0] === yer.yontem) ? CalculationMethod[yer.yontem] : CalculationMethod.Turkey)();
+  if (yer.hanefi) yontem.madhab = Madhab.Hanafi;
   yontem.highLatitudeRule = HighLatitudeRule.recommended(k);
   const h = new PrayerTimes(k, new Date(p.year, p.month - 1, p.day), yontem);
   return VAKITLER.map(v => ({ ...v, an: h[v.kaynak].getTime() }));
@@ -105,7 +122,7 @@ export function kibleSaati(yer, ms) {
 
 // Hicri ay başlangıçları: Diyanet takvimi (Recep 1448 ile Recep 1449 arası).
 const AYLAR = ['Muharrem', 'Safer', 'Rebiülevvel', 'Rebiülahir', 'Cemaziyelevvel', 'Cemaziyelahir',
-  'Recep', 'Şaban', 'Ramazan', 'Şevval', 'Zilkade', 'Zilhicce'];
+  'Recep', 'Şaban', 'Ramazan', 'Şevval', 'Zilkade', 'Zilhicce'].map((a, i) => (EN ? AY_EN[i] : a));
 const BASLAR = [
   [2026, 12, 10, 7, 1448], [2027, 1, 9, 8, 1448], [2027, 2, 8, 9, 1448], [2027, 3, 9, 10, 1448],
   [2027, 4, 8, 11, 1448], [2027, 5, 7, 12, 1448], [2027, 6, 6, 1, 1449], [2027, 7, 5, 2, 1449],

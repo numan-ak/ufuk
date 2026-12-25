@@ -1,17 +1,18 @@
 // Durum görseli: ayet, sünnet, cuma ve özel günler için paylaşılabilir kart. Görsel cihazda çizilir, hiçbir yere gönderilmez.
+import { EN, T } from './dil.js';
 export const SILUET = 'M118 14L122.5 32.900000000000006V73.83999999999999h3.78v4.5h-3.78V150H113.5V78.33999999999999h-3.78v-4.5h3.78V32.900000000000006Z M482 14L486.5 32.900000000000006V73.83999999999999h3.78v4.5h-3.78V150H477.5V78.33999999999999h-3.78v-4.5h3.78V32.900000000000006Z M186 38L190.0 54.8V87.28h3.36v4.0h-3.36V150H182.0V91.28h-3.36v-4.0h3.36V54.8Z M414 38L418.0 54.8V87.28h3.36v4.0h-3.36V150H410.0V91.28h-3.36v-4.0h3.36V54.8Z M250 74A50 43.0 0 0 1 350 74Z M250 73h100v12H250z M216 104A84 72.24 0 0 1 384 104Z M196 112A26 22.36 0 0 1 248 112Z M352 112A26 22.36 0 0 1 404 112Z M190 126A20 17.2 0 0 1 230 126Z M370 126A20 17.2 0 0 1 410 126Z M196 103h208v50H196z M150 124h300v30H150z M150 125A12 10.32 0 0 1 174 125Z M174 125A12 10.32 0 0 1 198 125Z M402 125A12 10.32 0 0 1 426 125Z M426 125A12 10.32 0 0 1 450 125Z M298.5 16h3v18h-3z';
 const MARKA = 'M166 262a90 90 0 0 1 80-89.4L256 132l10 40.600a90 90 0 0 1 80 89.400z M116 90L129.0 144.6V165.68h10.92v13.0h-10.92V262H103.0V178.68h-10.92v-13.0h10.92V144.6Z M396 90L409.0 144.6V165.68h10.92v13.0h-10.92V262H383.0V178.68h-10.92v-13.0h10.92V144.6Z M169.0 273.1A104 104 0 1 0 343.0 273.1A88 88 0 1 1 169.0 273.1Z';
 const ZEMIN = {
-  aksam: { ad: 'Akşam', gok: [[0, '#16245a'], [.62, '#6f5f92'], [1, '#f0a26a']], deniz: ['#1b2350', '#0b1030'], yazi: '#fff', soluk: '#ece5f0', vurgu: '#ffd798', cami: '#1b2350' },
-  gece: { ad: 'Gece', gok: [[0, '#050a20'], [.7, '#141d4a'], [1, '#2f3a72']], deniz: ['#080d26', '#04071a'], yazi: '#f3ecdc', soluk: '#cfcadb', vurgu: '#f2b861', cami: '#080d26', yildiz: true },
-  seher: { ad: 'Seher', gok: [[0, '#123052'], [.6, '#3d6d86'], [1, '#efc39a']], deniz: ['#173a55', '#0c2438'], yazi: '#fff', soluk: '#e3eef2', vurgu: '#ffdfae', cami: '#173a55' },
-  kagit: { ad: 'Kâğıt', gok: [[0, '#f5ecd8'], [1, '#eedfc0']], deniz: ['#dcc79c', '#d3bb8b'], yazi: '#2c2212', soluk: '#5c4c31', vurgu: '#8a5a17', cami: '#b99d68' }
+  aksam: { ad: T('Akşam', 'Evening'), gok: [[0, '#16245a'], [.62, '#6f5f92'], [1, '#f0a26a']], deniz: ['#1b2350', '#0b1030'], yazi: '#fff', soluk: '#ece5f0', vurgu: '#ffd798', cami: '#1b2350' },
+  gece: { ad: T('Gece', 'Night'), gok: [[0, '#050a20'], [.7, '#141d4a'], [1, '#2f3a72']], deniz: ['#080d26', '#04071a'], yazi: '#f3ecdc', soluk: '#cfcadb', vurgu: '#f2b861', cami: '#080d26', yildiz: true },
+  seher: { ad: T('Seher', 'Dawn'), gok: [[0, '#123052'], [.6, '#3d6d86'], [1, '#efc39a']], deniz: ['#173a55', '#0c2438'], yazi: '#fff', soluk: '#e3eef2', vurgu: '#ffdfae', cami: '#173a55' },
+  kagit: { ad: T('Kâğıt', 'Paper'), gok: [[0, '#f5ecd8'], [1, '#eedfc0']], deniz: ['#dcc79c', '#d3bb8b'], yazi: '#2c2212', soluk: '#5c4c31', vurgu: '#8a5a17', cami: '#b99d68' }
 };
 /* Resimli zeminler (public/zemin, küçükleri serit.jpg). sakin: resmin yazıya ayrılmış sakin üst bölümünün bittiği yer; odak: kare kırpmanın ortası; koyu: en az karartma. */
 export const RESIM = {
-  kubbe: { ad: 'Kubbe', sakin: 830, odak: .52 }, deniz: { ad: 'Deniz', sakin: 1210, odak: .55 }, gol: { ad: 'Göl', sakin: 1060, odak: .5 }, kandil: { ad: 'Kandil', sakin: 1130, odak: .75 },
-  pencere: { ad: 'Pencere', sakin: 790, odak: .55 }, dag: { ad: 'Dağ', sakin: 1240, odak: .6 }, yagmur: { ad: 'Yağmur', sakin: 1000, odak: .5 }, col: { ad: 'Çöl', sakin: 1230, odak: .6 },
-  cini: { ad: 'Çini', sakin: 1430, odak: .5, koyu: .7 }, ebru: { ad: 'Ebru', sakin: 1430, odak: .5, koyu: .68 }
+  kubbe: { ad: T('Kubbe', 'Dome'), sakin: 830, odak: .52 }, deniz: { ad: T('Deniz', 'Sea'), sakin: 1210, odak: .55 }, gol: { ad: T('Göl', 'Lake'), sakin: 1060, odak: .5 }, kandil: { ad: T('Kandil', 'Lantern'), sakin: 1130, odak: .75 },
+  pencere: { ad: T('Pencere', 'Window'), sakin: 790, odak: .55 }, dag: { ad: T('Dağ', 'Mountain'), sakin: 1240, odak: .6 }, yagmur: { ad: T('Yağmur', 'Rain'), sakin: 1000, odak: .5 }, col: { ad: T('Çöl', 'Desert'), sakin: 1230, odak: .6 },
+  cini: { ad: T('Çini', 'Tiles'), sakin: 1430, odak: .5, koyu: .7 }, ebru: { ad: T('Ebru', 'Marbling'), sakin: 1430, odak: .5, koyu: .68 }
 };
 const FOTO = { yazi: '#fff', soluk: '#f1ece2', vurgu: '#ffe9c4', sakin: 1430, odak: .5, koyu: .2 };
 /** Beyaz yazı okunsun diye bir bölgeye gereken karartma. p: RGBA piksel dizisi. */
@@ -115,13 +116,13 @@ export const tebrik = ad => TEBRIK[ad] || ad.replace(/Kandili$/, 'Kandiliniz').r
 /** kaynaklar(): [{ id, ad, kart(n) }] listesi verir. n, "Başka söz" düğmesiyle artar. */
 export function durumKur({ $, el, oku, yaz, ileti, kaynaklar }) {
   const d = oku('durum', { zemin: 'aksam', kare: false });
-  const adres = k => new URL(k.yol || '.', new URL('.', location.href)).href;
+  const adres = k => new URL((EN ? 'en/' : '') + (k.yol || (EN ? '' : '.')), new URL('.', location.href)).href;
   const resimler = {}; let foto = null;
   const resimAl = id => id === 'foto' ? foto : RESIM[id] ? resimler[id] ||= new Promise((ok, hata) => { const r = new Image(); r.onload = () => ok(r); r.onerror = () => { delete resimler[id]; hata(); }; r.src = `zemin/${id}.jpg`; }) : null;
   const zeminSec = id => { d.zemin = id; if (id !== 'foto') yaz('durum', d); goster(); };
   $('durum-foto').onchange = async e => {
     const f = e.target.files[0]; e.target.value = ''; if (!f) return;
-    try { foto = await createImageBitmap(f); zeminSec('foto'); } catch { ileti('Bu fotoğraf açılamadı. Başka bir fotoğraf dene.'); }
+    try { foto = await createImageBitmap(f); zeminSec('foto'); } catch { ileti(T('Bu fotoğraf açılamadı. Başka bir fotoğraf dene.', 'This photo could not be opened. Try another one.')); }
   };
   let bag = '', liste = [], secili = null, n = 0, dosya = null, sira = 0;
   const sec = (kutu, ogeler, bu, f) => kutu.replaceChildren(...ogeler.map(([id, ad]) => { const b = el('button', { type: 'button', textContent: ad }); b.setAttribute('aria-pressed', id === bu); b.onclick = () => f(id); return b; }));
@@ -130,7 +131,7 @@ export function durumKur({ $, el, oku, yaz, ileti, kaynaklar }) {
     const kutu = $('durum-zemin');
     if (!kutu.children.length) {
       const dugme = (id, ad, zemin) => { const b = el('button', { type: 'button', className: 'zemin' }); b.dataset.id = id; b.setAttribute('aria-label', ad); if (zemin) b.style.background = zemin; b.onclick = () => zeminSec(id); return b; };
-      const f = dugme('foto', 'Kendi fotoğrafın'); f.innerHTML = '<svg class="ik" aria-hidden="true"><use href="#i-foto"/></svg><span>Fotoğrafın</span>'; f.onclick = () => $('durum-foto').click();
+      const f = dugme('foto', T('Kendi fotoğrafın', 'Your own photo')); f.innerHTML = '<svg class="ik" aria-hidden="true"><use href="#i-foto"/></svg><span>' + T('Fotoğrafın', 'Your photo') + '</span>'; f.onclick = () => $('durum-foto').click();
       const say = Object.keys(RESIM).length;
       kutu.replaceChildren(f, ...Object.entries(RESIM).map(([id, z], i) => dugme(id, z.ad, `url(zemin/serit.jpg) ${i / (say - 1) * 100}% 0/${say * 100}% 100%`)),
         ...Object.entries(ZEMIN).map(([id, z]) => dugme(id, z.ad, `linear-gradient(${z.gok.map(([p, r]) => `${r} ${p * 62}%`).join(',')},${z.deniz[0]} 62%,${z.deniz[1]})`)));
@@ -141,29 +142,29 @@ export function durumKur({ $, el, oku, yaz, ileti, kaynaklar }) {
     const s = ++sira, k = secili.kart(n); dosya = null; bag = adres(k);
     sec($('durum-tur'), liste.map(x => [x.id, x.ad]), secili.id, id => { secili = liste.find(x => x.id === id); n = 0; goster(); });
     zeminYaz();
-    sec($('durum-boy'), [['0', 'Durum'], ['1', 'Kare']], d.kare ? '1' : '0', id => { d.kare = id === '1'; yaz('durum', d); goster(); });
+    sec($('durum-boy'), [['0', T('Durum', 'Status')], ['1', T('Kare', 'Square')]], d.kare ? '1' : '0', id => { d.kare = id === '1'; yaz('durum', d); goster(); });
     $('durum-tur').hidden = liste.length < 2; $('durum-baska').hidden = !secili.cok; $('durum-gonder').disabled = true;
     const yazi = [k.baslik, k.metin, k.kaynak].filter(Boolean).join(' ');
     await Promise.all([document.fonts.load(`500 40px ${METIN}`, yazi + 'ğşıİ'), document.fonts.load(`600 40px ${METIN}`, yazi + 'ğşıİ'), document.fonts.load(`40px Ayet`, k.ar || 'ا'), document.fonts.load(`40px Arapca`, k.ar || 'ا')]).catch(() => {});
     let resim = null;
-    try { resim = await resimAl(d.zemin); } catch { if (s === sira) { ileti('Görsel indirilemedi. İnternetini kontrol et.'); d.zemin = 'aksam'; zeminYaz(); } }
+    try { resim = await resimAl(d.zemin); } catch { if (s === sira) { ileti(T('Görsel indirilemedi. İnternetini kontrol et.', 'The picture could not be downloaded. Check your connection.')); d.zemin = 'aksam'; zeminYaz(); } }
     if (s !== sira) return;
     const t = $('durum-tuval'), r = ciz(t, k, d.zemin, d.kare, resim);
     t.hidden = !r.sigdi; t.setAttribute('aria-label', yazi);
-    $('durum-not').textContent = !r.sigdi ? `Bu metin ${d.kare ? 'kareye' : 'görsele'} sığmıyor. ${d.kare ? 'Durum boyunu dene.' : 'Ayeti kesmemek için görsel hazırlanmadı.'}` : r.arapcasiz ? 'Uzun olduğu için yalnızca meali yazıldı.' : '';
+    $('durum-not').textContent = !r.sigdi ? EN ? `This text does not fit the ${d.kare ? 'square. Try the status size.' : 'picture. No picture was made, so that the verse is not cut.'}` : `Bu metin ${d.kare ? 'kareye' : 'görsele'} sığmıyor. ${d.kare ? 'Durum boyunu dene.' : 'Ayeti kesmemek için görsel hazırlanmadı.'}` : r.arapcasiz ? T('Uzun olduğu için yalnızca meali yazıldı.', 'It is long, so only the translation is shown.') : '';
     if (!r.sigdi) return;
-    t.toBlob(b => { if (s !== sira || !b) return; dosya = new File([b], `ufuk-${secili.id}.jpg`, { type: 'image/jpeg' }); $('durum-gonder').disabled = false; $('durum-gonder').textContent = navigator.canShare?.({ files: [dosya] }) ? 'Paylaş' : 'Görseli indir'; }, 'image/jpeg', .93);
+    t.toBlob(b => { if (s !== sira || !b) return; dosya = new File([b], `ufuk-${secili.id}.jpg`, { type: 'image/jpeg' }); $('durum-gonder').disabled = false; $('durum-gonder').textContent = navigator.canShare?.({ files: [dosya] }) ? T('Paylaş', 'Share') : T('Görseli indir', 'Download picture'); }, 'image/jpeg', .93);
   }
   $('durum-baska').onclick = () => { n++; goster(); };
   $('durum-gonder').onclick = async () => {
     if (!dosya) return;
     if (navigator.canShare?.({ files: [dosya] })) { try { await navigator.share({ files: [dosya] }); return; } catch (e) { if (e.name === 'AbortError') return; } }
     const u = URL.createObjectURL(dosya); el('a', { href: u, download: dosya.name }).click(); setTimeout(() => URL.revokeObjectURL(u), 10000);
-    ileti('Görsel indirildi.', 6000);
+    ileti(T('Görsel indirildi.', 'Picture downloaded.'), 6000);
   };
   // Yalnızca adres gönderilir: WhatsApp gibi uygulamalar onu resimli karta çevirir.
   $('durum-bag').onclick = async () => {
-    try { if (navigator.share) { await navigator.share({ url: bag }); return; } await navigator.clipboard.writeText(bag); ileti('Kartın bağlantısı kopyalandı.'); }
+    try { if (navigator.share) { await navigator.share({ url: bag }); return; } await navigator.clipboard.writeText(bag); ileti(T('Kartın bağlantısı kopyalandı.', 'Card link copied.')); }
     catch (e) { if (e.name !== 'AbortError') ileti(bag, 8000); }
   };
   /** tur: listeden bir id ya da hazır kart nesnesi */

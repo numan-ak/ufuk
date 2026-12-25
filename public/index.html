@@ -6,6 +6,8 @@
 <title>Ufuk: namaz vakitleri, Kur’an, kıble, zikir</title>
 <meta name="description" content="Namaz vakitlerini gökyüzünden oku. Kur’an, sünnet, zikir ve kıble bir arada. Ücretsiz, reklamsız, üyeliksiz.">
 <link rel="canonical" href="https://numan-ak.github.io/ufuk/">
+<link rel="alternate" hreflang="tr" href="https://numan-ak.github.io/ufuk/">
+<link rel="alternate" hreflang="en" href="https://numan-ak.github.io/ufuk/en/">
 <meta property="og:type" content="website">
 <meta property="og:locale" content="tr_TR">
 <meta property="og:site_name" content="Ufuk">
@@ -25,6 +27,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Ufuk">
 <link rel="preload" href="fonts/metin.woff2" as="font" type="font/woff2" crossorigin>
+<script src="js/dilsec.js"></script>
 <link rel="stylesheet" href="stil.css">
 </head>
 <body data-sekme="vakit">
@@ -146,7 +149,7 @@
       </div>
       <div id="okuma" hidden>
         <div class="okuma-ust"><button id="sureler-don" type="button" aria-label="Sure listesine dön"><svg class="ik" aria-hidden="true"><use href="#i-geri"/></svg></button><span><b id="okuma-ad"></b><small id="okuma-yer"></small></span><button id="okuma-ayar" type="button" aria-label="Okuma ayarı">Aa</button><i></i></div>
-        <div class="sure-bas"><p id="sure-arapca" lang="ar" dir="rtl"></p><h2 id="sure-adi"></h2><p id="sure-bilgi"></p><button id="sure-dinle" class="yumusak" type="button">Sureyi dinle</button></div>
+        <div class="sure-bas"><p id="sure-arapca" lang="ar" dir="rtl"></p><h2 id="sure-adi"></h2><p id="sure-bilgi"></p><button id="sure-dinle" class="yumusak" type="button">Sureyi dinle</button><div class="sec goster" role="group" aria-label="Arapçanın altında göster"><button type="button" data-d="mushaf">Mushaf</button><button type="button" data-d="okunus">Okunuş</button><button type="button" data-d="mealli">Meal</button></div></div>
         <p id="besmele" lang="ar" dir="rtl">بِسۡمِ ٱللَّهِ ٱلرَّحۡمَٰنِ ٱلرَّحِيمِ</p>
         <div id="ayetler"></div>
         <p id="meal-kaynak" class="kaynak" role="status"></p>
@@ -171,6 +174,7 @@
       <div id="ayet"></div>
       <div class="h"><span>Arka plan</span><select id="g-gorunum" aria-label="Arka plan"><option value="gok">Gökyüzü</option><option value="sade">Sade koyu</option></select></div>
       <div class="h"><span>Yazı boyutu</span><select id="g-yazi" aria-label="Yazı boyutu"><option value="">Normal</option><option value="buyuk">Büyük</option></select></div>
+      <div class="h"><span id="dil-ad">Dil <small lang="en">Language</small></span><select id="g-dil" aria-labelledby="dil-ad"><option value="tr" lang="tr">Türkçe</option><option value="en" lang="en">English</option></select></div>
       <div class="satirlar">
         <button type="button" id="kur"><svg class="ik" aria-hidden="true"><use href="#i-kur"/></svg><span>Ana ekrana ekle</span></button>
         <button type="button" id="paylas"><svg class="ik" aria-hidden="true"><use href="#i-paylas"/></svg><span>Arkadaşına gönder</span></button>
@@ -199,8 +203,13 @@
   <p>Vakitler bulunduğun yere göre hesaplanır.</p>
   <button id="konum" class="dugme" type="button">Konumumu kullan</button>
   <p id="konum-durum" role="status"></p>
-  <input id="il-ara" type="search" placeholder="İl ara" aria-label="İl ara" autocomplete="off">
+  <input id="il-ara" type="search" placeholder="İl ya da şehir ara" aria-label="İl ya da şehir ara" autocomplete="off">
   <ul id="iller"></ul>
+  <details id="yontem-kutu"><summary>Hesap yöntemi<small id="yontem-ozet"></small></summary>
+    <div class="h"><span>Yöntem</span><select id="yontem" aria-label="Hesap yöntemi"></select></div>
+    <div class="h"><span>İkindi vakti</span><select id="ikindi-mezhep" aria-label="İkindi vakti"><option value="">Standart</option><option value="1">Hanefi (geç)</option></select></div>
+    <p class="kucuk">Ülkeler farklı yöntemler kullanır. Camindeki takvime en yakın olanı seç.</p>
+  </details>
 </dialog>
 
 <dialog id="d-takvim" aria-labelledby="d-takvim-b">
@@ -210,7 +219,7 @@
   <details id="dini-sonra"><summary>Sonraki günler</summary><ul class="dini"></ul></details>
   <h3>30 günlük vakitler</h3>
   <div class="tablo"><table><thead></thead><tbody></tbody></table></div>
-  <p class="kucuk">Vakitler Diyanet yöntemiyle hesaplanır. Resmî takvimle arasında 1 ya da 2 dakika fark olabilir, imsak ve iftarda resmî takvimi esas al.</p>
+  <p class="kucuk">Dini günler Diyanet takvimindendir. Resmî vakitlerle arasında 1 ya da 2 dakika fark olabilir, imsak ve iftarda resmî takvimi esas al.</p>
 </dialog>
 
 <dialog id="d-hatirlat" aria-labelledby="d-hatirlat-b">
@@ -323,6 +332,7 @@
 </dialog>
 
 <dialog id="d-karsila" aria-labelledby="karsila-b">
+  <button id="karsila-dil" type="button"></button>
   <div class="karsila-gok" aria-hidden="true">
     <svg class="karsila-ay" viewBox="0 0 100 100"><path d="M71 14A42 42 0 1 0 88 66 35 35 0 1 1 71 14Z"/></svg>
     <svg class="karsila-cami" viewBox="0 0 600 150"><path id="karsila-siluet"/></svg>
@@ -352,7 +362,7 @@
   <p>Numan AK tarafından, herkes ücretsiz kullansın diye yapıldı. Reklam, üyelik, bağış ya da satış yok. Kaynak kodu herkese açık.</p>
   <h3>Bilmen iyi olur</h3>
   <ul class="madde">
-    <li>Vakitler Diyanet yöntemiyle telefonunda hesaplanır, resmî takvimle 1 ya da 2 dakika fark olabilir. İmsak ve iftarda resmî takvimi esas al.</li>
+    <li>Vakitler telefonunda hesaplanır, seçmediysen Diyanet yöntemi kullanılır. Resmî takvimle 1 ya da 2 dakika fark olabilir. İmsak ve iftarda resmî takvimi esas al.</li>
     <li>Sünnet metinleri kısa özettir, hadis kaynakları altında yazar. Uygulama fetva vermez. Dini bir sorun varsa hocana ya da Diyanet’in 190 numaralı hattına sor.</li>
     <li>Pusula metalden ve manyetik kılıftan etkilenir. Güneşe göre verilen yön daha güvenilirdir.</li>
   </ul>
@@ -360,16 +370,16 @@
   <ul class="madde">
     <li>Hesap açılmaz, reklam ve izleme kodu yoktur. Takip, kaza, zikir ve sünnet kayıtların cihazından çıkmaz.</li>
     <li>Bildirimleri açarsan bildirim adresin, yaklaşık konumun (1 km), saat dilimin, seçimlerin ve o gün kıldım dediğin vakitler Cloudflare’deki sunucuda tutulur. Bildirimleri kapatınca silinir.</li>
-    <li>Cami ararken konumun OpenStreetMap’in arama sunucusuna gider. Meal QuranEnc’ten, tefsir jsDelivr’dan, kıraat Islamic Network’ten indirilir. Bu siteler internet adresini görür.</li>
+    <li>Cami ararken konumun OpenStreetMap’in arama sunucusuna, şehir ararken yazdığın ad Open-Meteo’ya gider. Meal QuranEnc’ten, okunuş ve tefsir jsDelivr’dan, kıraat Islamic Network’ten indirilir. Bu siteler internet adresini görür.</li>
     <li>Sayfa GitHub Pages’te durur, GitHub ziyaretlerin teknik kaydını tutabilir.</li>
   </ul>
   <h3>Kaynaklar</h3>
-  <p>Kur’an metni: The Noble Quran Encyclopedia. Mealler: QuranEnc.com. Tefsir: Muhtasar. Kıraat: Mişari Raşid el Afasi. Ezan: Adam-synagda, Wikimedia Commons, CC0. Durum görselleri ve huzur sesleri Ufuk için bilgisayarda üretildi. Haritadaki camiler: © OpenStreetMap katkıda bulunanlar.</p>
+  <p>Kur’an metni: The Noble Quran Encyclopedia. Mealler: QuranEnc.com. Okunuş: quran-api, Kuran Database. Tefsirler: Muhtasar ve Sadi, tafsir_api. Kıraat: Mişari Raşid el Afasi. Ezan: Adam-synagda, Wikimedia Commons, CC0. Durum görselleri ve huzur sesleri Ufuk için bilgisayarda üretildi. Haritadaki camiler: © OpenStreetMap katkıda bulunanlar.</p>
   <div class="satirlar">
     <a href="https://github.com/numan-ak/ufuk/issues" target="_blank" rel="noopener"><svg class="ik" aria-hidden="true"><use href="#i-bilgi"/></svg><span>Hata bildir ya da öneri yaz</span></a>
     <a href="https://github.com/numan-ak/ufuk" target="_blank" rel="noopener"><svg class="ik" aria-hidden="true"><use href="#i-ileri"/></svg><span>Kaynak kodu</span></a>
   </div>
-  <p class="kucuk">Sürüm <span id="surum">3.4.0</span></p>
+  <p class="kucuk">Sürüm <span id="surum">3.6.0</span></p>
 </dialog>
 
 <dialog id="d-zikir" aria-labelledby="d-zikir-b">
@@ -387,15 +397,19 @@
 
 <dialog id="d-okuma" aria-labelledby="d-okuma-b">
   <form method="dialog"><h2 id="d-okuma-b" tabindex="-1" autofocus>Okuma ayarı</h2><button class="kapat">Kapat</button></form>
-  <div class="h"><span>Biçim</span><div class="sec" id="o-bicim" role="group" aria-label="Biçim"><button type="button" data-d="sayfa">Sayfa</button><button type="button" data-d="ayet">Mealli</button></div></div>
+  <h3>Arapçanın altında göster</h3>
+  <div class="sec goster" role="group" aria-label="Arapçanın altında göster"><button type="button" data-d="mushaf">Hiçbiri</button><button type="button" data-d="okunus">Okunuş</button><button type="button" data-d="mealli">Meal</button></div>
+  <p class="kucuk">İkisini birlikte açabilirsin. İkisi de kapalıyken mushaf sayfası görünür. Okunuş yardımcıdır, Arapça harflerin yerini tam tutmaz.</p>
   <div class="h"><span>Zemin</span><div class="sec" id="o-zemin" role="group" aria-label="Zemin"><button type="button" data-d="gece">Gece</button><button type="button" data-d="kagit">Kâğıt</button></div></div>
   <div class="h"><span>Yazı boyutu</span><div class="sec" role="group" aria-label="Yazı boyutu"><button id="kucult" type="button" aria-label="Yazıyı küçült">A</button><button id="buyut" type="button" aria-label="Yazıyı büyüt">A</button></div></div>
   <div class="h"><span>Meal</span><select id="meal-sec" aria-label="Meal seç"></select></div>
+  <div class="h"><span>Tefsir</span><select id="tefsir-sec" aria-label="Tefsir seç"></select></div>
 </dialog>
 
 <dialog id="d-ayet" aria-labelledby="d-ayet-b">
   <form method="dialog"><h2 id="d-ayet-b" tabindex="-1" autofocus></h2><button class="kapat">Kapat</button></form>
   <p id="ayet-metin" class="ayet-ar" lang="ar" dir="rtl"></p>
+  <p id="ayet-okunus" class="okunus"></p>
   <p id="ayet-meal"></p>
   <p id="ayet-kaynak" class="kaynak"></p>
   <div class="yan ayet-yan"><button id="ayet-kaydet" class="yumusak" type="button" aria-pressed="false">Kaydet</button><button id="ayet-durum" class="yumusak" type="button" disabled>Durum yap</button></div>

@@ -2,7 +2,7 @@
 // Her abonenin kendi nesnesi ve kendi alarmı var: alarm sıradaki bildirim anında uyanır, gönderir, yenisini kurar.
 import { DurableObject } from 'cloudflare:workers';
 import { siradaki, gerekli } from '../public/js/hatirlat.js';
-import { dogrula, kildiEkle, icerik, DENEME } from './ortak.js';
+import { dogrula, kildiEkle, icerik, deneme } from './ortak.js';
 import { anahtarUret, it } from './itme.js';
 
 const GEC = 5 * 60000;
@@ -43,7 +43,7 @@ export class Abone extends DurableObject {
     // Önce sıradakini kur: gönderirken bir şey ters giderse aynı bildirim ikinci kez gitmesin.
     const gec = simdi - b.an >= GEC;
     await this.kur(a, gec ? simdi : b.an);
-    if (!gec) await Promise.all(b.liste.filter(x => gerekli(x, a.kildi)).map(x => this.gonder(a, icerik(x))));
+    if (!gec) await Promise.all(b.liste.filter(x => gerekli(x, a.kildi)).map(x => this.gonder(a, icerik(x, a.tercih.dil))));
   }
   async abone(a) {
     a.kildi = (await this.ctx.storage.get('a'))?.kildi;
@@ -61,7 +61,7 @@ export class Abone extends DurableObject {
   }
   async deneme() {
     const a = await this.ctx.storage.get('a');
-    return a ? (await this.gonder(a, DENEME) ? 200 : 502) : 404;
+    return a ? (await this.gonder(a, deneme(a.tercih.dil)) ? 200 : 502) : 404;
   }
 }
 

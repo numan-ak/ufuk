@@ -14,7 +14,9 @@ Namaz vakitlerini gökyüzünden okuyan web uygulaması. Ücretsiz, reklamsız, 
 
 * **Vakit:** Güneşin o günkü yolu denizin üstünde doğuştan batışa çizilir, gökyüzü gerçek güneş yüksekliğine göre renk değiştirir, güneş sürüklenerek gün gezilir. "Takip" açılınca vakitler sade bir listede, kıldım ve bildirim düğmeleriyle görünür. Kandil, Ramazan ve bayram gecelerinde gökyüzüne mahya asılır.
 * **Ezan dalgası:** Ezanın 81 ili doğudan batıya dolaşmasını canlı gösterir.
-* **Kur'an:** Mushaf gibi kesintisiz sayfa ya da ayet ayet mealli okuma, gece ve kâğıt zemini. Arapça metin uygulamanın içinde. Ayete dokununca üç Türkçe mealden biri, kısa tefsir ve kıraat açılır. Cüz listesi, gerçek sayfa numaraları, kaldığın yer.
+* **İki dil:** Türkçe ve İngilizce. Dil tarayıcıdan seçilir, menüden değişir. Bildirimler, paylaşım kartları, meal, okunuş ve tefsir seçilen dilde gelir.
+* **Dünyanın her yeri:** Şehir arama ve on iki hesap yöntemi. İngilizcede o ülkede yaygın olan yöntem kendiliğinden seçilir.
+* **Kur'an:** Mushaf gibi kesintisiz sayfa ya da ayet ayet mealli okuma, gece ve kâğıt zemini. Arapça metin uygulamanın içinde. Ayetlerin altında okunuş ve meal ayrı ayrı açılır. Ayete dokununca okunuş, seçilen meal, seçilen tefsir ve kıraat gelir. Cüz listesi, gerçek sayfa numaraları, kaldığın yer.
 * **Zikir ve kıble:** Sayının çevresinde dönen halka tesbih, kendi zikrini ve hedefini ekleme, ekranı karartıp titreşimle çekme. Manyetik sapması düzeltilmiş pusula, pusula yoksa güneşe göre tarif.
 * **Namazı kaçırmama:** Vakit çıkmadan 30 dakika önce uyarır (süre değişir). "Kıldım" denen namaz için uyarmaz.
 * **Takip:** Son yedi günün namazları, kaza borcu, Ramazan imsakiyesi ve oruç işaretleme.
