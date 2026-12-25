@@ -123,10 +123,11 @@ export function zikirKur({ oku, yaz, ileti, sakin }) {
 
   /* Halka: üstteki işaretin altından her dokunuşta bir tane geçer. */
   const tuval = $('tesbih'), c = tuval.getContext('2d');
-  let W = 0, konum = 0, hiz = 0, kareVar = false;
+  let murekkep = '255,236,205', W = 0, konum = 0, hiz = 0, kareVar = false;
   function boyut() {
     const k = tuval.getBoundingClientRect(), p = Math.min(2, devicePixelRatio || 1);
     W = k.width; if (!W) return;
+    murekkep = getComputedStyle(tuval).getPropertyValue('--murekkep').trim() || murekkep;
     tuval.width = tuval.height = W * p; c.setTransform(p, 0, 0, p, 0, 0); ciz();
   }
   new ResizeObserver(() => { if (acik) boyut(); }).observe($('halka'));
@@ -140,7 +141,7 @@ export function zikirKur({ oku, yaz, ileti, sakin }) {
       g.addColorStop(0, 'rgba(242,184,97,0)'); g.addColorStop(.75, `rgba(242,184,97,${.2 * parla})`); g.addColorStop(1, 'rgba(242,184,97,0)');
       c.fillStyle = g; c.fillRect(0, 0, W, W);
     }
-    c.beginPath(); c.arc(M, M, Y, 0, 7); c.strokeStyle = 'rgba(255,236,205,.2)'; c.lineWidth = 1.5; c.stroke();
+    c.beginPath(); c.arc(M, M, Y, 0, 7); c.strokeStyle = `rgba(${murekkep},.2)`; c.lineWidth = 1.5; c.stroke();
     const tur = Math.floor(Math.max(0, konum - .001) / B) * B;
     for (let i = 0; i < B; i++) {
       const a = (i - konum + .5) / B * Math.PI * 2 - Math.PI / 2, x = M + Math.cos(a) * Y, y = M + Math.sin(a) * Y;
@@ -149,14 +150,14 @@ export function zikirKur({ oku, yaz, ileti, sakin }) {
         c.save(); c.translate(x, y); c.rotate(a + Math.PI / 2); c.fillStyle = '#d9c39a'; c.beginPath(); c.ellipse(-r * 1.15, 0, 2.2, r * .95, 0, 0, 7); c.fill(); c.restore();
       }
       c.beginPath(); c.arc(x, y, r, 0, 7);
-      c.fillStyle = 'rgba(255,240,215,.09)'; c.fill(); c.strokeStyle = 'rgba(255,236,205,.34)'; c.lineWidth = 1.2; c.stroke();
+      c.fillStyle = `rgba(${murekkep},.09)`; c.fill(); c.strokeStyle = `rgba(${murekkep},.34)`; c.lineWidth = 1.2; c.stroke();
       if (dolu > 0) {
         const g = c.createRadialGradient(x - r * .3, y - r * .35, r * .1, x, y, r);
         g.addColorStop(0, '#edbd78'); g.addColorStop(.55, '#c98638'); g.addColorStop(1, '#84501d');
         c.globalAlpha = dolu; c.fillStyle = g; c.beginPath(); c.arc(x, y, r * (.6 + .4 * dolu), 0, 7); c.fill(); c.globalAlpha = 1;
       }
     }
-    c.fillStyle = 'rgba(255,236,205,.8)'; c.beginPath(); c.moveTo(M, M - Y + r + 5); c.lineTo(M - 5, M - Y + r + 13); c.lineTo(M + 5, M - Y + r + 13); c.fill();
+    c.fillStyle = `rgba(${murekkep},.8)`; c.beginPath(); c.moveTo(M, M - Y + r + 5); c.lineTo(M - 5, M - Y + r + 13); c.lineTo(M + 5, M - Y + r + 13); c.fill();
   }
   function kare() {
     kareVar = false;

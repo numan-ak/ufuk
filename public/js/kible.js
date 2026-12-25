@@ -27,17 +27,17 @@ export function kibleKur({ al, isik, oku, yaz }) {
   let cizgi = '';
   for (let a = 0; a < 360; a += 5) {
     const ana = a % 90 === 0, r = a % 30 === 0 ? 132 : 138;
-    if (!ana) cizgi += `<line x1="0" y1="-146" x2="0" y2="-${r}" transform="rotate(${a})" stroke="#fff" stroke-opacity="${a % 30 ? .45 : .85}" stroke-width="1.5"/>`;
+    if (!ana) cizgi += `<line x1="0" y1="-146" x2="0" y2="-${r}" transform="rotate(${a})" stroke="currentColor" stroke-opacity="${a % 30 ? .45 : .85}" stroke-width="1.5"/>`;
   }
   kutu.innerHTML = `<svg viewBox="-170 -176 340 346" xmlns="${NS}" role="img" aria-label="${T('Kıble yönünü gösteren pusula', 'Compass showing the qibla')}">
-    <circle class="hale" r="158" fill="none" stroke="#f2b861" stroke-width="10"/>
-    <circle class="cember" r="150" fill="rgba(4,10,34,.42)" stroke="#fff" stroke-opacity=".7" stroke-width="1.5"/>
+    <circle class="hale vc" r="158" fill="none" stroke-width="10"/>
+    <circle class="cember" r="150" stroke="currentColor" stroke-opacity=".7" stroke-width="1.5"/>
     <g id="kadran">${cizgi}
-      ${[[T('K', 'N'), 0], [T('D', 'E'), 90], [T('G', 'S'), 180], [T('B', 'W'), 270]].map(([h, a]) => `<g transform="rotate(${a}) translate(0 -134)"><text class="yonharf" text-anchor="middle" dominant-baseline="central" fill="#fff" font-size="19" font-weight="600">${h}</text></g>`).join('')}
-      <g id="k-gunes"><circle cx="0" cy="-104" r="10" fill="#fff6df"/><circle cx="0" cy="-104" r="17" fill="#fff6df" fill-opacity=".22"/></g>
-      <g id="k-kabe"><path d="M0 -22V-78" stroke="#f2b861" stroke-width="3" stroke-linecap="round"/><rect x="-15" y="-112" width="30" height="30" rx="2" fill="#0b0d14" stroke="#f2b861" stroke-width="2"/><path d="M-15 -103H15" stroke="#f2b861" stroke-width="3"/></g>
+      ${[[T('K', 'N'), 0], [T('D', 'E'), 90], [T('G', 'S'), 180], [T('B', 'W'), 270]].map(([h, a]) => `<g transform="rotate(${a}) translate(0 -134)"><text class="yonharf" text-anchor="middle" dominant-baseline="central" fill="currentColor" font-size="19" font-weight="600">${h}</text></g>`).join('')}
+      <g id="k-gunes"><circle cx="0" cy="-104" r="10" class="gd"/><circle cx="0" cy="-104" r="17" fill-opacity=".22" class="gd"/></g>
+      <g id="k-kabe"><path d="M0 -22V-78" stroke-width="3" stroke-linecap="round" class="vc"/><rect x="-15" y="-112" width="30" height="30" rx="2" fill="#0b0d14" stroke-width="2" class="vc"/><path d="M-15 -103H15" stroke-width="3" class="vc"/></g>
     </g>
-    <path class="ibre" d="M0 -172 l9 16 h-18z" fill="#fff"/><circle r="5" fill="#fff"/></svg>`;
+    <path class="ibre" d="M0 -172 l9 16 h-18z" fill="currentColor"/><circle r="5" fill="currentColor"/></svg>`;
   const kadran = kutu.querySelector('#kadran');
   let yon = null, gosterilen = 0, sapma = null, sapmaYer = '', acik = false, hizali = false, dinliyor = false, zayif = false;
   let duzeltme = 0, duzeltmeAn = 0, gore = null, farklar = [], sonTitresim = 0, ses = null, kalan = null, tikSayac = null, sonYon = 0, sonHareket = 0;

@@ -371,6 +371,6 @@ export function kuranKur({ $, el, oku, yaz, ileti, bugun, ramazan, durum }) {
   gorunum();
   return {
     ac() { if (acik) document.body.dataset.okuma = ''; else listeYaz().catch(() => ileti(T('Sure listesi yüklenemedi.', 'Could not load the surah list.'))); },
-    sus, kapat() { sus(); delete document.body.dataset.okuma; }, sureAc, async ayetGoster(no, n) { await sureAc(no, n); if (acik === no) ayetAc(Math.min(n, metin.length)); }
+    zeminSec(z) { d.zemin = z; yaz('kuran', d); gorunum(); }, sus, kapat() { sus(); delete document.body.dataset.okuma; }, sureAc, async ayetGoster(no, n) { await sureAc(no, n); if (acik === no) ayetAc(Math.min(n, metin.length)); }
   };
 }

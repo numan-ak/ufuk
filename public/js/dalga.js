@@ -36,10 +36,11 @@ export function dalgaCumlesi(simdi, yer) {
 
 export function dalgaKur({ $, al, sakin }) {
   const t = $('dalga-tuval'), c = t.getContext('2d');
-  let kare = null, bekle = null, oyun = null, W = 0, H = 0;
+  let kare = null, bekle = null, oyun = null, W = 0, H = 0, bos = '255,255,255', vurgu = '#f2b861', yazi = '#fff';
   const x = lng => (lng - 25.6) / (45.2 - 25.6), y = lat => (42.4 - lat) / (42.4 - 35.7);
   function boyut() {
     const p = Math.min(2, devicePixelRatio || 1);
+    const g = getComputedStyle(t), al_ = (a, v) => g.getPropertyValue(a).trim() || v; bos = al_('--murekkep', bos); vurgu = al_('--amber', vurgu); yazi = al_('--yazi', yazi);
     W = t.clientWidth; H = t.clientHeight; t.width = W * p; t.height = H * p; c.setTransform(p, 0, 0, p, 0, 0);
   }
   function ciz(an) {
@@ -49,11 +50,11 @@ export function dalgaKur({ $, al, sakin }) {
       const X = m + x(il.lng) * (W - 2 * m), Y = m + y(il.lat) * (H - 2 * m), f = an - w.an[i], ben = (yer.ad.startsWith(il.ad) || (yer.ad === 'Istanbul' && il.ad === 'İstanbul') || yer.ad === `Near ${il.ad}`);
       if (f >= 0) {
         const taze = Math.max(0, 1 - f / 420000);
-        if (taze > 0) { c.fillStyle = `rgba(255,214,150,${.28 * taze})`; c.beginPath(); c.arc(X, Y, 6 + 22 * (1 - taze), 0, 7); c.fill(); }
-        c.fillStyle = '#f2b861';
-      } else c.fillStyle = 'rgba(255,255,255,.34)';
+        if (taze > 0) { c.globalAlpha = .28 * taze; c.fillStyle = vurgu; c.beginPath(); c.arc(X, Y, 6 + 22 * (1 - taze), 0, 7); c.fill(); c.globalAlpha = 1; }
+        c.fillStyle = vurgu;
+      } else c.fillStyle = `rgba(${bos},.34)`;
       c.beginPath(); c.arc(X, Y, ben ? 6 : f >= 0 ? 4.2 : 3, 0, 7); c.fill();
-      if (ben) { c.strokeStyle = '#fff'; c.lineWidth = 2; c.beginPath(); c.arc(X, Y, 10, 0, 7); c.stroke(); }
+      if (ben) { c.strokeStyle = yazi; c.lineWidth = 2; c.beginPath(); c.arc(X, Y, 10, 0, 7); c.stroke(); }
     });
     const n = w.an.filter(a => a <= an).length, son = w.an.reduce((e, a, i) => (a <= an && (e < 0 || a > w.an[e]) ? i : e), -1);
     $('dalga-saat').textContent = saat(an, TZ);

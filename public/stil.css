@@ -3,7 +3,7 @@
 @font-face{font-family:Ayet;src:url(fonts/ayet.woff2) format("woff2");font-display:swap}
 @font-face{font-family:Arapca;src:url(fonts/arapca.woff2) format("woff2");font-display:swap}
 /* Düğme renkleri: gündüz ılık krem, güneş batınca kendiliğinden kısılan kehribar */
-:root{--deniz:#0a1130;--amber:#f2b861;--yazi:#fff;--soluk:rgba(255,255,255,.8);--cizgi:rgba(255,255,255,.2);--dolu:#efe2c8;--dolu-yazi:#2a2010;--yumusak:rgba(255,255,255,.13);--ac:#d9a55a;--zeytin:#b7c48a;--panel:rgba(18,25,54,.97);--liste:rgba(11,20,54,.88);--kenar:clamp(20px,5vw,56px);--nav:66px;--alt:env(safe-area-inset-bottom,0px)}
+:root{--gunes:#fff6df;--kadran:rgba(4,10,34,.42);--murekkep:255,236,205;--sinir:rgba(255,255,255,.62);--deniz:#0a1130;--amber:#f2b861;--yazi:#fff;--soluk:rgba(255,255,255,.8);--cizgi:rgba(255,255,255,.2);--dolu:#efe2c8;--dolu-yazi:#2a2010;--yumusak:rgba(255,255,255,.13);--ac:#d9a55a;--zeytin:#b7c48a;--panel:rgba(18,25,54,.97);--liste:rgba(11,20,54,.88);--kenar:clamp(20px,5vw,56px);--nav:66px;--alt:env(safe-area-inset-bottom,0px)}
 [data-gece]{--yazi:#ece5d6;--soluk:rgba(236,229,214,.72);--cizgi:rgba(236,229,214,.15);--dolu:#3d3427;--dolu-yazi:#f6d59c;--yumusak:rgba(236,229,214,.1);--ac:#8d6a35;--amber:#e6b26a;--zeytin:#a3b07a}
 *{box-sizing:border-box;margin:0}
 html,body{height:100%;overflow:hidden;background:var(--deniz);overscroll-behavior:none}
@@ -93,7 +93,7 @@ section{height:100%;min-height:0}
 .kil:disabled .ik{border-style:dotted;opacity:.6}
 .kil span{display:none}
 .kil[aria-pressed=true] .ik{background:#efe2c8;border-color:#efe2c8;stroke:#2a2010}
-[data-gece] .kil[aria-pressed=true] .ik{background:#c9b48b;border-color:#c9b48b}
+[data-gece]:not([data-aydin]) .kil[aria-pressed=true] .ik{background:#c9b48b;border-color:#c9b48b}
 [data-simdi] .kil[aria-pressed=false]{align-self:center;height:38px;border-radius:19px;background:var(--dolu);color:var(--dolu-yazi);font-weight:600;font-size:15px}
 [data-simdi] .kil[aria-pressed=false] .ik{display:none}
 [data-simdi] .kil[aria-pressed=false] span{display:inline}
@@ -120,6 +120,7 @@ nav button[aria-current]{color:var(--amber);font-weight:600}
 #pusula{min-height:0;display:grid;grid-template:minmax(0,1fr)/minmax(0,1fr);place-items:center;padding:8px}
 #pusula svg{width:100%;height:100%;max-width:420px;max-height:420px;min-height:0;overflow:visible}
 #kadran{transition:none}
+.vc{stroke:var(--amber)}.gd{fill:var(--gunes)}.cember{fill:var(--kadran)}
 .hale{opacity:0;transition:opacity .35s}
 .hizali .hale{opacity:1}
 .kible-ayak{padding:0 var(--kenar) 16px;font-size:16px;min-height:76px}
@@ -206,8 +207,8 @@ summary::-webkit-details-marker{display:none}
 summary::after{content:"";width:9px;height:9px;border:solid currentColor;border-width:0 1.8px 1.8px 0;transform:rotate(45deg);margin-right:6px}
 [open]>summary::after{transform:rotate(-135deg)}
 .anahtar{display:grid;justify-items:end;gap:4px;cursor:pointer;padding:4px 0 10px 10px}
-.anahtar input{appearance:none;width:46px;height:28px;border-radius:14px;border:1.5px solid rgba(255,255,255,.65);position:relative;cursor:pointer;margin:0}
-.anahtar input::after{content:"";position:absolute;top:4px;left:4px;width:17px;height:17px;border-radius:50%;background:#fff;transition:transform .2s}
+.anahtar input{appearance:none;width:46px;height:28px;border-radius:14px;border:1.5px solid var(--sinir);position:relative;cursor:pointer;margin:0}
+.anahtar input::after{content:"";position:absolute;top:4px;left:4px;width:17px;height:17px;border-radius:50%;background:var(--dugme-ic,#fff);transition:transform .2s}
 .anahtar input:checked{background:var(--ac);border-color:var(--ac)}
 .anahtar input:checked::after{transform:translateX(18px);background:#fff3dc}
 
@@ -347,7 +348,7 @@ input::placeholder{color:var(--soluk)}
 .hs b{font-weight:400;font-size:13px;color:var(--soluk);text-align:center}
 .hs b:last-child{color:var(--yazi);font-weight:600}
 .hs button{height:44px;display:grid;place-items:center}
-.hs button::after{content:"";width:24px;height:24px;border-radius:50%;border:1.6px solid rgba(255,255,255,.6)}
+.hs button::after{content:"";width:24px;height:24px;border-radius:50%;border:1.6px solid var(--sinir)}
 .hs button:disabled::after{border-style:dotted;opacity:.45}
 .hs [aria-pressed=true]::after{background:var(--amber);border-color:var(--amber)}
 #dun{margin-top:12px}
@@ -360,7 +361,7 @@ input::placeholder{color:var(--soluk)}
 .sec button{flex:1;min-height:40px;min-width:62px;padding:0 15px;border-radius:20px;color:var(--soluk);font-weight:600}
 .sec button[aria-pressed=true]{background:var(--dolu);color:var(--dolu-yazi)}
 .sec button:disabled{opacity:.35}
-input[type=number]{width:88px;height:44px;border-radius:10px;border:1.5px solid rgba(255,255,255,.4);background:transparent;padding:0 10px;font-size:17px;text-align:right}
+input[type=number]{width:88px;height:44px;border-radius:10px;border:1.5px solid var(--sinir);background:transparent;padding:0 10px;font-size:17px;text-align:right}
 input[type=number]::-webkit-inner-spin-button{display:none}
 input[type=number]{appearance:textfield;-moz-appearance:textfield}
 #imsakiye :is(th,td):nth-child(2){text-align:left}
@@ -523,3 +524,38 @@ dialog .goster{margin-top:8px}
 .sec.goster button{flex:1 1 auto;padding:0 12px}
 #sure-arapca{margin-bottom:10px}
 .ayet-alet:has(#ayet-tefsir-ac[hidden]) #ayet-dinle{grid-column:span 2}
+
+/* Açık temalar. Sabah: aydınlık gökyüzü. Çini: beyaz zemin, kobalt yazı, mercan kırmızısı. */
+[data-arka=sabah]{--yazi:#142b43;--soluk:#3a5068;--cizgi:rgba(24,50,77,.17);--amber:#8f3b06;--dolu:#1f4669;--dolu-yazi:#fff;--yumusak:rgba(24,50,77,.085);--ac:#c2601a;--zeytin:#b9c98c;--panel:#f4f8fa;--liste:rgba(240,246,249,.94);--deniz:#e6eff4;--gunes:#f0992e;--kadran:rgba(255,255,255,.55);--murekkep:24,50,77;--sinir:rgba(24,50,77,.58)}
+[data-arka=cini]{--yazi:#17357e;--soluk:#4a5f92;--cizgi:rgba(23,53,126,.17);--amber:#b0291b;--dolu:#17357e;--dolu-yazi:#fff;--yumusak:rgba(23,53,126,.075);--ac:#0e7f86;--zeytin:#8fd0c9;--panel:#fff;--liste:rgba(255,255,255,.95);--deniz:#f1f7f7;--gunes:#cf4030;--kadran:#fff;--murekkep:23,53,126;--sinir:rgba(23,53,126,.58)}
+html[data-aydin]{color-scheme:light}
+[data-aydin] .anahtar input:not(:checked)::after{background:var(--sinir)}
+[data-aydin] .anahtar input:checked::after{background:#fff}
+[data-aydin] .kil[aria-pressed=true] .ik{background:var(--dolu);border-color:var(--dolu);stroke:#fff}
+[data-aydin] #gunes{background:var(--gunes);box-shadow:0 0 0 4px var(--liste)}
+[data-aydin] #gun[data-acik]{box-shadow:0 -1px 0 var(--cizgi)}
+[data-aydin] dialog::backdrop{background:rgba(14,28,52,.42)}
+[data-aydin] #kaldigin small{opacity:.9}
+[data-aydin] #dal .damar{stroke:rgba(255,255,255,.55)}
+@media (min-width:900px){[data-aydin] #gun[data-acik]{background:rgba(255,255,255,.62);box-shadow:-1px 0 0 var(--cizgi)}}
+/* Karşılama ve karanlık zikir her temada kendi gecesinde kalır */
+:is(#d-karsila,#karanlik){--yazi:#fff;--soluk:rgba(255,255,255,.8);--cizgi:rgba(255,255,255,.2);--yumusak:rgba(255,255,255,.13);--amber:#f2b861;color:var(--yazi)}
+/* iPhone uygulamada saat ve pil hep beyaz yazılır: açık zeminde arkasına koyu bir şerit gelir */
+[data-ios][data-aydin] body::before,[data-ios] body[data-okuma][data-zemin=kagit]::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);background:#17304c;z-index:8}
+
+/* Kurulum satırı menüde öne çıkar, uygulama olarak açılınca kaybolur */
+#kur{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;min-height:52px;margin-top:12px;border-radius:26px;background:var(--dolu);color:var(--dolu-yazi);font-weight:600;font-size:16px}
+#kur .ik{width:21px;height:21px}
+
+/* Tema seçimi */
+.tema-kutu{border-top:1px solid var(--cizgi);padding:14px 0 16px}
+#g-tema{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-top:10px}
+#g-tema button{display:grid;gap:8px;justify-items:center;font-size:14px;color:var(--soluk);min-width:0}
+#g-tema i{position:relative;width:100%;height:74px;border-radius:14px;overflow:hidden;background:var(--b);box-shadow:inset 0 0 0 1px var(--cizgi)}
+#g-tema i::after{content:"";position:absolute;left:50%;top:24px;width:18px;height:18px;margin-left:-9px;border-radius:50%;background:var(--g)}
+#g-tema [aria-pressed=true]{color:var(--yazi);font-weight:600}
+#g-tema [aria-pressed=true] i{box-shadow:0 0 0 2px var(--deniz),0 0 0 4.5px var(--amber)}
+[data-tema=gok]{--b:linear-gradient(#27457f,#8d7196 45%,#f3a66c 66%,#2d3560 66%,#131a40);--g:#fff3d6}
+[data-tema=sade]{--b:linear-gradient(#171b22,#1c2129 66%,#101317 66%);--g:#d9a55a}
+[data-tema=sabah]{--b:linear-gradient(#c3d9ea,#dfe9f0 40%,#fae6d0 66%,#b4d0df 66%,#e6eff4);--g:#f0992e}
+[data-tema=cini]{--b:linear-gradient(#fff 66%,#17357e 66%,#17357e 69%,#bfe2df 69%);--g:#cf4030}

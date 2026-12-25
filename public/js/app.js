@@ -758,12 +758,19 @@ function mahyaBul(an) {
 $('g-dil').value = EN ? 'en' : 'tr'; $('g-dil').onchange = e => dilDegis(e.target.value);
 function gorunumUygula() {
   document.documentElement.dataset.arka = gorunum.arka; document.documentElement.dataset.yazi = gorunum.yazi;
-  $('g-gorunum').value = gorunum.arka; $('g-yazi').value = gorunum.yazi;
-  sahne.s.sade = gorunum.arka === 'sade'; sahne.yenile();
+  const acik = gorunum.arka === 'sabah' || gorunum.arka === 'cini';
+  document.documentElement.toggleAttribute('data-aydin', acik);
+  document.documentElement.toggleAttribute('data-ios', !!navigator.standalone);
+  document.querySelector('meta[name=theme-color]').content = { gok: '#0b1030', sade: '#14171d', sabah: '#c3d9ea', cini: '#f8fafb' }[gorunum.arka];
+  for (const b of $('g-tema').children) b.setAttribute('aria-pressed', b.dataset.tema === gorunum.arka);
+  $('g-yazi').value = gorunum.yazi;
+  sahne.s.tema = gorunum.arka; sahne.yenile();
 }
-for (const [id, ad] of [['g-gorunum', 'arka'], ['g-yazi', 'yazi']]) $(id).onchange = e => { gorunum[ad] = e.target.value; yaz('gorunum', gorunum); gorunumUygula(); yerles(); };
+$('g-yazi').onchange = e => { gorunum.yazi = e.target.value; yaz('gorunum', gorunum); gorunumUygula(); yerles(); };
+for (const b of $('g-tema').children) b.onclick = () => { gorunum.arka = b.dataset.tema; yaz('gorunum', gorunum); gorunumUygula(); kuran.zeminSec(document.documentElement.hasAttribute('data-aydin') ? 'kagit' : 'gece'); yerles(); };
 
 /* Başlangıç */
+if (!['gok', 'sade', 'sabah', 'cini'].includes(gorunum.arka)) gorunum.arka = 'gok';
 gorunumUygula(); listeUygula(); gunuKur(); vakitYaz(); notYaz();
 // Paylaşılan bağlantılar: ?ayet=2:153, ?ac=cuma, #sunnet
 const gelen = new URLSearchParams(location.search), gelenAyet = /^(\d{1,3}):(\d{1,3})$/.exec(gelen.get('ayet') || ''), ezanla = location.hash === '#ezan', ilkSekme = SEKMELER.includes(location.hash.slice(1)) ? location.hash.slice(1) : 'vakit';
@@ -780,7 +787,7 @@ if (gorunum.ekran) ekranTut();
 daha.bekleyenler().then(() => { vakitYaz(); kur(); ezanBak(ezanla); });
 if (gorunum.ezanlar.length && yer) setTimeout(() => sesAl('ezan'), 8000);
 fetch(TABAN + 'api/anahtar').then(r => { sunucuVar = r.ok; }, () => { sunucuVar = false; });
-setInterval(() => { if (document.hidden) return; notYaz(); kible.yenile(); if (sekme === 'vakit') seritYaz(); if (sakin || gorunum.arka === 'sade') sahne.yenile(); }, 30000);
+setInterval(() => { if (document.hidden) return; notYaz(); kible.yenile(); if (sekme === 'vakit') seritYaz(); if (sakin || gorunum.arka !== 'gok') sahne.yenile(); }, 30000);
 document.addEventListener('visibilitychange', () => { if (!document.hidden) { vakitYaz(); notYaz(); if (sekme === 'sunnet') sunnet.ac(); if (sekme === 'daha') daha.ac(); daha.bekleyenler().then(vakitYaz); kur(); ezanBak(); } });
 /* İlk açılış: önce yer, sonra bildirim sorusu */
 function ilkAcilis() { try {

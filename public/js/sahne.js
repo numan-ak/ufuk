@@ -14,8 +14,24 @@ const RENK = [
   [40, '165296', '2b70ab', '98c6e2', '16517f', '0c2d52'],
   [90, '11498c', '2569a9', '8dbfe0', '124d7c', '0a2b50']
 ].map(([a, ...r]) => [a, ...r.map(h => [0, 2, 4].map(i => parseInt(h.slice(i, i + 2), 16)))]);
-// Sade görünüm: günün her saatinde aynı, sıcak ve düşük parlaklıklı renkler.
-const SADE = ['14171d', '171b22', '1c2129', '12151a', '101317'].map(h => [0, 2, 4].map(i => parseInt(h.slice(i, i + 2), 16)));
+// Rengi günün her saatinde aynı kalan temalar. renk: gök üstü, ortası, ufuk, deniz üstü, altı; cizgi: yay ve yazı mürekkebi.
+const KOYU = { cizgi: '255,255,255', vurgu: '#f2b861', gunes: '#fff6df', hale: '255,226,170', isilti: '255,190,110' };
+const TEMA = {
+  sade: { ...KOYU, renk: ['14171d', '171b22', '1c2129', '12151a', '101317'] },
+  sabah: { acik: true, renk: ['c3d9ea', 'dfe9f0', 'fae6d0', 'c3dae6', 'e6eff4'], cizgi: '24,50,77', vurgu: '#8f3b06', gunes: '#f0992e', hale: '247,178,84', isilti: '255,178,96' },
+  cini: { acik: true, renk: ['f8fafb', 'f8fafb', 'f2f7f7', 'cfe8e6', 'f1f7f7'], cizgi: '23,53,126', vurgu: '#b0291b', gunes: '#cf4030', hale: '255,205,190', isilti: '255,255,255', desen: true }
+};
+for (const t of Object.values(TEMA)) t.renk = t.renk.map(h => [0, 2, 4].map(i => parseInt(h.slice(i, i + 2), 16)));
+/* Çini temasında deniz, sekiz köşeli yıldızlarla örülü ince çizgili bir duvardır. */
+function desenCiz(c, x0, y0, W, H, renk) {
+  const B = 44, r = B * .5, k = r * .707;
+  c.save(); c.beginPath(); c.rect(x0, y0, W, H); c.clip(); c.strokeStyle = renk; c.lineWidth = 1; c.beginPath();
+  for (let y = y0 + r; y < y0 + H + B; y += B) for (let x = x0 + (W % B) / 2 - r; x < x0 + W + B; x += B) {
+    c.moveTo(x - k, y - k); c.lineTo(x + k, y - k); c.lineTo(x + k, y + k); c.lineTo(x - k, y + k); c.closePath();
+    c.moveTo(x, y - r); c.lineTo(x + r, y); c.lineTo(x, y + r); c.lineTo(x - r, y); c.closePath();
+  }
+  c.stroke(); c.restore();
+}
 const css = c => `rgb(${c.map(Math.round).join(',')})`;
 function renkler(y) {
   let i = RENK.findIndex(r => r[0] >= y);
@@ -68,7 +84,7 @@ function mahyaNokta(yazi, W) {
 export function sahneKur(tuval, { sakin: sakinIstek }) {
   const c = tuval.getContext('2d');
   let W = 0, H = 0, d = 1;
-  const s = { yer: null, an: Date.now(), simdi: Date.now(), sade: false, mahya: null, vakitler: [], ufuk: 0, ufukHedef: 0, egri: 1, egriHedef: 1, gokUst: 0, denizAlt: 0, secili: null, isik: 0, isikHedef: 0, koyu: 0, koyuHedef: 0 };
+  const s = { yer: null, an: Date.now(), simdi: Date.now(), tema: 'gok', mahya: null, vakitler: [], ufuk: 0, ufukHedef: 0, egri: 1, egriHedef: 1, gokUst: 0, denizAlt: 0, secili: null, isik: 0, isikHedef: 0, koyu: 0, koyuHedef: 0 };
   let temel = '';
 
   function boyut() {
@@ -102,9 +118,10 @@ export function sahneKur(tuval, { sakin: sakinIstek }) {
     s.bas = gunBasi(v.length ? v[2].an : s.an, s.yer.tz);
     s.x0 = dar && v.length ? v[0].an - 50 * 60000 : s.bas; s.xBoy = dar && v.length ? v[5].an + 50 * 60000 - s.x0 : GUN;
     const g = gunes(s.an, s.yer.lat, s.yer.lng);
-    const [ust, orta, ufukHam, dUst, dAlt] = s.sade ? SADE : renkler(g.yukseklik);
+    const sabit = TEMA[s.tema], sade = !!sabit, acik = !!sabit?.acik, z = sabit || KOYU;
+    const [ust, orta, ufukHam, dUst, dAlt] = sade ? sabit.renk : renkler(g.yukseklik);
     const ufukR = ufukHam.map((v, i) => v + (orta[i] - v) * s.koyu * .85);
-    const sakin = sakinIstek || s.sade;
+    const sakin = sakinIstek || sade;
     const u = s.ufuk;
     s.gokOda = Math.max(60, Math.min(u - s.gokUst - 24, dar ? W * .52 : 1e4));
     s.denizOda = Math.max(40, s.denizAlt - u - 14);
@@ -115,14 +132,14 @@ export function sahneKur(tuval, { sakin: sakinIstek }) {
     }
     s.tepe = dar ? s.enUst : 1; s.dip = dar ? s.enAlt : 1;
     const yeni = css(dUst);
-    if (yeni !== temel) { temel = yeni; document.documentElement.style.setProperty('--deniz', css(dAlt)); }
+    if (yeni + s.tema !== temel) { temel = yeni + s.tema; document.documentElement.style.setProperty('--deniz', css(dAlt)); }
 
     let gr = c.createLinearGradient(0, 0, 0, u);
     gr.addColorStop(0, css(ust)); gr.addColorStop(.58, css(orta)); gr.addColorStop(1, css(ufukR));
     c.fillStyle = gr; c.fillRect(0, 0, W, u + 1);
 
     const gece = Math.min(1, Math.max(0, (-g.yukseklik - 6) / 10));
-    if (gece > 0 && !s.sade) {
+    if (gece > 0 && !sade) {
       c.fillStyle = '#fff';
       for (const [x, y, r, f] of YILDIZ) {
         c.globalAlpha = gece * (.35 + .5 * f) * (1 - y * .7) * (sakin ? 1 : .8 + .2 * Math.sin(ms / 2200 + f * 40));
@@ -145,16 +162,16 @@ export function sahneKur(tuval, { sakin: sakinIstek }) {
 
     const gx = s.egri > .02 ? xOf(s.an >= s.bas + GUN ? s.an - GUN : s.an) : W * .5, gy = yOf(g.yukseklik), dogdu = g.yukseklik > -.8;
     // Ufuk parıltısı
-    const yakin = s.sade ? s.isik * .5 : Math.exp(-((g.yukseklik + 1) ** 2) / 90) * (1 - s.koyu * .7) + s.isik * .6;
+    const yakin = s.tema === 'sade' || sabit?.desen ? s.isik * .5 : Math.exp(-((g.yukseklik + 1) ** 2) / 90) * (1 - s.koyu * .7) + s.isik * .6;
     if (yakin > .02) {
       const gl = c.createRadialGradient(gx, u, 0, gx, u, Math.max(W * .6, 260));
-      gl.addColorStop(0, `rgba(255,190,110,${Math.min(.6, .45 * yakin)})`); gl.addColorStop(1, 'rgba(255,170,100,0)');
+      gl.addColorStop(0, `rgba(${z.isilti},${Math.min(.6, .45 * yakin)})`); gl.addColorStop(1, `rgba(${z.isilti},0)`);
       c.fillStyle = gl; c.fillRect(0, 0, W, u);
     }
-    if (dogdu && s.egri > .02 && !s.sade) {
+    if (dogdu && s.egri > .02 && s.tema !== 'sade') {
       c.globalAlpha = s.egri;
       const h = c.createRadialGradient(gx, gy, 0, gx, gy, 90);
-      h.addColorStop(0, 'rgba(255,240,205,.5)'); h.addColorStop(.25, 'rgba(255,226,170,.2)'); h.addColorStop(1, 'rgba(255,220,160,0)');
+      h.addColorStop(0, acik ? `rgba(${z.hale},.38)` : 'rgba(255,240,205,.5)'); h.addColorStop(.25, `rgba(${z.hale},.2)`); h.addColorStop(1, `rgba(${z.hale},0)`);
       c.fillStyle = h; c.fillRect(gx - 90, gy - 90, 180, 180);
       c.globalAlpha = 1;
     }
@@ -165,16 +182,16 @@ export function sahneKur(tuval, { sakin: sakinIstek }) {
         const X = xOf(an), Y = yOf(y);
         i ? c.lineTo(X, Y) : c.moveTo(X, Y);
       }
-      c.strokeStyle = alttan ? `rgba(255,255,255,${.3 - .08 * gece})` : `rgba(255,255,255,${.62 - .3 * gece})`;
+      c.strokeStyle = alttan ? `rgba(${z.cizgi},${acik ? .4 : .3 - .08 * gece})` : `rgba(${z.cizgi},${acik ? .7 : .62 - .3 * gece})`;
       c.lineWidth = 1.5; c.setLineDash(alttan ? [2, 6] : []); c.stroke(); c.setLineDash([]);
     };
-    const mahyali = s.mahya && !s.sade ? gece : 0; // mahya asılıyken gündüz yayı geri çekilir
+    const mahyali = s.mahya && !sade ? gece : 0; // mahya asılıyken gündüz yayı geri çekilir
     c.globalAlpha = s.egri * (1 - mahyali); c.save(); c.beginPath(); c.rect(0, 0, W, u); c.clip(); cizgi(false);
-    if (dogdu) { c.fillStyle = '#fff6df'; c.beginPath(); c.arc(gx, gy, dar ? 17 : 15, 0, 7); c.fill(); }
+    if (dogdu) { c.fillStyle = z.gunes; c.beginPath(); c.arc(gx, gy, dar ? 17 : 15, 0, 7); c.fill(); }
     c.restore(); c.globalAlpha = 1;
 
     // Diğer bölümlerde yazı okunsun diye gök koyulaşır.
-    if (s.koyu > .02 && !s.sade) {
+    if (s.koyu > .02 && !sade) {
       gr = c.createLinearGradient(0, 0, 0, u);
       gr.addColorStop(0, `rgba(5,11,38,${.38 * s.koyu})`); gr.addColorStop(1, `rgba(5,11,38,${.55 * s.koyu})`);
       c.fillStyle = gr; c.fillRect(0, 0, W, u);
@@ -184,8 +201,9 @@ export function sahneKur(tuval, { sakin: sakinIstek }) {
     gr = c.createLinearGradient(0, u, 0, H);
     gr.addColorStop(0, css(dUst)); gr.addColorStop(.75, css(dAlt)); gr.addColorStop(1, css(dAlt));
     c.fillStyle = gr; c.fillRect(0, u, W, H - u);
+    if (sabit?.desen) desenCiz(c, 0, u, W, H - u, `rgba(${z.cizgi},.085)`);
     // Güneşin ya da alacanın sudaki yansıması
-    const yan = s.sade ? 0 : Math.max(dogdu ? .4 * (1 - s.koyu) : 0, Math.min(.8, yakin * .8));
+    const yan = s.tema === 'sade' || sabit?.desen ? 0 : Math.max(dogdu ? .4 * (1 - s.koyu) : 0, Math.min(.8, yakin * .8));
     if (yan > .03) {
       const [r, gg, b] = ufukR;
       for (let i = 0; i < 15; i++) {
@@ -195,13 +213,13 @@ export function sahneKur(tuval, { sakin: sakinIstek }) {
         c.fillRect(gx - en + (sakin ? 0 : Math.sin(ms / 1500 + i * 2.3) * 4 * t), Y, en * 2, 1.6);
       }
     }
-    c.fillStyle = `rgba(255,255,255,${.5 - .28 * gece})`; c.fillRect(0, u, W, 1);
+    c.fillStyle = `rgba(${z.cizgi},${acik ? .34 : .5 - .28 * gece})`; c.fillRect(0, u, W, 1);
 
     if (s.egri > .02) {
       c.globalAlpha = s.egri;
       c.save(); c.beginPath(); c.rect(0, u + 1, W, H); c.clip(); cizgi(true);
       if (!dogdu) {
-        c.strokeStyle = '#f2b861'; c.lineWidth = 2; c.fillStyle = 'rgba(242,184,97,.25)';
+        c.strokeStyle = z.vurgu; c.lineWidth = 2; c.fillStyle = z.vurgu + '40';
         c.beginPath(); c.arc(gx, gy, 10, 0, 7); c.fill(); c.stroke();
       }
       c.restore();
@@ -211,11 +229,11 @@ export function sahneKur(tuval, { sakin: sakinIstek }) {
         if (dogdu && Math.hypot(X - gx, Y - gy) < 24) continue;
         c.globalAlpha = s.egri * (v.yukseklik > 0 ? 1 - mahyali : 1) * (1 - .25 * gece);
         c.beginPath(); c.arc(X, Y, v.id === s.secili ? 6 : 4, 0, 7);
-        c.fillStyle = v.id === s.secili ? '#f2b861' : gecti ? 'rgba(255,255,255,.75)' : '#fff';
+        c.fillStyle = v.id === s.secili ? z.vurgu : `rgba(${z.cizgi},${gecti ? .75 : 1})`;
         c.fill();
       }
       if (dar && s.vakitler.length) {
-        c.globalAlpha = s.egri * .85; c.fillStyle = '#fff'; c.font = '500 14px Metin, sans-serif'; c.textBaseline = 'top';
+        c.globalAlpha = s.egri * .85; c.fillStyle = `rgb(${z.cizgi})`; c.font = '500 14px Metin, sans-serif'; c.textBaseline = 'top';
         // Güneş o noktaya yakınken yansıması yazının üstüne düşer, yazı çekilir.
         for (const [i, ad, yon, k] of [[1, T('Doğuş', 'Sunrise'), 'left', 9], [4, T('Batış', 'Sunset'), 'right', -9]]) {
           const X = xOf(s.vakitler[i].an);
@@ -239,7 +257,7 @@ export function sahneKur(tuval, { sakin: sakinIstek }) {
       s.ufuk += f1 * k; s.egri += f2 * k; s.isik += f3 * k; s.koyu += f4 * k;
       ciz(t);
     }
-    if (!(sakinIstek || s.sade) || oynuyor) basla();
+    if (!(sakinIstek || TEMA[s.tema]) || oynuyor) basla();
   }
   function basla() { if (!calisiyor) { calisiyor = true; requestAnimationFrame(kare); } }
   addEventListener('resize', () => { boyut(); birDaha = true; basla(); });
