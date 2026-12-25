@@ -11,6 +11,7 @@ import { ILLER } from './iller.js';
 import { sahneKur } from './sahne.js';
 import { kibleKur } from './kible.js';
 import { durumKur, tebrik, kisaAd } from './durum.js';
+import { kurKur } from './kur.js';
 import { zikirKur } from './zikir.js';
 
 const $ = id => document.getElementById(id);
@@ -302,6 +303,7 @@ function yerles() {
 }
 
 /* Sekmeler */
+const kurulum = kurKur({ $, el, oku, yaz, ileti });
 let ilkBekle = false; // Paylaşılan bağlantıyla gelen yeni kişi önce o içeriği görür, karşılama ana ekrana geçince çıkar.
 const SEKMELER = ['vakit', 'kuran', 'zikir', 'kible', 'daha', 'sunnet'];
 const BASLIK = { kuran: 'Kur’an', sunnet: 'Sünnet', zikir: 'Zikir', daha: 'Menü' };
@@ -325,7 +327,7 @@ function git(ad, ek) {
   if (ad === 'kuran') kuran.ac();
   if (ad === 'daha') { daha.ac(); const c = cumaBul(); $('cuma-ozet').textContent = c.i === 7 ? '7 gün sonra' : cumaNe(c.i); const g = gelecekGunler(Date.now(), yer.tz)[0]; $('takvim-ozet').textContent = g ? (g.kalan ? `${g.ad} ${g.kalan} gün sonra` : `Bugün ${g.ad}`) : '30 günlük vakitler'; hatirlatOzet(); dalgaOzet(); }
   yerles();
-  if (ad === 'vakit' && ilkBekle) { ilkBekle = false; ilkAcilis(); }
+  if (ad === 'vakit' && ilkBekle) { ilkBekle = false; kurulum.karsila(ilkAcilis); }
 }
 document.querySelectorAll('[data-git]').forEach(b => { b.onclick = () => git(b.dataset.git); });
 $('not').onclick = () => (notHedef === 'hatirlat' ? hatirlatAc() : notHedef === 'cuma' ? cumaAc() : notHedef === 'dalga' ? dalgaPencere.ac() : notHedef === 'sunnet' ? git('sunnet') : notHedef === 'takip' ? $('ac-kaza').click() : takvimAc());
@@ -668,28 +670,21 @@ function ilkAcilis() { try {
     yaz('yer', yer); $('hosgeldin').hidden = false; $('yer').click();
     $('d-yer').addEventListener('close', () => {
       $('hosgeldin').hidden = true;
-      if (!iosTarayici && (!destek || !sunucuVar || Notification.permission !== 'default')) return;
-      if (iosTarayici) { $('izin-metin').textContent = 'iPhone’da bildirim alabilmek için önce Ufuk’u ana ekrana eklemelisin. Nasıl yapılacağını göstereyim mi?'; $('izin-evet').textContent = 'Göster'; }
+      if (iosTarayici || !destek || !sunucuVar || Notification.permission !== 'default') return;
       $('d-izin').showModal();
     }, { once: true });
   }
 } catch { /* gizli pencere */ } }
-if (!ilkBekle) ilkAcilis();
+if (!ilkBekle) kurulum.karsila(ilkAcilis);
 $('izin-hayir').onclick = () => $('d-izin').close();
 $('izin-evet').onclick = async () => {
   $('d-izin').close();
-  if (iosTarayici) { $('d-kur').showModal(); return; }
   gorunum.goruldu = true; yaz('gorunum', gorunum);
   if (!abonelikVar) await $('bildirim-ac').onclick();
   notYaz();
 };
 
 /* Ana ekrana ekleme, paylaşma, yedekleme, hakkında */
-let kurIstegi = null;
-addEventListener('beforeinstallprompt', e => { e.preventDefault(); kurIstegi = e; });
-addEventListener('appinstalled', () => { kurIstegi = null; $('kur').hidden = true; ileti('Ufuk ana ekranına eklendi.'); });
-$('kur').hidden = matchMedia('(display-mode: standalone)').matches || !!navigator.standalone;
-$('kur').onclick = async () => { if (kurIstegi) { kurIstegi.prompt(); await kurIstegi.userChoice; kurIstegi = null; } else $('d-kur').showModal(); };
 $('paylas').onclick = async () => {
   const v = { title: 'Ufuk', text: 'Namaz vakitlerini gökyüzünden okuyan, ücretsiz ve reklamsız uygulama:', url: new URL('.', location.href).href };
   try { if (navigator.share) await navigator.share(v); else { await navigator.clipboard.writeText(v.url); ileti('Adres kopyalandı.'); } }

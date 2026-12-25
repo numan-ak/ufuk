@@ -8,3 +8,5 @@ addEventListener('load', function () {
     location.reload();
   }, 2500);
 });
+// Kurulum isteği modüllerden önce gelebilir, karşılama ekranı için saklanır (js/kur.js).
+addEventListener('beforeinstallprompt', function (e) { e.preventDefault(); window.ufukKur = e; });

@@ -448,3 +448,33 @@ tr.bugun td{color:var(--amber);font-weight:600}
 @media (max-width:374px){[data-yazi=buyuk] #ozet span{font-size:14px}[data-yazi=buyuk] #ozet time{font-size:15.5px}}
 #durum-boy button{min-width:0;padding:0 13px}
 @media (max-height:700px){#durum-tuval{max-height:38dvh}}
+
+/* Karşılama ve kurulum */
+#d-karsila{width:100%;height:100%;max-width:none;max-height:none;border-radius:0;padding:0;overflow:auto;background:linear-gradient(#0c1338,#070b22);animation:none}
+#d-karsila[open]{display:grid;grid-template-rows:minmax(230px,1fr) auto}
+.karsila-gok{position:relative;overflow:hidden;background:linear-gradient(#141f52,#5d5486 min(58%,100% - 132px),#e39a68 calc(100% - 96px),#1a2352 calc(100% - 96px),#0c1338)}
+.karsila-cami{position:absolute;left:50%;bottom:95px;width:min(86%,460px);transform:translateX(-50%);fill:#1a2352}
+.karsila-ay{position:absolute;right:11%;top:max(9%,var(--ust,0px));width:46px;fill:#ffe3b3}
+.raf{position:absolute;left:50%;bottom:13px;transform:translateX(-50%);display:flex;gap:12px;padding:11px;border-radius:24px;background:rgba(20,28,68,.94);box-shadow:0 0 0 1px rgba(255,255,255,.14)}
+.raf i{width:46px;height:46px;border-radius:13px;background:rgba(255,255,255,.11)}
+.raf img{display:block;width:100%;height:100%;border-radius:13px}
+[data-yer=gorev] .raf{left:0;right:0;bottom:0;transform:none;justify-content:center;border-radius:0;gap:10px;padding:9px}
+[data-yer=gorev] .raf i{width:38px;height:38px;border-radius:9px}[data-yer=gorev] .raf img{border-radius:9px}
+@media (prefers-reduced-motion:no-preference){.raf img{animation:kon 1s .35s cubic-bezier(.3,1.35,.5,1) both}
+@keyframes kon{from{transform:translateY(-120px) scale(1.5);opacity:0}45%{opacity:1}}}
+.karsila-ic{width:100%;max-width:480px;margin:0 auto;padding:20px var(--kenar) calc(14px + var(--alt))}
+.karsila-ad{color:var(--amber);font-weight:600;font-size:17px}
+#d-karsila h2{font-size:clamp(28px,8vw,36px);line-height:1.12;margin:2px 0 8px}
+#karsila-metin{color:var(--soluk);font-size:16px;line-height:1.45}
+#karsila-adim{list-style:none;padding:0;margin:14px 0 4px}
+#karsila-adim li{display:grid;grid-template-columns:44px 1fr;gap:14px;align-items:center;min-height:60px;padding:7px 0}
+#karsila-adim li+li{border-top:1px solid var(--cizgi)}
+#karsila-adim .ik{width:44px;height:44px;padding:10px;border-radius:13px;background:var(--yumusak);color:var(--amber)}
+#karsila-adim b{display:block;font-weight:600;font-size:16.5px;line-height:1.3}
+#karsila-adim small{color:var(--soluk);font-size:14px}
+#karsila-adim use[href='#i-k-nokta']{stroke-width:3.2;stroke-linecap:round}
+#d-karsila .dugme{background:#f1dfbd;color:#1b1a2a;width:100%;margin:18px 0 0}
+#karsila-gec{display:block;width:100%;min-height:50px;margin-top:6px;color:var(--soluk);font-weight:600;text-align:center}
+[data-bitti] #karsila-gec{color:var(--yazi)}
+@media (min-width:900px){.karsila-cami{width:min(80%,620px)}.karsila-ay{width:72px}#d-karsila[open]{grid-template:1fr/1.15fr 1fr}.karsila-ic{align-self:center;padding:32px 40px}}
+@media (max-height:620px) and (max-width:899px){#d-karsila[open]{grid-template-rows:minmax(170px,1fr) auto}.karsila-cami{width:260px}#karsila-adim li{min-height:52px;padding:4px 0}}

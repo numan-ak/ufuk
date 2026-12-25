@@ -23,6 +23,7 @@ Namaz vakitlerini gökyüzünden okuyan web uygulaması. Ücretsiz, reklamsız, 
 * **Mealde arama ve kayıtlı ayetler:** Meal ilk aramada bir kez iner, sonra internetsiz de aranır.
 * **Cuma:** Vakit, cuma sünnetleri, hatırlatıcıları, Kehf suresi ve salavat tek yerde.
 * **Durum hazırla:** Ayet, sünnet, cuma, kandil ve bayram için paylaşılabilir görsel. Cihazda çizilir, ayet hiçbir zaman kesilmez. Bağlantı olarak gönderilince WhatsApp'ta resimli kart çıkar, dokunan aynı ayeti ya da günü açar (`sayfalar.mjs`).
+* **Karşılama:** Tarayıcıda ilk açana cihazına göre kurulum yolunu gösterir: iPhone ve Android'de ana ekran, Mac'te Dock, Windows'ta tek tıkla yükleme.
 * **Yedek:** Kayıtlar cihazda durur, Menü'den dosyaya yedeklenip başka telefonda geri yüklenir.
 * **Yakındaki camiler, 30 günlük takvim, dini günler, sade koyu görünüm, büyük yazı, gece kendiliğinden kısılan düğmeler.**
 
