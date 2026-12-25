@@ -1,5 +1,6 @@
 // Gökyüzü: renkler güneşin o anki gerçek yüksekliğinden hesaplanır.
 import { T } from './dil.js';
+import { TEMA } from './temalar.js';
 import { gunes, ayEvresi, gunBasi, GUN } from './vakit.js';
 
 // yükseklik, gök üstü, gök ortası, ufuk, deniz üstü, deniz altı
@@ -14,24 +15,6 @@ const RENK = [
   [40, '165296', '2b70ab', '98c6e2', '16517f', '0c2d52'],
   [90, '11498c', '2569a9', '8dbfe0', '124d7c', '0a2b50']
 ].map(([a, ...r]) => [a, ...r.map(h => [0, 2, 4].map(i => parseInt(h.slice(i, i + 2), 16)))]);
-// Rengi günün her saatinde aynı kalan temalar. renk: gök üstü, ortası, ufuk, deniz üstü, altı; cizgi: yay ve yazı mürekkebi.
-const KOYU = { cizgi: '255,255,255', vurgu: '#f2b861', gunes: '#fff6df', hale: '255,226,170', isilti: '255,190,110' };
-const TEMA = {
-  sade: { ...KOYU, renk: ['14171d', '171b22', '1c2129', '12151a', '101317'] },
-  sabah: { acik: true, renk: ['c3d9ea', 'dfe9f0', 'fae6d0', 'c3dae6', 'e6eff4'], cizgi: '24,50,77', vurgu: '#8f3b06', gunes: '#f0992e', hale: '247,178,84', isilti: '255,178,96' },
-  cini: { acik: true, renk: ['f8fafb', 'f8fafb', 'f2f7f7', 'cfe8e6', 'f1f7f7'], cizgi: '23,53,126', vurgu: '#b0291b', gunes: '#cf4030', hale: '255,205,190', isilti: '255,255,255', desen: true }
-};
-for (const t of Object.values(TEMA)) t.renk = t.renk.map(h => [0, 2, 4].map(i => parseInt(h.slice(i, i + 2), 16)));
-/* Çini temasında deniz, sekiz köşeli yıldızlarla örülü ince çizgili bir duvardır. */
-function desenCiz(c, x0, y0, W, H, renk) {
-  const B = 44, r = B * .5, k = r * .707;
-  c.save(); c.beginPath(); c.rect(x0, y0, W, H); c.clip(); c.strokeStyle = renk; c.lineWidth = 1; c.beginPath();
-  for (let y = y0 + r; y < y0 + H + B; y += B) for (let x = x0 + (W % B) / 2 - r; x < x0 + W + B; x += B) {
-    c.moveTo(x - k, y - k); c.lineTo(x + k, y - k); c.lineTo(x + k, y + k); c.lineTo(x - k, y + k); c.closePath();
-    c.moveTo(x, y - r); c.lineTo(x + r, y); c.lineTo(x, y + r); c.lineTo(x - r, y); c.closePath();
-  }
-  c.stroke(); c.restore();
-}
 const css = c => `rgb(${c.map(Math.round).join(',')})`;
 function renkler(y) {
   let i = RENK.findIndex(r => r[0] >= y);
@@ -118,7 +101,7 @@ export function sahneKur(tuval, { sakin: sakinIstek }) {
     s.bas = gunBasi(v.length ? v[2].an : s.an, s.yer.tz);
     s.x0 = dar && v.length ? v[0].an - 50 * 60000 : s.bas; s.xBoy = dar && v.length ? v[5].an + 50 * 60000 - s.x0 : GUN;
     const g = gunes(s.an, s.yer.lat, s.yer.lng);
-    const sabit = TEMA[s.tema], sade = !!sabit, acik = !!sabit?.acik, z = sabit || KOYU;
+    const sabit = TEMA[s.tema], sade = !!sabit;
     const [ust, orta, ufukHam, dUst, dAlt] = sade ? sabit.renk : renkler(g.yukseklik);
     const ufukR = ufukHam.map((v, i) => v + (orta[i] - v) * s.koyu * .85);
     const sakin = sakinIstek || sade;
@@ -138,6 +121,9 @@ export function sahneKur(tuval, { sakin: sakinIstek }) {
     gr.addColorStop(0, css(ust)); gr.addColorStop(.58, css(orta)); gr.addColorStop(1, css(ufukR));
     c.fillStyle = gr; c.fillRect(0, 0, W, u + 1);
 
+    const gx = s.egri > .02 ? xOf(s.an >= s.bas + GUN ? s.an - GUN : s.an) : W * .5, gy = yOf(g.yukseklik), dogdu = g.yukseklik > -.8;
+    const e = sabit && { W, H, u, d, dar, gx, gy, dogdu, egri: s.egri, denizAlt: s.denizAlt, yenile: basla };
+    sabit?.arka(c, e);
     const gece = Math.min(1, Math.max(0, (-g.yukseklik - 6) / 10));
     if (gece > 0 && !sade) {
       c.fillStyle = '#fff';
@@ -160,18 +146,17 @@ export function sahneKur(tuval, { sakin: sakinIstek }) {
       }
     }
 
-    const gx = s.egri > .02 ? xOf(s.an >= s.bas + GUN ? s.an - GUN : s.an) : W * .5, gy = yOf(g.yukseklik), dogdu = g.yukseklik > -.8;
     // Ufuk parıltısı
-    const yakin = s.tema === 'sade' || sabit?.desen ? s.isik * .5 : Math.exp(-((g.yukseklik + 1) ** 2) / 90) * (1 - s.koyu * .7) + s.isik * .6;
+    const yakin = sade ? s.isik * .5 : Math.exp(-((g.yukseklik + 1) ** 2) / 90) * (1 - s.koyu * .7) + s.isik * .6;
     if (yakin > .02) {
       const gl = c.createRadialGradient(gx, u, 0, gx, u, Math.max(W * .6, 260));
-      gl.addColorStop(0, `rgba(${z.isilti},${Math.min(.6, .45 * yakin)})`); gl.addColorStop(1, `rgba(${z.isilti},0)`);
+      gl.addColorStop(0, `rgba(255,190,110,${Math.min(.6, .45 * yakin)})`); gl.addColorStop(1, `rgba(255,190,110,0)`);
       c.fillStyle = gl; c.fillRect(0, 0, W, u);
     }
-    if (dogdu && s.egri > .02 && s.tema !== 'sade') {
+    if (dogdu && s.egri > .02 && !sade) {
       c.globalAlpha = s.egri;
       const h = c.createRadialGradient(gx, gy, 0, gx, gy, 90);
-      h.addColorStop(0, acik ? `rgba(${z.hale},.38)` : 'rgba(255,240,205,.5)'); h.addColorStop(.25, `rgba(${z.hale},.2)`); h.addColorStop(1, `rgba(${z.hale},0)`);
+      h.addColorStop(0, 'rgba(255,240,205,.5)'); h.addColorStop(.25, 'rgba(255,226,170,.2)'); h.addColorStop(1, 'rgba(255,220,160,0)');
       c.fillStyle = h; c.fillRect(gx - 90, gy - 90, 180, 180);
       c.globalAlpha = 1;
     }
@@ -182,12 +167,17 @@ export function sahneKur(tuval, { sakin: sakinIstek }) {
         const X = xOf(an), Y = yOf(y);
         i ? c.lineTo(X, Y) : c.moveTo(X, Y);
       }
-      c.strokeStyle = alttan ? `rgba(${z.cizgi},${acik ? .4 : .3 - .08 * gece})` : `rgba(${z.cizgi},${acik ? .7 : .62 - .3 * gece})`;
+      c.strokeStyle = alttan ? `rgba(${sabit?.cizgi || '255,255,255'},${sade ? .5 : .3 - .08 * gece})` : `rgba(255,255,255,${.62 - .3 * gece})`;
       c.lineWidth = 1.5; c.setLineDash(alttan ? [2, 6] : []); c.stroke(); c.setLineDash([]);
     };
     const mahyali = s.mahya && !sade ? gece : 0; // mahya asılıyken gündüz yayı geri çekilir
-    c.globalAlpha = s.egri * (1 - mahyali); c.save(); c.beginPath(); c.rect(0, 0, W, u); c.clip(); cizgi(false);
-    if (dogdu) { c.fillStyle = z.gunes; c.beginPath(); c.arc(gx, gy, dar ? 17 : 15, 0, 7); c.fill(); }
+    c.globalAlpha = s.egri * (1 - mahyali); c.save(); c.beginPath(); c.rect(0, 0, W, u); c.clip();
+    if (sabit) {
+      if (s.egri > .02) sabit.yol(c, e, s.yol.map((y, i) => [xOf(s.bas + i * 600000), yOf(y)]));
+    } else {
+      cizgi(false);
+      if (dogdu) { c.fillStyle = '#fff6df'; c.beginPath(); c.arc(gx, gy, dar ? 17 : 15, 0, 7); c.fill(); }
+    }
     c.restore(); c.globalAlpha = 1;
 
     // Diğer bölümlerde yazı okunsun diye gök koyulaşır.
@@ -201,9 +191,9 @@ export function sahneKur(tuval, { sakin: sakinIstek }) {
     gr = c.createLinearGradient(0, u, 0, H);
     gr.addColorStop(0, css(dUst)); gr.addColorStop(.75, css(dAlt)); gr.addColorStop(1, css(dAlt));
     c.fillStyle = gr; c.fillRect(0, u, W, H - u);
-    if (sabit?.desen) desenCiz(c, 0, u, W, H - u, `rgba(${z.cizgi},.085)`);
+    sabit?.deniz(c, e);
     // Güneşin ya da alacanın sudaki yansıması
-    const yan = s.tema === 'sade' || sabit?.desen ? 0 : Math.max(dogdu ? .4 * (1 - s.koyu) : 0, Math.min(.8, yakin * .8));
+    const yan = sade ? 0 : Math.max(dogdu ? .4 * (1 - s.koyu) : 0, Math.min(.8, yakin * .8));
     if (yan > .03) {
       const [r, gg, b] = ufukR;
       for (let i = 0; i < 15; i++) {
@@ -213,13 +203,13 @@ export function sahneKur(tuval, { sakin: sakinIstek }) {
         c.fillRect(gx - en + (sakin ? 0 : Math.sin(ms / 1500 + i * 2.3) * 4 * t), Y, en * 2, 1.6);
       }
     }
-    c.fillStyle = `rgba(${z.cizgi},${acik ? .34 : .5 - .28 * gece})`; c.fillRect(0, u, W, 1);
+    c.fillStyle = `rgba(${sabit?.cizgi || '255,255,255'},${sade ? .3 : .5 - .28 * gece})`; c.fillRect(0, u, W, 1);
 
     if (s.egri > .02) {
       c.globalAlpha = s.egri;
       c.save(); c.beginPath(); c.rect(0, u + 1, W, H); c.clip(); cizgi(true);
       if (!dogdu) {
-        c.strokeStyle = z.vurgu; c.lineWidth = 2; c.fillStyle = z.vurgu + '40';
+        c.strokeStyle = sabit?.vurgu || '#f2b861'; c.lineWidth = 2; c.fillStyle = c.strokeStyle + '40';
         c.beginPath(); c.arc(gx, gy, 10, 0, 7); c.fill(); c.stroke();
       }
       c.restore();
@@ -227,18 +217,23 @@ export function sahneKur(tuval, { sakin: sakinIstek }) {
         const X = xOf(v.an), Y = yOf(v.yukseklik), gecti = v.an <= s.simdi;
         // Güneş vakit noktasının üstündeyken nokta çizilmez.
         if (dogdu && Math.hypot(X - gx, Y - gy) < 24) continue;
-        c.globalAlpha = s.egri * (v.yukseklik > 0 ? 1 - mahyali : 1) * (1 - .25 * gece);
+        c.globalAlpha = s.egri * (v.yukseklik > 0 ? 1 - mahyali : 1) * (sade ? 1 : 1 - .25 * gece);
+        if (sabit) { sabit.nokta(c, e, X, Y, { gecti, secili: v.id === s.secili, yukseklik: v.yukseklik }); continue; }
         c.beginPath(); c.arc(X, Y, v.id === s.secili ? 6 : 4, 0, 7);
-        c.fillStyle = v.id === s.secili ? z.vurgu : `rgba(${z.cizgi},${gecti ? .75 : 1})`;
+        c.fillStyle = v.id === s.secili ? '#f2b861' : gecti ? 'rgba(255,255,255,.75)' : '#fff';
         c.fill();
       }
+      if (sabit && dogdu) { c.globalAlpha = s.egri; c.save(); c.beginPath(); c.rect(0, 0, W, u); c.clip(); sabit.gunes(c, e, gx, gy); c.restore(); }
       if (dar && s.vakitler.length) {
-        c.globalAlpha = s.egri * .85; c.fillStyle = `rgb(${z.cizgi})`; c.font = '500 14px Metin, sans-serif'; c.textBaseline = 'top';
+        c.globalAlpha = s.egri * .85; c.font = '500 14px Metin, sans-serif'; c.textBaseline = 'top';
         // Güneş o noktaya yakınken yansıması yazının üstüne düşer, yazı çekilir.
         for (const [i, ad, yon, k] of [[1, T('Doğuş', 'Sunrise'), 'left', 9], [4, T('Batış', 'Sunset'), 'right', -9]]) {
           const X = xOf(s.vakitler[i].an);
           if (yan > .03 && Math.abs(X + k * 3 - gx) < 58) continue;
-          c.globalAlpha = s.egri * (.85 - .25 * gece); c.textAlign = yon; c.fillText(ad, X + k, u + 9);
+          c.globalAlpha = s.egri * (sade ? 1 : .85 - .25 * gece); c.textAlign = yon;
+          const Y = u + (sabit?.etiket || 9), kay = sabit ? k * 1.5 : k;
+          if (sabit?.levha) { const g = c.measureText(ad).width; c.fillStyle = sabit.levha; c.beginPath(); c.roundRect(X + kay - (k > 0 ? 7 : g + 7), Y - 5, g + 14, 23, 12); c.fill(); }
+          c.fillStyle = sabit ? `rgb(${sabit.cizgi})` : '#fff'; c.fillText(ad, X + kay, Y);
         }
       }
       c.globalAlpha = 1;

@@ -372,10 +372,12 @@ input[type=number]{appearance:textfield;-moz-appearance:textfield}
 #cami-liste a{display:flex;justify-content:space-between;align-items:center;gap:14px;color:inherit;text-decoration:none;border-top:1px solid var(--cizgi);padding:12px 0;min-height:52px}
 #cami-liste small{color:var(--soluk);font-size:14px;text-align:right;flex:none}
 
-/* Sade koyu: kırık beyaz yazı, sabit zemin */
-[data-arka=sade]{--dolu:#3a352b;--dolu-yazi:#ecd3a4;--yumusak:rgba(228,223,211,.09);--ac:#8d6a35;--panel:#1c2026;--yazi:#e4dfd3;--soluk:#aca698;--amber:#d9a55a;--cizgi:rgba(228,223,211,.16)}
-[data-arka=sade] :is(#vakitler,#ozet,#not b,dialog){color:var(--yazi)}
-[data-arka=sade] #gunes{background:#d9a55a;box-shadow:0 0 0 6px rgba(217,165,90,.2)}
+/* Kandil: camide gece, kandil ışığı */
+[data-arka=kandil]{--yazi:#f1e3cb;--soluk:#bfa988;--cizgi:rgba(240,200,140,.16);--amber:#f0b45c;--dolu:#4a3216;--dolu-yazi:#ffdc9c;--yumusak:rgba(240,196,130,.095);--ac:#a56a22;--panel:#1b1510;--liste:rgba(20,16,12,.94);--gunes:#ffc766;--kadran:rgba(12,9,6,.6);--zeytin:#a9a061}
+[data-arka=kandil] #gunes{background:#ffc766;box-shadow:0 0 0 6px rgba(240,180,92,.22)}
+[data-arka=kandil] .izgara .ik,[data-arka=kandil] nav [aria-current] .ik{filter:drop-shadow(0 0 7px rgba(255,176,80,.55))}
+[data-arka=kandil] :is(.izgara button,#ortam-liste button){background:linear-gradient(rgba(240,196,130,.13),rgba(240,196,130,.05));box-shadow:inset 0 1px 0 rgba(255,214,150,.16)}
+@media (min-width:900px){[data-arka=kandil] #gun[data-acik]{background:rgba(16,13,10,.88)}}
 [data-yazi=buyuk] :is(.kaydir,dialog){zoom:1.16}
 [data-yazi=buyuk] .baslik p{font-size:20px}
 [data-yazi=buyuk] nav button{font-size:14.5px}
@@ -525,9 +527,15 @@ dialog .goster{margin-top:8px}
 #sure-arapca{margin-bottom:10px}
 .ayet-alet:has(#ayet-tefsir-ac[hidden]) #ayet-dinle{grid-column:span 2}
 
-/* Açık temalar. Sabah: aydınlık gökyüzü. Çini: beyaz zemin, kobalt yazı, mercan kırmızısı. */
-[data-arka=sabah]{--yazi:#142b43;--soluk:#3a5068;--cizgi:rgba(24,50,77,.17);--amber:#8f3b06;--dolu:#1f4669;--dolu-yazi:#fff;--yumusak:rgba(24,50,77,.085);--ac:#c2601a;--zeytin:#b9c98c;--panel:#f4f8fa;--liste:rgba(240,246,249,.94);--deniz:#e6eff4;--gunes:#f0992e;--kadran:rgba(255,255,255,.55);--murekkep:24,50,77;--sinir:rgba(24,50,77,.58)}
-[data-arka=cini]{--yazi:#17357e;--soluk:#4a5f92;--cizgi:rgba(23,53,126,.17);--amber:#b0291b;--dolu:#17357e;--dolu-yazi:#fff;--yumusak:rgba(23,53,126,.075);--ac:#0e7f86;--zeytin:#8fd0c9;--panel:#fff;--liste:rgba(255,255,255,.95);--deniz:#f1f7f7;--gunes:#cf4030;--kadran:#fff;--murekkep:23,53,126;--sinir:rgba(23,53,126,.58)}
+/* Ebru: gül kurusu kâğıt, mürdüm mürekkep. Çini: beyaz sır, kobalt, turkuaz, mercan. */
+[data-arka=ebru]{--yazi:#3d1730;--soluk:#6d4a62;--cizgi:rgba(61,23,48,.15);--amber:#a31c46;--dolu:#5a1f40;--dolu-yazi:#fff3ee;--yumusak:rgba(140,40,80,.085);--ac:#2c6a74;--zeytin:#9cc0b5;--panel:#fff8f5;--liste:rgba(255,249,246,.95);--deniz:#fcf4f1;--gunes:#a31c46;--kadran:rgba(255,250,248,.8);--murekkep:61,23,48;--sinir:rgba(61,23,48,.55)}
+[data-arka=ebru] .izgara button:nth-child(odd){border-radius:28px 28px 28px 8px}[data-arka=ebru] .izgara button:nth-child(even){border-radius:28px 28px 8px 28px}
+[data-arka=ebru] #kaldigin,[data-arka=ebru] #kur{background:linear-gradient(rgba(70,20,48,.8),rgba(70,20,48,.8)),url(tema/ebru.jpg) 30% 40%/620px}
+[data-arka=cini]{--yazi:#17357e;--soluk:#4a5f92;--cizgi:rgba(23,53,126,.17);--amber:#b0291b;--dolu:#17357e;--dolu-yazi:#fff;--yumusak:rgba(23,53,126,.075);--ac:#0e7f86;--zeytin:#8fd0c9;--panel:#fff;--liste:rgba(255,255,255,.95);--deniz:#f6fafa;--gunes:#cf3f2e;--kadran:#fff;--murekkep:23,53,126;--sinir:rgba(23,53,126,.58)}
+[data-arka=cini] :is(.izgara button,#ortam-liste button:not([aria-pressed=true])){background:#fff;border-radius:8px;box-shadow:inset 0 0 0 2px #17357e,inset 0 0 0 4px #fff,inset 0 0 0 5.5px rgba(27,152,160,.55)}
+[data-arka=cini] .izgara button[aria-pressed=true]{background:var(--dolu)}
+[data-arka=cini] .izgara .ik{color:#0e7f86}
+[data-arka=cini] :is(#kildim,.dugme,#kur){box-shadow:inset 0 0 0 3px #17357e,inset 0 0 0 4.2px rgba(255,255,255,.55)}
 html[data-aydin]{color-scheme:light}
 [data-aydin] .anahtar input:not(:checked)::after{background:var(--sinir)}
 [data-aydin] .anahtar input:checked::after{background:#fff}
@@ -537,7 +545,7 @@ html[data-aydin]{color-scheme:light}
 [data-aydin] dialog::backdrop{background:rgba(14,28,52,.42)}
 [data-aydin] #kaldigin small{opacity:.9}
 [data-aydin] #dal .damar{stroke:rgba(255,255,255,.55)}
-@media (min-width:900px){[data-aydin] #gun[data-acik]{background:rgba(255,255,255,.62);box-shadow:-1px 0 0 var(--cizgi)}}
+@media (min-width:900px){[data-aydin] #gun[data-acik]{background:var(--liste);box-shadow:-1px 0 0 var(--cizgi)}}
 /* Karşılama ve karanlık zikir her temada kendi gecesinde kalır */
 :is(#d-karsila,#karanlik){--yazi:#fff;--soluk:rgba(255,255,255,.8);--cizgi:rgba(255,255,255,.2);--yumusak:rgba(255,255,255,.13);--amber:#f2b861;color:var(--yazi)}
 /* iPhone uygulamada saat ve pil hep beyaz yazılır: açık zeminde arkasına koyu bir şerit gelir */
@@ -556,6 +564,6 @@ html[data-aydin]{color-scheme:light}
 #g-tema [aria-pressed=true]{color:var(--yazi);font-weight:600}
 #g-tema [aria-pressed=true] i{box-shadow:0 0 0 2px var(--deniz),0 0 0 4.5px var(--amber)}
 [data-tema=gok]{--b:linear-gradient(#27457f,#8d7196 45%,#f3a66c 66%,#2d3560 66%,#131a40);--g:#fff3d6}
-[data-tema=sade]{--b:linear-gradient(#171b22,#1c2129 66%,#101317 66%);--g:#d9a55a}
-[data-tema=sabah]{--b:linear-gradient(#c3d9ea,#dfe9f0 40%,#fae6d0 66%,#b4d0df 66%,#e6eff4);--g:#f0992e}
-[data-tema=cini]{--b:linear-gradient(#fff 66%,#17357e 66%,#17357e 69%,#bfe2df 69%);--g:#cf4030}
+[data-tema=kandil]{--b:radial-gradient(circle at 50% 33px,rgba(240,160,70,.6),transparent 34px),linear-gradient(#18130e 66%,#0d0b09 66%);--g:radial-gradient(#fff4d2,#ffc766 60%,#c97a2a)}
+[data-tema=ebru]{--b:linear-gradient(#fdf6f3,#f8e4de) 0 0/100% 62% no-repeat,url(tema/ebru.jpg) 40% 0/330px;--g:radial-gradient(#a31c46 22%,#fdf1ea 24% 38%,#d9808c 40% 58%,#a31c46 60%)}
+[data-tema=cini]{--b:repeating-linear-gradient(90deg,#cf3f2e 0 5px,#fff 5px 7px,#1b98a0 7px 12px,#fff 12px 14px) 0 53px/100% 9px no-repeat,linear-gradient(#17357e,#17357e) 0 49px/100% 17px no-repeat,linear-gradient(#fff,#f3f9f9);--g:radial-gradient(#fff 18%,#cf3f2e 20% 52%,#fff 54% 62%,#17357e 64%)}

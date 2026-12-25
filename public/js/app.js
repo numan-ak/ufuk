@@ -118,7 +118,7 @@ function gokRenk(y, kis) {
   let i = GOK.findIndex(r => r[0] >= y); if (i < 0) i = GOK.length - 1;
   const b = GOK[i], a = GOK[Math.max(0, i - 1)], t = b[0] === a[0] ? 0 : Math.max(0, (y - a[0]) / (b[0] - a[0]));
   let r = [1, 2, 3].map(k => (a[k] + (b[k] - a[k]) * t) * kis);
-  if (gorunum.arka === 'sade') { const g = r[0] * .35 + r[1] * .5 + r[2] * .15; r = r.map((x, k) => (g + (x - g) * .35) * .62 + [6, 6, 7][k]); }
+  if (gorunum.arka === 'kandil') { const g = r[0] * .35 + r[1] * .5 + r[2] * .15; r = r.map((x, k) => (g + (x - g) * .35) * .62 + [6, 6, 7][k]); }
   return `rgb(${r.map(Math.round).join(' ')})`;
 }
 let serit = [];
@@ -758,10 +758,10 @@ function mahyaBul(an) {
 $('g-dil').value = EN ? 'en' : 'tr'; $('g-dil').onchange = e => dilDegis(e.target.value);
 function gorunumUygula() {
   document.documentElement.dataset.arka = gorunum.arka; document.documentElement.dataset.yazi = gorunum.yazi;
-  const acik = gorunum.arka === 'sabah' || gorunum.arka === 'cini';
+  const acik = gorunum.arka === 'ebru' || gorunum.arka === 'cini';
   document.documentElement.toggleAttribute('data-aydin', acik);
   document.documentElement.toggleAttribute('data-ios', !!navigator.standalone);
-  document.querySelector('meta[name=theme-color]').content = { gok: '#0b1030', sade: '#14171d', sabah: '#c3d9ea', cini: '#f8fafb' }[gorunum.arka];
+  document.querySelector('meta[name=theme-color]').content = { gok: '#0b1030', kandil: '#100d0a', ebru: '#fdf6f3', cini: '#f7fafb' }[gorunum.arka];
   for (const b of $('g-tema').children) b.setAttribute('aria-pressed', b.dataset.tema === gorunum.arka);
   $('g-yazi').value = gorunum.yazi;
   sahne.s.tema = gorunum.arka; sahne.yenile();
@@ -770,7 +770,9 @@ $('g-yazi').onchange = e => { gorunum.yazi = e.target.value; yaz('gorunum', goru
 for (const b of $('g-tema').children) b.onclick = () => { gorunum.arka = b.dataset.tema; yaz('gorunum', gorunum); gorunumUygula(); kuran.zeminSec(document.documentElement.hasAttribute('data-aydin') ? 'kagit' : 'gece'); yerles(); };
 
 /* Başlangıç */
-if (!['gok', 'sade', 'sabah', 'cini'].includes(gorunum.arka)) gorunum.arka = 'gok';
+// Önceki sürümlerin tema adları
+gorunum.arka = { sade: 'kandil', sabah: 'ebru' }[gorunum.arka] || gorunum.arka;
+if (!['gok', 'kandil', 'ebru', 'cini'].includes(gorunum.arka)) gorunum.arka = 'gok';
 gorunumUygula(); listeUygula(); gunuKur(); vakitYaz(); notYaz();
 // Paylaşılan bağlantılar: ?ayet=2:153, ?ac=cuma, #sunnet
 const gelen = new URLSearchParams(location.search), gelenAyet = /^(\d{1,3}):(\d{1,3})$/.exec(gelen.get('ayet') || ''), ezanla = location.hash === '#ezan', ilkSekme = SEKMELER.includes(location.hash.slice(1)) ? location.hash.slice(1) : 'vakit';
