@@ -27,18 +27,18 @@ jobs:
       - name: Build
         run: |
           set -o pipefail
-          xcodebuild build-for-testing -project ios/Ufuk.xcodeproj -scheme Ufuk -destination "id=$ID" -derivedDataPath ios/build 2>&1 | tee tam.txt | grep -E "error|warning: |BUILD|TEST" | sort -u | tee teslim/derleme.txt
+          xcodebuild build-for-testing -project ios/Ufuk.xcodeproj -scheme Ufuk -destination "id=$ID" -derivedDataPath ios/build 2>&1 | tee tam.txt | grep -v "    export" | grep -E "error|warning: |BUILD|TEST" | sort -u | tee teslim/derleme.txt
       - name: Build release for device
         run: |
           set -o pipefail
-          xcodebuild build -project ios/Ufuk.xcodeproj -scheme Ufuk -configuration Release -destination generic/platform=iOS -derivedDataPath ios/build CODE_SIGNING_ALLOWED=NO 2>&1 | tee tam2.txt | grep -E "error|warning: |BUILD" | sort -u | tee teslim/derleme-telefon.txt
+          xcodebuild build -project ios/Ufuk.xcodeproj -scheme Ufuk -configuration Release -destination generic/platform=iOS -derivedDataPath ios/build CODE_SIGNING_ALLOWED=NO 2>&1 | tee tam2.txt | grep -v "    export" | grep -E "error|warning: |BUILD" | sort -u | tee teslim/derleme-telefon.txt
       - name: Test on simulator
         id: test
         run: |
           set -o pipefail
-          xcrun simctl install "$ID" ios/build/Build/Products/Debug-iphonesimulator/Ufuk.app
+          xcrun simctl install "$ID" ios/build/Build/Products/Debug-iphonesimulator/Ufuk.app 2>&1 | tee teslim/kurulum.txt
           xcrun simctl privacy "$ID" grant location com.numanak.ufuk.deneme
-          xcodebuild test-without-building -project ios/Ufuk.xcodeproj -scheme Ufuk -destination "id=$ID" -derivedDataPath ios/build -parallel-testing-enabled NO -resultBundlePath sonuc.xcresult 2>&1 | tee tam3.txt | grep -E "error|Test Case|TEST" | tee teslim/deneme.txt
+          xcodebuild test-without-building -project ios/Ufuk.xcodeproj -scheme Ufuk -destination "id=$ID" -derivedDataPath ios/build -parallel-testing-enabled NO -resultBundlePath sonuc.xcresult 2>&1 | tee tam3.txt | grep -v "    export" | grep -E "error|Test Case|TEST" | tee teslim/deneme.txt
       - name: Collect
         if: always()
         run: |
