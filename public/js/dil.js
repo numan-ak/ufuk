@@ -4,7 +4,7 @@ export const YEREL = EN ? 'en-GB' : 'tr';
 export const T = (tr, en) => (EN ? en : tr);
 /** İngilizcede çoğul: cogul(1, 'day') "1 day", cogul(3, 'day') "3 days" */
 export const cogul = (s, ad) => `${s} ${ad}${s === 1 ? '' : 's'}`;
-export const dilDegis = d => { try { localStorage.setItem('ufuk.dil', d); } catch { /* gizli pencere */ } location.reload(); };
+export const dilDegis = d => { try { localStorage.setItem('ufuk.dil', d); localStorage.setItem('ufuk.dilson', '1'); } catch { /* gizli pencere */ } location.reload(); };
 
 const GUN_EN = {
   'Miraç Kandili': ['Isra and Mi’raj', 'Blessed Isra and Mi’raj'], 'Berat Kandili': ['Laylat al-Bara’ah', 'Blessed Laylat al-Bara’ah'], 'Ramazan başlangıcı': ['Start of Ramadan', 'Ramadan Mubarak'],

@@ -88,7 +88,7 @@ await ac(); await js("document.dispatchEvent(new Event('visibilitychange'))"); a
 adb('reboot'); adb('wait-for-device'); for (let i = 0; i < 90; i++) { try { if (sh('getprop sys.boot_completed').trim() === '1') break; } catch { /* açılıyor */ } await bekle(2000); }
 const kurulu = () => sh('dumpsys alarm').includes('com.numanak.ufuk.VAKIT'); let sn = 0; for (; sn < 150 && !kurulu(); sn += 5) await bekle(5000);
 bak('telefon yeniden başlayınca alarm duruyor', kurulu(), `${sn} saniyede. ` + adb('logcat', '-d').split('\n').filter(x => /YenidenKur|BOOT_COMPLETED/.test(x)).slice(-4).join(' | '));
-sh('input keyevent 224'); sh('wm dismiss-keyguard'); await ac(); await bekle(3000); resim('7-yeniden'); bak('sayfa hatası yok', !hatalar.length, hatalar.join(' | '));
+sh('input keyevent 224'); sh('wm dismiss-keyguard'); await ac(); await bekle(3000); resim('7-yeniden'); bak('dil yeniden açılışta aynı', await js('document.documentElement.lang') === 'en', await js('document.documentElement.lang')); bak('sayfa hatası yok', !hatalar.length, hatalar.join(' | '));
 }
 try { await dene(); } catch (e) { bak('deneme yarıda kesildi', false, e.stack); try { resim('hata'); } catch { /* */ } }
 fs.writeFileSync(`${CIKTI}/sonuc.json`, JSON.stringify(sonuc, null, 1)); fs.writeFileSync(`${CIKTI}/kayit.txt`, adb('logcat', '-d', '-t', '4000').split('\n').filter(x => /ufuk|AndroidRuntime|chromium/i.test(x)).join('\n'));
