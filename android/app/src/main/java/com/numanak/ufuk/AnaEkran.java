@@ -1,6 +1,7 @@
 package com.numanak.ufuk;
 
 import android.Manifest;
+import android.annotation.SuppressLint;
 import android.app.Activity;
 import android.content.ActivityNotFoundException;
 import android.content.ClipData;
@@ -128,7 +129,8 @@ public class AnaEkran extends Activity {
         if (web == null) { finish(); return; }
         web.evaluateJavascript("window.ufukGeri ? ufukGeri() : false", d -> { if (!"true".equals(d)) moveTaskToBack(true); });
     }
-    @SuppressWarnings("deprecation") @Override public void onBackPressed() { geri(); }
+    // Android 13 ve sonrası yukarıdaki geri çağrısını kullanır, bu yalnızca eskiler için
+    @SuppressWarnings("deprecation") @SuppressLint("GestureBackNavigation") @Override public void onBackPressed() { geri(); }
 
     /* Paylaşma ve dosya */
     private void ac(Intent i) { try { startActivity(i); } catch (ActivityNotFoundException e) { Toast.makeText(this, Bildirim.dilli(this).getString(R.string.uygulama_yok), Toast.LENGTH_SHORT).show(); } }
