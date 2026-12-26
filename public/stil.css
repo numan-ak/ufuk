@@ -9,7 +9,7 @@
 html{height:calc(100% + var(--fark,0px))}
 body{height:100%}
 html,body{overflow:hidden;background:var(--deniz);overscroll-behavior:none}
-html{color:var(--yazi);color-scheme:dark}
+html{color:var(--yazi);color-scheme:dark;-webkit-text-size-adjust:100%;text-size-adjust:100%}
 body{font:400 16px/1.45 Metin,system-ui,sans-serif;color:var(--yazi);font-feature-settings:"tnum";display:grid;grid-template:auto minmax(0,1fr) auto auto auto/minmax(0,1fr);-webkit-tap-highlight-color:transparent}
 [hidden]{display:none!important}
 button,input,select{font:inherit;color:inherit}
@@ -305,8 +305,8 @@ input::placeholder{color:var(--soluk)}
 .ay-alt{display:flex;align-items:center;justify-content:space-between;color:var(--soluk);font-size:15px;margin-top:10px}
 #ayet-meal{font-size:19px;line-height:1.6;margin-top:10px}
 .tefsir{border-left:3px solid var(--amber);padding:2px 0 2px 16px;margin:16px 0 4px;max-width:62ch;font-size:17px;line-height:1.6}
-.ayet-alet{position:sticky;bottom:calc(-28px - var(--alt));display:grid;grid-template-columns:48px 1fr 1fr 48px;gap:8px;margin:18px calc(var(--kenar)*-1) calc(-28px - var(--alt));padding:12px var(--kenar) calc(20px + var(--alt));background:var(--deniz)}
-.ayet-alet button{min-height:50px;border-radius:25px;padding:0 8px;display:grid;place-items:center}
+.ayet-alet{position:sticky;bottom:calc(-28px - var(--alt));display:grid;grid-template-columns:48px minmax(max-content,1fr) minmax(max-content,1fr) 48px;gap:8px;margin:18px calc(var(--kenar)*-1) calc(-28px - var(--alt));padding:12px var(--kenar) calc(20px + var(--alt));background:var(--deniz)}
+.ayet-alet button{min-height:50px;border-radius:25px;padding:0 10px;display:grid;place-items:center}
 #o-zemin button,#o-bicim button{min-width:74px}
 #kucult{font-size:15px}#buyut{font-size:22px}
 .h select{max-width:62%;text-overflow:ellipsis}
@@ -361,7 +361,7 @@ input::placeholder{color:var(--soluk)}
 :is(.yumusak,.cizgili):disabled{opacity:.35}
 /* İki ya da üç seçenekli anahtar */
 .sec{display:flex;background:var(--yumusak);border-radius:23px;padding:3px}
-.sec button{flex:1;min-height:40px;min-width:62px;padding:0 15px;border-radius:20px;color:var(--soluk);font-weight:600}
+.sec button{flex:1 0 auto;white-space:nowrap;min-height:40px;min-width:62px;padding:0 15px;border-radius:20px;color:var(--soluk);font-weight:600}
 .sec button[aria-pressed=true]{background:var(--dolu);color:var(--dolu-yazi)}
 .sec button:disabled{opacity:.35}
 input[type=number]{width:88px;height:44px;border-radius:10px;border:1.5px solid var(--sinir);background:transparent;padding:0 10px;font-size:17px;text-align:right}
@@ -396,10 +396,10 @@ dialog{color:var(--yazi);position:fixed;inset:auto 0 calc(var(--fark,0px)*-1);wi
 dialog::backdrop{background:rgba(0,0,0,.45)}
 dialog[open]{animation:cik .28s cubic-bezier(.2,.9,.3,1)}
 @keyframes cik{from{transform:translateY(40px);opacity:0}}
-dialog form[method]{position:sticky;top:-18px;z-index:2;margin:-18px calc(var(--kenar)*-1) 4px;padding:14px var(--kenar) 8px;background:var(--deniz);display:flex;justify-content:space-between;align-items:center}
+dialog form[method]{position:sticky;top:-18px;z-index:2;margin:-18px calc(var(--kenar)*-1) 4px;padding:14px var(--kenar) 8px;background:var(--deniz);display:flex;justify-content:space-between;align-items:center;gap:12px}
 dialog h2{font-size:26px;font-weight:500;letter-spacing:-.015em}
 dialog h3{font-size:18px;font-weight:600;margin:26px 0 6px}
-.kapat{min-height:44px;padding:0 16px;margin-right:-4px;border-radius:22px;background:var(--yumusak);font-weight:600}
+.kapat{min-height:44px;padding:0 16px;flex:none;white-space:nowrap;border-radius:22px;background:var(--yumusak);font-weight:600}
 dialog .dugme{margin:14px 0 6px}
 .yan{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
 #il-ara{margin-top:10px}
@@ -585,3 +585,6 @@ html[data-aydin]{color-scheme:light}
 /* Android uygulaması: durum çubuğunun altı okurken açık zeminde kalmasın */
 [data-android][data-aydin] body::before,[data-android] body[data-okuma][data-zemin=kagit]::before{content:"";position:fixed;inset:0 0 auto;height:var(--pay-ust,0px);background:#17304c;z-index:8}
 #kesin{margin-top:16px;padding:16px 18px 18px;border-radius:22px;background:var(--yumusak)}#kesin p{margin:0 0 12px}
+@media (max-width:374px){.ayet-alet{grid-template-columns:42px minmax(0,1.5fr) minmax(0,1fr) 42px;gap:6px}.ayet-alet button{font-size:15px;padding:0 6px;line-height:1.15;white-space:normal}dialog h2{font-size:22px}#kaza-liste .yan{flex-wrap:nowrap;gap:8px}#kaza-liste input{width:76px}.durum-gonder button{font-size:15px;padding:0 12px;white-space:nowrap}}
+@media (max-width:359px){.izgara button{font-size:14px}#d-takvim table{font-size:10.5px}#d-takvim :is(th,td){padding-left:2px}}
+[data-yazi=buyuk] dialog table{font-size:clamp(9.5px,3vw,15px)}
