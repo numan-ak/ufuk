@@ -1,0 +1,4 @@
+"NSLocationWhenInUseUsageDescription" = "To work out prayer times and the qibla for where you are, and to find nearby mosques.";
+"NSAlarmKitUsageDescription" = "To play the adhan at prayer time even when your phone is on silent.";
+"NSCameraUsageDescription" = "To use a photo you take in a status picture.";
+"NSPhotoLibraryAddUsageDescription" = "To save the status picture you made to Photos.";

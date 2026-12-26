@@ -1,4 +1,5 @@
 // Durum görseli: ayet, sünnet, cuma ve özel günler için paylaşılabilir kart. Görsel cihazda çizilir, hiçbir yere gönderilmez.
+import { SITE } from './android.js';
 import { EN, T } from './dil.js';
 export const SILUET = 'M118 14L122.5 32.900000000000006V73.83999999999999h3.78v4.5h-3.78V150H113.5V78.33999999999999h-3.78v-4.5h3.78V32.900000000000006Z M482 14L486.5 32.900000000000006V73.83999999999999h3.78v4.5h-3.78V150H477.5V78.33999999999999h-3.78v-4.5h3.78V32.900000000000006Z M186 38L190.0 54.8V87.28h3.36v4.0h-3.36V150H182.0V91.28h-3.36v-4.0h3.36V54.8Z M414 38L418.0 54.8V87.28h3.36v4.0h-3.36V150H410.0V91.28h-3.36v-4.0h3.36V54.8Z M250 74A50 43.0 0 0 1 350 74Z M250 73h100v12H250z M216 104A84 72.24 0 0 1 384 104Z M196 112A26 22.36 0 0 1 248 112Z M352 112A26 22.36 0 0 1 404 112Z M190 126A20 17.2 0 0 1 230 126Z M370 126A20 17.2 0 0 1 410 126Z M196 103h208v50H196z M150 124h300v30H150z M150 125A12 10.32 0 0 1 174 125Z M174 125A12 10.32 0 0 1 198 125Z M402 125A12 10.32 0 0 1 426 125Z M426 125A12 10.32 0 0 1 450 125Z M298.5 16h3v18h-3z';
 const MARKA = 'M166 262a90 90 0 0 1 80-89.4L256 132l10 40.600a90 90 0 0 1 80 89.400z M116 90L129.0 144.6V165.68h10.92v13.0h-10.92V262H103.0V178.68h-10.92v-13.0h10.92V144.6Z M396 90L409.0 144.6V165.68h10.92v13.0h-10.92V262H383.0V178.68h-10.92v-13.0h10.92V144.6Z M169.0 273.1A104 104 0 1 0 343.0 273.1A88 88 0 1 1 169.0 273.1Z';
@@ -116,7 +117,7 @@ export const tebrik = ad => TEBRIK[ad] || ad.replace(/Kandili$/, 'Kandiliniz').r
 /** kaynaklar(): [{ id, ad, kart(n) }] listesi verir. n, "Başka söz" düğmesiyle artar. */
 export function durumKur({ $, el, oku, yaz, ileti, kaynaklar }) {
   const d = oku('durum', { zemin: 'aksam', kare: false });
-  const adres = k => new URL((EN ? 'en/' : '') + (k.yol || (EN ? '' : '.')), new URL('.', location.href)).href;
+  const adres = k => new URL((EN ? 'en/' : '') + (k.yol || (EN ? '' : '.')), SITE).href;
   const resimler = {}; let foto = null;
   const resimAl = id => id === 'foto' ? foto : RESIM[id] ? resimler[id] ||= new Promise((ok, hata) => { const r = new Image(); r.onload = () => ok(r); r.onerror = () => { delete resimler[id]; hata(); }; r.src = `zemin/${id}.jpg`; }) : null;
   const zeminSec = id => { d.zemin = id; if (id !== 'foto') yaz('durum', d); goster(); };

@@ -1,4 +1,4 @@
-import { A, dosyaKaydet } from './android.js';
+import { A, IOS, SITE, dosyaKaydet } from './android.js';
 import { EN, YEREL, T, cogul, gunAd, tebrikEn, dilDegis } from './dil.js';
 import { sayfaCevir } from './sayfaen.js';
 import { AYET_EN } from './ayeten.js';
@@ -406,7 +406,14 @@ function yerSec(y) {
   yer = { ad, lat, lng, tz, ...(yer.elle && yer.tz === tz ? { yontem: yer.yontem, ...(yer.hanefi && { hanefi: true }), elle: true } : (({ yontem, hanefi }) => ({ ...(yontem && { yontem }), ...(hanefi && { hanefi }) }))(yontemli(y))) }; yaz('yer', yer);
   $('d-yer').close(); yerDegisti();
 }
+/* iPhone widget'ı: 40 günün vakitleri. Bildirimler kapalıyken de gider. */
+function widgetaVer() {
+  const l = [], gun = gunBasi(Date.now(), yer.tz) + GUN / 2;
+  for (let g = -1; g < 40; g++) { const h = hicri(gun + g * GUN, yer.tz); for (const v of gunVakitleri(yer, gun + g * GUN)) l.push({ an: v.an, id: v.id, ad: v.ad, kalan: T(`${h.ay === 9 && v.id === 'aksam' ? 'İftara' : v.yonelme} kalan`, `Time to ${h.ay === 9 && v.id === 'aksam' ? 'iftar' : v.ad}`) }); }
+  A.widget(JSON.stringify({ yer: yer.ad, tz: yer.tz, dil: EN ? 'en' : 'tr', liste: l }));
+}
 function yerDegisti() {
+  if (IOS) widgetaVer();
   bakis = null; clearTimeout(bakisSon); cancelAnimationFrame(kayma);
   gunuKur(); vakitYaz(); notYaz(); kible.yenile(); if (sekme === 'sunnet') sunnet.ac(); if (sekme === 'daha') daha.ac(); yerles(); esitle(); kur();
 }
@@ -425,7 +432,7 @@ $('konum').onclick = () => {
     yerSec({ ad: tr ? (uz(en) < 12 ? en.ad : T(`${en.ad} yakını`, `Near ${en.ad}`)) : T('Konumum', 'My location'), lat, lng, tz });
   }, e => {
     $('konum').disabled = false;
-    $('konum-durum').textContent = e.code === 1 ? T('Konum izni kapalı. Tarayıcı ayarından açabilir ya da listeden ilini seçebilirsin.', 'Location permission is off. Turn it on in your browser settings or choose a city from the list.') : T('Konum bulunamadı. Listeden ilini seç.', 'Location not found. Choose your city from the list.');
+    $('konum-durum').textContent = e.code === 1 ? A ? T('Konum izni kapalı. Telefon ayarlarından açabilir ya da listeden ilini seçebilirsin.', 'Location permission is off. Turn it on in your phone settings or choose a city from the list.') : T('Konum izni kapalı. Tarayıcı ayarından açabilir ya da listeden ilini seçebilirsin.', 'Location permission is off. Turn it on in your browser settings or choose a city from the list.') : T('Konum bulunamadı. Listeden ilini seç.', 'Location not found. Choose your city from the list.');
   }, { timeout: 12000, maximumAge: 600000 });
 };
 
@@ -448,7 +455,7 @@ $('ac-takvim').onclick = takvimAc;
 /* Hatırlatıcılar */
 let kayit = null, abonelikVar = false, sunucuVar = true;
 const destek = !!A || 'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window;
-const iosTarayici = /iPhone|iPad|iPod/.test(navigator.userAgent) && !navigator.standalone;
+const iosTarayici = !A && /iPhone|iPad|iPod/.test(navigator.userAgent) && !navigator.standalone;
 const TABAN = SUNUCU ? SUNUCU.replace(/\/$/, '') + '/' : new URL('.', location.href).href;
 const api = async (yol, govde) => {
   const r = await fetch(TABAN + 'api/' + yol, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(govde) });
@@ -498,7 +505,8 @@ function bildirimDurumu() {
     t.textContent = T('Bildirim izni kapalı. Telefon ayarlarından Ufuk’a izin ver.', 'Notification permission is off. Allow Ufuk in your phone settings.');
   } else if (izin() === 'denied') {
     ac.hidden = true; t.textContent = T('Bildirim izni kapalı. Tarayıcının site ayarlarından izin verip sayfayı yenile.', 'Notification permission is off. Allow it in the browser’s site settings and reload the page.');
-  } else if (A && abonelikVar) t.textContent = T('Bildirimler açık. Uygulama kapalıyken de ezan okunur, internet gerekmez.', 'Notifications are on. The adhan plays even when the app is closed, no internet needed.');
+  } else if (IOS && abonelikVar) t.textContent = T('Bildirimler açık. Vakit girince ezanın başı okunur, bildirime dokununca tamamı. Bildirimlerin sürmesi için Ufuk’u haftada bir aç.', 'Notifications are on. When a prayer begins you hear the start of the adhan, tap the notification for all of it. Open Ufuk once a week to keep them coming.');
+  else if (A && abonelikVar) t.textContent = T('Bildirimler açık. Uygulama kapalıyken de ezan okunur, internet gerekmez.', 'Notifications are on. The adhan plays even when the app is closed, no internet needed.');
   else t.textContent = abonelikVar ? T('Bildirimler açık. Uygulama kapalıyken de gelir.', 'Notifications are on. They arrive even when the app is closed.') : T('Aşağıdan seç, sonra bildirimleri aç.', 'Choose below, then turn on notifications.');
 }
 $('bildirim-ac').onclick = async () => {
@@ -519,6 +527,7 @@ $('bildirim-ac').onclick = async () => {
   bildirimDurumu();
 };
 $('bildirim-dene').onclick = async () => {
+  if (IOS) { A.dene(); ileti(T('Ezan 10 saniye sonra başlayacak. Uygulamadan çıkıp bekle. Telefon sessizdeyse yalnızca bildirim görünür.', 'The adhan will start in 10 seconds. Leave the app and wait. If your phone is on silent you will only see a notification.'), 8000); return; }
   if (A) { ileti(A.dene() ? T('Ezan 10 saniye sonra okunacak. İstersen uygulamayı kapatıp bekle.', 'The adhan will play in 10 seconds. You can close the app and wait.') : T('Telefon sessizde. 10 saniye sonra yalnızca bildirim gelecek.', 'Your phone is on silent. Only a notification will arrive in 10 seconds.'), 7000); return; }
   try { const ab = await kayit.pushManager.getSubscription(); await api('deneme', { endpoint: ab.endpoint }); ileti(T('Deneme gönderildi, birazdan gelir.', 'Test sent, it will arrive shortly.')); }
   catch { ileti(T('Deneme gönderilemedi. Bildirimleri kapatıp yeniden aç.', 'Could not send the test. Turn notifications off and on again.')); }
@@ -794,7 +803,7 @@ function gorunumUygula() {
   document.documentElement.dataset.arka = gorunum.arka; document.documentElement.dataset.yazi = gorunum.yazi;
   const acik = gorunum.arka === 'ebru' || gorunum.arka === 'cini';
   document.documentElement.toggleAttribute('data-aydin', acik);
-  document.documentElement.toggleAttribute('data-ios', !!navigator.standalone);
+  document.documentElement.toggleAttribute('data-ios', IOS || !!navigator.standalone);
   document.querySelector('meta[name=theme-color]').content = { gok: '#0b1030', kandil: '#100d0a', ebru: '#fdf6f3', cini: '#f7fafb' }[gorunum.arka];
   for (const b of $('g-tema').children) b.setAttribute('aria-pressed', b.dataset.tema === gorunum.arka);
   $('g-yazi').value = gorunum.yazi;
@@ -837,6 +846,7 @@ if (A) {
   $('h-sessiz').onchange = e => A.sessizde(e.target.checked);
   window.ufukGit = (s, e) => { document.querySelectorAll('dialog[open]').forEach(d => d.close()); if (SEKMELER.includes(s)) git(s); daha.bekleyenler().then(() => { vakitYaz(); if (e) ezanBak(true); }); };
   telefonBak();
+  if (IOS) widgetaVer();
 }
 /* İlk açılış: önce yer, sonra bildirim sorusu */
 function ilkAcilis() { try {
@@ -860,7 +870,7 @@ $('izin-evet').onclick = async () => {
 
 /* Ana ekrana ekleme, paylaşma, yedekleme, hakkında */
 $('paylas').onclick = async () => {
-  const v = { title: 'Ufuk', text: T('Namaz vakitlerini gökyüzünden okuyan, ücretsiz ve reklamsız uygulama:', 'A free, ad free app that reads prayer times from the sky:'), url: new URL(EN ? 'en/' : '.', new URL('.', location.href)).href };
+  const v = { title: 'Ufuk', text: T('Namaz vakitlerini gökyüzünden okuyan, ücretsiz ve reklamsız uygulama:', 'A free, ad free app that reads prayer times from the sky:'), url: new URL(EN ? 'en/' : '.', SITE).href };
   try { if (navigator.share) await navigator.share(v); else { await navigator.clipboard.writeText(v.url); ileti(T('Adres kopyalandı.', 'Address copied.')); } }
   catch (e) { if (e.name !== 'AbortError') ileti(v.url, 8000); }
 };

@@ -1,10 +1,14 @@
-// Android uygulamasının köprüsü (android/ klasörü). Tarayıcıda A boştur ve bu dosya hiçbir şey yapmaz.
+// Telefon uygulamalarının köprüsü (android/ ve ios/ klasörleri). Tarayıcıda A boştur ve bu dosya hiçbir şey yapmaz.
+// iPhone aynı adları kullanan bir vekil verir (ios/Ufuk/Ekran.swift), ayrıca UfukIos doğrudur.
 export const A = globalThis.UfukAndroid || null;
+export const IOS = !!(A && globalThis.UfukIos);
+/** Paylaşılan bağlantıların kökü. iPhone uygulamasında sayfanın kendi adresi dışarıda açılmaz. */
+export const SITE = IOS || typeof location === 'undefined' ? 'https://numan-ak.github.io/ufuk/' : new URL('.', location.href).href;
 
 /** Android görünümünde olmayan web özelliklerini telefonun kendisiyle tamamlar. */
 if (A) {
   const kok = document.documentElement;
-  kok.toggleAttribute('data-android', true);
+  kok.toggleAttribute(IOS ? 'data-ios' : 'data-android', true);
   // Durum çubuğu ve gezinme çubuğu payları
   window.ufukPay = (ust, alt) => { kok.style.setProperty('--pay-ust', ust + 'px'); kok.style.setProperty('--pay-alt', alt + 'px'); };
   A.hazir();
@@ -18,6 +22,16 @@ if (A) {
     if (f) A.paylasDosya(f.name, f.type, await veri(f));
     else A.paylas(v.title || '', [v.text, v.url].filter(Boolean).join(' '));
   });
+  if (IOS) {
+    // Safari'nin sayfaya vermediği iki şey: titreşim ve konum izni istemeden çalışan pusula
+    koy('vibrate', p => { A.titre(Array.isArray(p) ? 'basari' : p > 25 ? 'orta' : 'hafif'); return true; });
+    let bekleyen = [];
+    window.ufukKonum = (lat, lng, kod) => { const l = bekleyen; bekleyen = []; for (const [ok, hata] of l) if (kod) hata?.({ code: kod }); else ok({ coords: { latitude: lat, longitude: lng } }); };
+    koy('geolocation', { getCurrentPosition(ok, hata) { bekleyen.push([ok, hata]); if (bekleyen.length === 1) A.konum(); } });
+    window.DeviceOrientationEvent = undefined;
+    window.ufukPusula = (yon, hata) => dispatchEvent(Object.assign(new Event('deviceorientation'), { webkitCompassHeading: yon, webkitCompassAccuracy: hata }));
+    addEventListener('DOMContentLoaded', () => new MutationObserver(() => A.pusula(document.body.dataset.sekme === 'kible')).observe(document.body, { attributes: true, attributeFilter: ['data-sekme'] }));
+  }
   let tutan = 0;
   document.addEventListener('visibilitychange', () => { if (document.hidden) { tutan = 0; A.ekranAcik(false); } });
   koy('wakeLock', { async request() {

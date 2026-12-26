@@ -1,0 +1,73 @@
+#if DEBUG
+import AlarmKit
+import SwiftUI
+import UserNotifications
+import WebKit
+
+/// Yalnızca geliştirme derlemesinde: ios/UITest bu değişkenlerle açar, sonuçlar Documents klasörüne yazılır.
+enum Deneme {
+    private static let ortam = ProcessInfo.processInfo.environment
+
+    static func basla(_ e: Ekran) {
+        if let k = ortam["UFUK_JS"] { Task { @MainActor in await hazirBekle(e.web); try? await Task.sleep(for: .seconds(1)); e.js(k) } }
+        if ortam["UFUK_DENEME"] != nil { Task { @MainActor in await dene(e) } }
+    }
+    @MainActor private static func js(_ w: WKWebView, _ k: String) async -> String {
+        do { let v = try await w.callAsyncJavaScript(k, contentWorld: .page); return v.map { "\($0)" } ?? "null" } catch { return "HATA \((error as NSError).userInfo)" }
+    }
+    @MainActor private static func hazirBekle(_ w: WKWebView) async { for _ in 0..<120 { if await js(w, "return !!window.ufukHazir") == "1" { return }; try? await Task.sleep(for: .milliseconds(500)) } }
+
+    @MainActor private static func dene(_ e: Ekran) async {
+        let w = e.web!, klasor = FileManager.default.urls(for: .documentDirectory, in: .userDomainMask)[0]
+        var l: [[String: String]] = []
+        func bak(_ ad: String, _ iyi: Bool, _ ek: String = "") { l.append(["ad": ad, "iyi": iyi ? "evet" : "hayır", "ek": String(ek.prefix(400))]) }
+        await hazirBekle(w)
+        try? await Task.sleep(for: .seconds(2))
+        let ac = await js(w, "return [!!window.ufukHazir, document.querySelectorAll('#vakitler li').length, document.documentElement.hasAttribute('data-ios'), location.href, navigator.language].join(' ')")
+        bak("sayfa açıldı", ac.hasPrefix("true 6 true"), ac)
+        let pay = await js(w, "const d=document.createElement('i');d.style.cssText='position:fixed;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)';document.body.append(d);const c=getComputedStyle(d);return c.paddingTop+' '+c.paddingBottom")
+        bak("kenar payı", !pay.hasPrefix("0px"), pay)
+        let acik = await js(w, "return localStorage['ufuk.alarm']")
+        bak("kayıtlar kapanınca duruyor", acik.contains("true"), acik)
+        let parca = await js(w, "const r=await fetch('ses/ezan.mp3',{headers:{Range:'bytes=0-99'}});return r.status+' '+(await r.arrayBuffer()).byteLength")
+        bak("dosya parça parça okunuyor", parca == "206 100", parca)
+        let ses = await js(w, "const a=new Audio('ses/ezan.mp3');a.volume=.2;await a.play();await new Promise(t=>setTimeout(t,2500));const s=a.currentTime+' '+a.duration;a.pause();return s")
+        bak("ezan uygulamada çalıyor", (Double(ses.split(separator: " ").first ?? "") ?? 0) > 1, ses)
+        let kon = await js(w, "return await new Promise(t=>navigator.geolocation.getCurrentPosition(k=>t(k.coords.latitude+' '+k.coords.longitude),h=>t('hata '+h.code)))")
+        bak("konum", kon.hasPrefix("40."), kon)
+        let pus = await js(w, "return await new Promise(t=>{addEventListener('deviceorientation',e=>t(e.webkitCompassHeading+' '+e.webkitCompassAccuracy),{once:true});ufukPusula(123.5,10)})")
+        bak("pusula olayı", pus == "123.5 10", pus)
+        let ag = await js(w, "const o=[];for(const u of ['https://geocoding-api.open-meteo.com/v1/search?name=Batman&count=1','https://cdn.jsdelivr.net/npm/quran-json@3.1.2/dist/chapters/tr/1.json','https://quranenc.com/api/v1/translation/sura/turkish_shahin/1'])try{o.push((await fetch(u)).status)}catch(h){o.push(String(h))}return o.join(' ')")
+        bak("dış kaynaklar", ag.hasPrefix("200 200"), ag)
+
+        let b = Bildirimler.tek, p = b.plan
+        bak("60 günlük plan", (p?.liste.count ?? 0) > 400, "\(p?.liste.count ?? 0) satır, sessizde \(b.sessizde), izin \(b.izin)")
+        await withCheckedContinuation { c in b.dagit { c.resume() } }
+        let r = await UNUserNotificationCenter.current().pendingNotificationRequests()
+        let an = r.compactMap { ($0.trigger as? UNTimeIntervalNotificationTrigger)?.nextTriggerDate() }.sorted()
+        let gun = (an.last ?? Date()).timeIntervalSinceNow / 86400
+        bak("bildirim kuyruğu", r.count <= 64 && gun > 5, "\(r.count) bildirim, \(gun) gün, uzat \(r.contains { $0.identifier == "uzat" }), kıldım düğmesi \(r.filter { $0.content.categoryIdentifier == "namaz" }.count)")
+        if #available(iOS 26.0, *) {
+            let a = (try? AlarmManager.shared.alarms) ?? []
+            bak("sessizi aşan alarmlar", b.sessizde && a.count > 10 && a.count <= 31, "\(a.count) alarm, izin \(AlarmManager.shared.authorizationState)")
+        }
+        if let x = p?.liste.first(where: { $0.u != nil && $0.n != nil && $0.g != nil }) {
+            await withCheckedContinuation { c in b.kildi(x.n!, x.g!) { c.resume() } }
+            let kalan = b.plan!.liste.filter { $0.u != nil && $0.n == x.n && $0.g == x.g }.count, al = await js(w, "return UfukAndroid.kildiAl()")
+            bak("kıldım", kalan == 0 && al.contains(x.n!), al)
+        } else { bak("kıldım", false, "uyarı satırı yok") }
+
+        let v = Vakitler.oku()
+        bak("widget verisi", (v?.liste.count ?? 0) == 246, "\(v?.yer ?? "yok") \(v?.liste.count ?? 0)")
+        if let v {
+            for (ad, boy, g) in [("widget-kucuk", CGSize(width: 170, height: 170), AnyView(KucukGorunum(v: v, an: .now))), ("widget-orta", CGSize(width: 364, height: 170), AnyView(OrtaGorunum(v: v, an: .now)))] {
+                let c = ImageRenderer(content: g.padding(16).frame(width: boy.width, height: boy.height).background { Gok(id: v.suanki(.now)?.id ?? "yatsi") }.clipShape(RoundedRectangle(cornerRadius: 24)))
+                c.scale = 3
+                try? c.uiImage?.pngData()?.write(to: klasor.appendingPathComponent(ad + ".png"))
+            }
+        }
+        try? JSONSerialization.data(withJSONObject: l, options: [.prettyPrinted, .withoutEscapingSlashes]).write(to: klasor.appendingPathComponent("sonuc.json"))
+        let y = UILabel(frame: CGRect(x: 20, y: 80, width: 200, height: 30)); y.text = "deneme bitti"; e.view.addSubview(y)
+    }
+}
+#endif

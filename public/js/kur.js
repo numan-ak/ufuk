@@ -1,7 +1,7 @@
 // Karşılama: tarayıcıda açana Ufuk'u cihazına nasıl ekleyeceğini gösterir. Uygulama olarak açılınca hiç çıkmaz.
 import { EN, T, dilDegis } from './dil.js';
 import { SILUET } from './durum.js';
-import { A } from './android.js';
+import { A, SITE } from './android.js';
 
 /** Cihaza ve tarayıcıya göre kurulum yolu. Saf işlevdir, testi test/kur.test.js içindedir. */
 export function yolBul({ ua, dokunma = 0, istek = false }) {
@@ -45,7 +45,7 @@ export function kurKur({ $, el, oku, yaz, ileti }) {
     window.ufukKur = null; i.prompt();
     if ((await i.userChoice).outcome !== 'accepted') { adimlar = true; goster(); }
   };
-  $('karsila-kopya').onclick = async () => { const a = new URL('.', location.href).href; try { await navigator.clipboard.writeText(a); ileti(T('Adres kopyalandı.', 'Address copied.')); } catch { ileti(a, 9000); } };
+  $('karsila-kopya').onclick = async () => { const a = SITE; try { await navigator.clipboard.writeText(a); ileti(T('Adres kopyalandı.', 'Address copied.')); } catch { ileti(a, 9000); } };
   $('karsila-gec').onclick = () => $('d-karsila').close();
   $('d-karsila').addEventListener('close', () => { yaz('karsila', { g: 1 }); const s = sonra; sonra = null; s?.(); });
   addEventListener('appinstalled', () => { window.ufukKur = null; bitti = true; $('kur').hidden = true; if ($('d-karsila').open) goster(); else ileti(T('Ufuk eklendi. Bundan sonra simgesinden açabilirsin.', 'Ufuk added. You can now open it from its icon.'), 5000); });

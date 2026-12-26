@@ -4,3 +4,5 @@ data/
 .wrangler/
 public/a/
 public/g/
+xcuserdata/
+ios/build/

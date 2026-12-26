@@ -1,0 +1,471 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {
+	};
+	objectVersion = 77;
+	objects = {
+		000000000000000055460001 = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			path = Ufuk;
+			sourceTree = "<group>";
+		};
+		000000000000000055460002 = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			path = Widget;
+			sourceTree = "<group>";
+		};
+		000000000000000055460003 = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			path = Ortak;
+			sourceTree = "<group>";
+		};
+		000000000000000055460004 = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			path = UITest;
+			sourceTree = "<group>";
+		};
+		000000000000000055460005 = {
+			isa = PBXFileReference;
+			lastKnownFileType = text.plist.xml;
+			path = "Ufuk-Info.plist";
+			sourceTree = "<group>";
+		};
+		000000000000000055460006 = {
+			isa = PBXFileReference;
+			lastKnownFileType = text.plist.xml;
+			path = "Widget-Info.plist";
+			sourceTree = "<group>";
+		};
+		000000000000000055460007 = {
+			isa = PBXFileReference;
+			lastKnownFileType = text.plist.entitlements;
+			path = "Ufuk.entitlements";
+			sourceTree = "<group>";
+		};
+		000000000000000055460008 = {
+			isa = PBXFileReference;
+			explicitFileType = wrapper.application;
+			includeInIndex = 0;
+			path = Ufuk.app;
+			sourceTree = BUILT_PRODUCTS_DIR;
+		};
+		000000000000000055460009 = {
+			isa = PBXFileReference;
+			explicitFileType = "wrapper.app-extension";
+			includeInIndex = 0;
+			path = UfukWidget.appex;
+			sourceTree = BUILT_PRODUCTS_DIR;
+		};
+		00000000000000005546000A = {
+			isa = PBXFileReference;
+			explicitFileType = wrapper.cfbundle;
+			includeInIndex = 0;
+			path = UfukUITest.xctest;
+			sourceTree = BUILT_PRODUCTS_DIR;
+		};
+		00000000000000005546000B = {
+			isa = PBXGroup;
+			children = (
+				000000000000000055460005,
+				000000000000000055460006,
+				000000000000000055460007,
+			);
+			path = Ayar;
+			sourceTree = "<group>";
+		};
+		00000000000000005546000C = {
+			isa = PBXGroup;
+			children = (
+				000000000000000055460008,
+				000000000000000055460009,
+				00000000000000005546000A,
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+		00000000000000005546000D = {
+			isa = PBXGroup;
+			children = (
+				000000000000000055460001,
+				000000000000000055460002,
+				000000000000000055460003,
+				000000000000000055460004,
+				00000000000000005546000B,
+				00000000000000005546000C,
+			);
+			sourceTree = "<group>";
+		};
+		00000000000000005546000E = {
+			isa = PBXBuildFile;
+			fileRef = 000000000000000055460009;
+			settings = {
+				ATTRIBUTES = (
+					RemoveHeadersOnCopy,
+				);
+			};
+		};
+		00000000000000005546000F = {
+			isa = PBXCopyFilesBuildPhase;
+			buildActionMask = 2147483647;
+			dstPath = "";
+			dstSubfolderSpec = 13;
+			files = (
+				00000000000000005546000E,
+			);
+			name = "Embed Foundation Extensions";
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		000000000000000055460010 = {
+			isa = PBXShellScriptBuildPhase;
+			alwaysOutOfDate = 1;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			name = "Copy web app";
+			runOnlyForDeploymentPostprocessing = 0;
+			shellPath = /bin/sh;
+			shellScript = "set -e\nrsync -a --delete --exclude a --exclude g --exclude en --exclude ekran --exclude kart --exclude 'paylas*' --exclude sw.js \"$SRCROOT/../public/\" \"$TARGET_BUILD_DIR/$UNLOCALIZED_RESOURCES_FOLDER_PATH/www/\"\n";
+		};
+		000000000000000055460011 = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		000000000000000055460012 = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		000000000000000055460013 = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		000000000000000055460016 = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 000000000000000055460015;
+			buildPhases = (
+				000000000000000055460011,
+				000000000000000055460012,
+				000000000000000055460013,
+				000000000000000055460010,
+				00000000000000005546000F,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				000000000000000055460014,
+			);
+			fileSystemSynchronizedGroups = (
+				000000000000000055460001,
+				000000000000000055460003,
+			);
+			name = Ufuk;
+			productName = Ufuk;
+			productReference = 000000000000000055460008;
+			productType = "com.apple.product-type.application";
+		};
+		000000000000000055460017 = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		000000000000000055460018 = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		000000000000000055460019 = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		00000000000000005546001B = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 00000000000000005546001A;
+			buildPhases = (
+				000000000000000055460017,
+				000000000000000055460018,
+				000000000000000055460019,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			fileSystemSynchronizedGroups = (
+				000000000000000055460002,
+				000000000000000055460003,
+			);
+			name = UfukWidget;
+			productName = UfukWidget;
+			productReference = 000000000000000055460009;
+			productType = "com.apple.product-type.app-extension";
+		};
+		00000000000000005546001C = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		00000000000000005546001D = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		00000000000000005546001E = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		000000000000000055460021 = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 000000000000000055460020;
+			buildPhases = (
+				00000000000000005546001C,
+				00000000000000005546001D,
+				00000000000000005546001E,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				00000000000000005546001F,
+			);
+			fileSystemSynchronizedGroups = (
+				000000000000000055460004,
+			);
+			name = UfukUITest;
+			productName = UfukUITest;
+			productReference = 00000000000000005546000A;
+			productType = "com.apple.product-type.bundle.ui-testing";
+		};
+		000000000000000055460023 = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 000000000000000055460022;
+			proxyType = 1;
+			remoteGlobalIDString = 00000000000000005546001B;
+			remoteInfo = UfukWidget;
+		};
+		000000000000000055460014 = {
+			isa = PBXTargetDependency;
+			target = 00000000000000005546001B;
+			targetProxy = 000000000000000055460023;
+		};
+		000000000000000055460024 = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 000000000000000055460022;
+			proxyType = 1;
+			remoteGlobalIDString = 000000000000000055460016;
+			remoteInfo = Ufuk;
+		};
+		00000000000000005546001F = {
+			isa = PBXTargetDependency;
+			target = 000000000000000055460016;
+			targetProxy = 000000000000000055460024;
+		};
+		000000000000000055460022 = {
+			isa = PBXProject;
+			attributes = {
+				BuildIndependentTargetsInParallel = 1;
+				LastSwiftUpdateCheck = 2600;
+				LastUpgradeCheck = 2600;
+				TargetAttributes = {
+					000000000000000055460021 = {
+						TestTargetID = 000000000000000055460016;
+					};
+				};
+			};
+			buildConfigurationList = 000000000000000055460025;
+			developmentRegion = en;
+			hasScannedForEncodings = 0;
+			knownRegions = (
+				en,
+				tr,
+				Base,
+			);
+			mainGroup = 00000000000000005546000D;
+			preferredProjectObjectVersion = 77;
+			productRefGroup = 00000000000000005546000C;
+			projectDirPath = "";
+			projectRoot = "";
+			targets = (
+				000000000000000055460016,
+				00000000000000005546001B,
+				000000000000000055460021,
+			);
+		};
+		000000000000000055460026 = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				ENABLE_USER_SCRIPT_SANDBOXING = NO;
+				GENERATE_INFOPLIST_FILE = NO;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				MARKETING_VERSION = 3.10.0;
+				SDKROOT = iphoneos;
+				SWIFT_EMIT_LOC_STRINGS = NO;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = 1;
+				DEBUG_INFORMATION_FORMAT = dwarf;
+				ENABLE_TESTABILITY = YES;
+				ONLY_ACTIVE_ARCH = YES;
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = DEBUG;
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+				UFUK_KIMLIK = com.numanak.ufuk.deneme;
+			};
+			name = Debug;
+		};
+		000000000000000055460027 = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				ENABLE_USER_SCRIPT_SANDBOXING = NO;
+				GENERATE_INFOPLIST_FILE = NO;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				MARKETING_VERSION = 3.10.0;
+				SDKROOT = iphoneos;
+				SWIFT_EMIT_LOC_STRINGS = NO;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = 1;
+				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
+				SWIFT_COMPILATION_MODE = wholemodule;
+				SWIFT_OPTIMIZATION_LEVEL = "-O";
+				UFUK_KIMLIK = com.numanak.ufuk;
+				VALIDATE_PRODUCT = YES;
+			};
+			name = Release;
+		};
+		000000000000000055460025 = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				000000000000000055460026,
+				000000000000000055460027,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		000000000000000055460028 = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CODE_SIGN_ENTITLEMENTS = Ayar/Ufuk.entitlements;
+				INFOPLIST_FILE = "Ayar/Ufuk-Info.plist";
+				LD_RUNPATH_SEARCH_PATHS = "$(inherited) @executable_path/Frameworks";
+				PRODUCT_BUNDLE_IDENTIFIER = "$(UFUK_KIMLIK)";
+				PRODUCT_NAME = Ufuk;
+			};
+			name = Debug;
+		};
+		000000000000000055460029 = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CODE_SIGN_ENTITLEMENTS = Ayar/Ufuk.entitlements;
+				INFOPLIST_FILE = "Ayar/Ufuk-Info.plist";
+				LD_RUNPATH_SEARCH_PATHS = "$(inherited) @executable_path/Frameworks";
+				PRODUCT_BUNDLE_IDENTIFIER = "$(UFUK_KIMLIK)";
+				PRODUCT_NAME = Ufuk;
+			};
+			name = Release;
+		};
+		000000000000000055460015 = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				000000000000000055460028,
+				000000000000000055460029,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		00000000000000005546002A = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				APPLICATION_EXTENSION_API_ONLY = YES;
+				CODE_SIGN_ENTITLEMENTS = Ayar/Ufuk.entitlements;
+				INFOPLIST_FILE = "Ayar/Widget-Info.plist";
+				LD_RUNPATH_SEARCH_PATHS = "$(inherited) @executable_path/Frameworks @executable_path/../../Frameworks";
+				PRODUCT_BUNDLE_IDENTIFIER = "$(UFUK_KIMLIK).widget";
+				PRODUCT_NAME = UfukWidget;
+				SKIP_INSTALL = YES;
+			};
+			name = Debug;
+		};
+		00000000000000005546002B = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				APPLICATION_EXTENSION_API_ONLY = YES;
+				CODE_SIGN_ENTITLEMENTS = Ayar/Ufuk.entitlements;
+				INFOPLIST_FILE = "Ayar/Widget-Info.plist";
+				LD_RUNPATH_SEARCH_PATHS = "$(inherited) @executable_path/Frameworks @executable_path/../../Frameworks";
+				PRODUCT_BUNDLE_IDENTIFIER = "$(UFUK_KIMLIK).widget";
+				PRODUCT_NAME = UfukWidget;
+				SKIP_INSTALL = YES;
+			};
+			name = Release;
+		};
+		00000000000000005546001A = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				00000000000000005546002A,
+				00000000000000005546002B,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		00000000000000005546002C = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				GENERATE_INFOPLIST_FILE = YES;
+				PRODUCT_BUNDLE_IDENTIFIER = com.numanak.ufuk.uitest;
+				PRODUCT_NAME = UfukUITest;
+				TEST_TARGET_NAME = Ufuk;
+			};
+			name = Debug;
+		};
+		00000000000000005546002D = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				GENERATE_INFOPLIST_FILE = YES;
+				PRODUCT_BUNDLE_IDENTIFIER = com.numanak.ufuk.uitest;
+				PRODUCT_NAME = UfukUITest;
+				TEST_TARGET_NAME = Ufuk;
+			};
+			name = Release;
+		};
+		000000000000000055460020 = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				00000000000000005546002C,
+				00000000000000005546002D,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+	};
+	rootObject = 000000000000000055460022;
+}

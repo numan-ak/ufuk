@@ -1,0 +1,4 @@
+"NSLocationWhenInUseUsageDescription" = "Namaz vakitlerini ve kıbleyi bulunduğun yere göre hesaplamak ve yakındaki camileri bulmak için.";
+"NSAlarmKitUsageDescription" = "Telefon sessizdeyken de vakit girince ezan okuyabilmek için.";
+"NSCameraUsageDescription" = "Durum görselinde kendi çektiğin fotoğrafı kullanabilmek için.";
+"NSPhotoLibraryAddUsageDescription" = "Hazırladığın durum görselini Fotoğraflar’a kaydedebilmek için.";
