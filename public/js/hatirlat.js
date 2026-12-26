@@ -58,5 +58,14 @@ export function siradaki(yer, tercih, sonra) {
   return { an, liste: hepsi.filter(b => b.an === an) };
 }
 
+/** Android uygulaması için: bugünden başlayarak `gunSayisi` günün bildirimleri, sıralı. Telefon bunları kendi alarmıyla verir. */
+export function plan(yer, tercih, bas, gunSayisi) {
+  const sunnet = tercih.sunnet || [], ogle = gunBasi(bas, yer.tz) + GUN / 2, l = [];
+  if (!tercih.vakit?.length && !tercih.once && !sunnet.length) return l;
+  // Yatsı ve gece sünnetleri ertesi güne sarkabilir: dünden başlanır, saat değişen günlerde kaymasın diye gün ortası alınır.
+  for (let d = -1; d < gunSayisi; d++) { const ms = ogle + d * GUN; l.push(...vakitBildirimleri(yer, tercih, ms), ...sunnetBildirimleri(yer, sunnet, ms, tercih.dil)); }
+  return l.filter(b => b.an > bas).sort((a, b) => a.an - b.an);
+}
+
 /** Kılındı diye işaretlenen namaz için "vakti çıkıyor" uyarısı gereksizdir. */
 export const gerekli = (b, kildi) => !(b.uyari && b.namaz && kildi?.[b.gun]?.includes(b.namaz));

@@ -1,0 +1,94 @@
+// Öykünücüde uçtan uca deneme: uygulamayı açar, bildirimi kurar, kapatır, ekranı söndürür ve ezanın gerçekten okunduğunu doğrular.
+import { execFileSync } from 'node:child_process';
+import fs from 'node:fs';
+const PK = 'com.numanak.ufuk', CIKTI = process.argv[2] || 'cikti';
+fs.mkdirSync(CIKTI, { recursive: true });
+const adb = (...a) => execFileSync('adb', a, { maxBuffer: 1 << 28 }).toString();
+const sh = k => adb('shell', k), bekle = ms => new Promise(t => setTimeout(t, ms));
+const resim = ad => fs.writeFileSync(`${CIKTI}/${ad}.png`, execFileSync('adb', ['exec-out', 'screencap', '-p'], { maxBuffer: 1 << 28 }));
+const sonuc = []; const bak = (ad, iyi, ek = '') => { sonuc.push({ ad, iyi: !!iyi, ek: String(ek).slice(0, 400) }); console.log(iyi ? 'TAMAM' : 'HATA ', ad, String(ek).slice(0, 400)); };
+let soket = null, no = 0; const bekleyen = new Map(), hatalar = [];
+async function baglan() {
+  soket?.close();
+  for (let i = 0; i < 40; i++) {
+    try {
+      const pid = sh(`pidof ${PK}`).trim().split(' ')[0];
+      adb('forward', 'tcp:9333', `localabstract:webview_devtools_remote_${pid}`);
+      const l = await (await fetch('http://127.0.0.1:9333/json')).json(), s = l.find(x => x.url.includes('/ufuk/'));
+      if (s) {
+        soket = new WebSocket(s.webSocketDebuggerUrl); await new Promise((t, r) => { soket.onopen = t; soket.onerror = r; });
+        soket.onmessage = e => { const m = JSON.parse(e.data); if (m.id) { bekleyen.get(m.id)?.(m); bekleyen.delete(m.id); } else if (m.method === 'Runtime.exceptionThrown') hatalar.push(m.params.exceptionDetails.exception?.description || m.params.exceptionDetails.text); };
+        await cdp('Runtime.enable'); return;
+      }
+    } catch { /* henüz açılmadı */ }
+    await bekle(1000);
+  }
+  throw new Error('sayfaya bağlanılamadı');
+}
+const cdp = (method, params = {}) => new Promise(t => { const id = ++no; bekleyen.set(id, t); soket.send(JSON.stringify({ id, method, params })); });
+const js = async k => { const r = (await cdp('Runtime.evaluate', { expression: k, awaitPromise: true, returnByValue: true, userGesture: true })).result; if (r.exceptionDetails) throw new Error(r.exceptionDetails.exception?.description); return r.result.value; };
+const hazir = async () => { for (let i = 0; i < 40 && !await js('!!window.ufukHazir'); i++) await bekle(500); };
+const ac = async () => { sh(`am start -n ${PK}/.AnaEkran`); await baglan(); await hazir(); await bekle(1500); };
+const servis = () => sh(`dumpsys activity services ${PK}`).includes('EzanServisi');
+const calan = () => sh('dumpsys audio').split('\n').some(s => /AudioPlaybackConfiguration/.test(s) && /USAGE_ALARM/.test(s) && /state:started/.test(s));
+const bildirim = () => sh('dumpsys notification --noredact').split('NotificationRecord(').filter(x => x.startsWith('0x') && x.includes(`pkg=${PK}`));
+
+async function dene() {
+sh(`pm grant ${PK} android.permission.ACCESS_COARSE_LOCATION`);
+await ac();
+bak('açılış', await js('window.ufukHazir'), await js('location.href+" "+navigator.userAgent'));
+bak('kurulum ekranı çıkmıyor', !await js("document.getElementById('d-karsila').open"));
+resim('1-ilk-acilis');
+bak('kenar payı', await js("parseInt(document.documentElement.style.getPropertyValue('--ust'))>10"), await js("document.documentElement.style.cssText"));
+bak('izin sorulmadan önce', await js('UfukAndroid.izin()') === 'default', await js('UfukAndroid.izin()'));
+await js("document.querySelectorAll('dialog[open]').forEach(d=>d.close())"); await bekle(600);
+sh(`pm grant ${PK} android.permission.POST_NOTIFICATIONS`); sh(`appops set ${PK} SCHEDULE_EXACT_ALARM allow`); await bekle(1000);
+await ac();
+await js("document.querySelectorAll('dialog[open]').forEach(d=>d.close());document.getElementById('bildirim-ac').onclick()"); await bekle(2500);
+bak('bildirim açıldı', await js("JSON.parse(localStorage['ufuk.alarm']).acik"), await js("document.getElementById('hatirlat-ozet').textContent"));
+const plan = JSON.parse(sh(`run-as ${PK} cat files/plan.json`)), l = plan.liste;
+bak('60 günlük plan', l.length > 400 && l.at(-1).an - l[0].an > 58 * 864e5, `${l.length} satır, ezan ${l.filter(x => x.e).length}`);
+const alarm = sh('dumpsys alarm'); bak('alarm kuruldu', alarm.includes('com.numanak.ufuk.VAKIT'), alarm.split('\n').filter(x => x.includes(PK)).slice(0, 3).join(' | '));
+for (const s of ['kuran', 'sunnet', 'zikir', 'vakit']) { await js(`document.querySelector('nav [data-git=${s}]').click()`); await bekle(1800); resim('2-' + s); }
+await js("document.getElementById('ac-hatirlat').onclick()"); await bekle(900); resim('3-hatirlatici');
+// geri düğmesi
+sh('input keyevent 4'); await bekle(900); bak('geri: pencere kapandı', !await js("document.getElementById('d-hatirlat').open"));
+await js("document.querySelector('nav [data-git=zikir]').click()"); await bekle(500); sh('input keyevent 4'); await bekle(700); bak('geri: ilk sekmeye döndü', await js("document.body.dataset.sekme") === 'vakit');
+// internetsiz sure
+await js("document.querySelector('nav [data-git=kuran]').click()"); await bekle(900); sh('cmd connectivity airplane-mode enable'); await bekle(1500);
+await js("document.querySelectorAll('#sureler button')[17].click()"); await bekle(2500); bak('internetsiz Kehf', await js("document.querySelectorAll('.mushaf .ay').length") >= 110, await js("document.querySelectorAll('.mushaf .ay').length")); resim('4-kehf');
+sh('cmd connectivity airplane-mode disable'); sh('input keyevent 4'); await bekle(900); bak('geri: sureden listeye', await js("!document.body.hasAttribute('data-okuma')"));
+// huzur sesi arka planda
+await js("import('/ufuk/js/ortam.js').then(()=>1)");
+const s0 = await js("(async()=>{const a=new Audio('ses/deniz.mp3');window.dn=a;await a.play();await new Promise(t=>setTimeout(t,1500));return a.currentTime+' '+a.duration})()"); bak('mp3 çalıyor', parseFloat(s0) > .5, s0);
+bak('arka plan ses servisi', sh(`dumpsys activity services ${PK}`).includes('SesServisi')); await js('dn.pause()'); await bekle(5500); bak('ses durunca servis kapandı', !sh(`dumpsys activity services ${PK}`).includes('SesServisi'));
+// konum
+sh('settings put secure location_mode 3'); adb('emu', 'geo', 'fix', '29.0', '41.0');
+bak('konum', true, await js("new Promise(t=>navigator.geolocation.getCurrentPosition(p=>t(p.coords.latitude+','+p.coords.longitude),e=>t('hata '+e.message),{timeout:15000}))"));
+
+// 1. Uygulama kapalı, ekran sönükken ezan
+const kur = async (sn, ek) => { const p = { dil: 'tr', liste: [{ an: Date.now() + sn * 1000, b: 'Akşam vakti girdi', m: 'Saat 17.42.', s: 'vakit', n: 'aksam', g: '2026-12-26', v: 1, ...ek }, { an: Date.now() + 36e5, b: 'Yatsıya 30 dakika', m: 'Akşam namazını kılmadıysan', s: 'vakit', n: 'aksam', g: '2026-12-26', u: 1 }, { an: Date.now() + 72e5, b: 'x', m: 'y', s: 'sunnet' }] }; await js(`UfukAndroid.kur(${JSON.stringify(JSON.stringify(p))})`); };
+const oldur = async () => { sh('input keyevent 3'); await bekle(1500); sh(`am kill ${PK}`); await bekle(1500); };
+await kur(25, { e: 2 }); await oldur();
+bak('uygulama kapandı', !(() => { try { return sh(`pidof ${PK}`).trim(); } catch { return ''; } })());
+sh('input keyevent 223'); sh('dumpsys deviceidle force-idle'); await bekle(24000);
+bak('uykudayken ezan başladı', servis()); bak('ses gerçekten çalıyor', calan(), sh('dumpsys audio').split('\n').filter(x => x.includes('AudioPlaybackConfiguration')).join(' | '));
+sh('dumpsys deviceidle unforce'); sh('input keyevent 224'); sh('wm dismiss-keyguard'); await bekle(1000); resim('5-ezan-kilit'); sh('cmd statusbar expand-notifications'); await bekle(1500); resim('6-ezan-bildirim');
+let b = bildirim(); bak('bildirimde Durdur ve Kıldım', b.some(x => x.includes('Durdur') && x.includes('Kıldım')), b.length);
+const dugme = ad => { sh('uiautomator dump /sdcard/u.xml'); const x = sh('cat /sdcard/u.xml'), m = [...x.matchAll(/text="([^"]*)"[^>]*?bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]"/g)].find(m => m[1].toLowerCase() === ad.toLowerCase()); if (!m) return false; sh(`input tap ${(+m[2] + +m[4]) / 2} ${(+m[3] + +m[5]) / 2}`); return true; };
+bak('Kıldım düğmesine basıldı', dugme('Kıldım')); await bekle(2000); bak('ezan sustu', !servis() && !calan());
+const p2 = JSON.parse(sh(`run-as ${PK} cat files/plan.json`)).liste; bak('kılınan namazın uyarısı düştü', !p2.some(x => x.u) && p2.length === 2, p2.length);
+sh('cmd statusbar collapse'); await ac(); bak('kıldım uygulamaya geçti', await js("(JSON.parse(localStorage['ufuk.takip']).gunler['2026-12-26']||[]).includes('aksam')"));
+// 2. Sessizde yalnızca bildirim
+sh('cmd notification set_dnd priority'); await kur(12, { e: 2 }); await oldur(); await bekle(14000); bak('rahatsız etmede ezan okunmuyor', !servis() && !calan()); bak('ama bildirim geldi', bildirim().some(x => x.includes('Akşam vakti girdi'))); sh('cmd notification set_dnd off');
+// 3. Tekbir kendiliğinden biter
+await ac(); await kur(10, { e: 1 }); await oldur(); await bekle(13000); bak('tekbir çalıyor', calan()); await bekle(18000); bak('tekbir bitti, bildirim kaldı', !servis() && bildirim().length > 0);
+// 4. Yeniden başlatma
+await ac(); await js("document.dispatchEvent(new Event('visibilitychange'))"); await bekle(1500);
+adb('reboot'); adb('wait-for-device'); for (let i = 0; i < 90; i++) { try { if (sh('getprop sys.boot_completed').trim() === '1') break; } catch { /* açılıyor */ } await bekle(2000); }
+await bekle(25000); bak('telefon yeniden başlayınca alarm duruyor', sh('dumpsys alarm').includes('com.numanak.ufuk.VAKIT'));
+sh('input keyevent 224'); sh('wm dismiss-keyguard'); await ac(); resim('7-yeniden'); bak('sayfa hatası yok', !hatalar.length, hatalar.join(' | '));
+}
+try { await dene(); } catch (e) { bak('deneme yarıda kesildi', false, e.stack); try { resim('hata'); } catch { /* */ } }
+fs.writeFileSync(`${CIKTI}/sonuc.json`, JSON.stringify(sonuc, null, 1)); fs.writeFileSync(`${CIKTI}/kayit.txt`, adb('logcat', '-d', '-t', '4000').split('\n').filter(x => /ufuk|AndroidRuntime|chromium/i.test(x)).join('\n'));
+soket?.close(); process.exit(sonuc.some(x => !x.iyi) ? 1 : 0);

@@ -233,7 +233,9 @@
   <h3>Ezan sesi</h3>
   <p class="kucuk">Telefonlar kapalı bir web uygulamasının kendiliğinden ses çalmasına izin vermiyor. Ufuk kapalıyken bildirim gelir, dokununca ezan başlar. Kendiliğinden okunsun istersen ezan nöbetini aç.</p>
   <div class="h"><span>Ne kadar okunsun<small>Sabah için yalnızca tekbir okunur</small></span><select id="h-boy" aria-label="Ezan ne kadar okunsun"><option value="tam">Ezanın tamamı</option><option value="tekbir">Yalnızca tekbir</option><option value="tini">Kısa tını</option></select></div>
-  <div class="h"><span>Ezan nöbeti<small id="nobet-not"></small></span><label class="anahtar"><input id="h-nobet" type="checkbox" role="switch" aria-label="Ezan nöbeti"></label></div>
+  <button id="kesin" class="yumusak" type="button" hidden>Tam vaktinde okunması için izin ver</button>
+  <div class="h" data-telefon hidden><span>Telefon sessizdeyken de okunsun<small>Kapalıysa sessizde yalnızca bildirim gelir</small></span><label class="anahtar"><input id="h-sessiz" type="checkbox" role="switch" aria-label="Telefon sessizdeyken de okunsun"></label></div>
+  <div class="h" data-web><span>Ezan nöbeti<small id="nobet-not"></small></span><label class="anahtar"><input id="h-nobet" type="checkbox" role="switch" aria-label="Ezan nöbeti"></label></div>
   <div class="h"><span>Ekranı açık tut<small>Evde ezan saati olarak kullanmak için</small></span><label class="anahtar"><input id="h-ekran" type="checkbox" role="switch" aria-label="Ekranı açık tut"></label></div>
   <button id="ezan-dene" class="yazi-dugme" type="button">Sesi dinle</button>
   <h3>Sünnetler</h3>
@@ -369,9 +371,10 @@
   <h3>Gizlilik</h3>
   <ul class="madde">
     <li>Hesap açılmaz, reklam ve izleme kodu yoktur. Takip, kaza, zikir ve sünnet kayıtların cihazından çıkmaz.</li>
-    <li>Bildirimleri açarsan bildirim adresin, yaklaşık konumun (1 km), saat dilimin, seçimlerin ve o gün kıldım dediğin vakitler Cloudflare’deki sunucuda tutulur. Bildirimleri kapatınca silinir.</li>
+    <li data-telefon hidden>Konumun yalnızca telefonunda durur. Bildirimleri telefonun kendi alarmı verir, sunucuya hiçbir şey gönderilmez.</li>
+    <li data-web>Bildirimleri açarsan bildirim adresin, yaklaşık konumun (1 km), saat dilimin, seçimlerin ve o gün kıldım dediğin vakitler Cloudflare’deki sunucuda tutulur. Bildirimleri kapatınca silinir.</li>
     <li>Cami ararken konumun OpenStreetMap’in arama sunucusuna, şehir ararken yazdığın ad Open-Meteo’ya gider. Meal QuranEnc’ten, okunuş ve tefsir jsDelivr’dan, kıraat Islamic Network’ten indirilir. Bu siteler internet adresini görür.</li>
-    <li>Sayfa GitHub Pages’te durur, GitHub ziyaretlerin teknik kaydını tutabilir.</li>
+    <li data-web>Sayfa GitHub Pages’te durur, GitHub ziyaretlerin teknik kaydını tutabilir.</li>
   </ul>
   <h3>Kaynaklar</h3>
   <p>Kur’an metni: The Noble Quran Encyclopedia. Mealler: QuranEnc.com. Okunuş: quran-api, Kuran Database. Tefsirler: Muhtasar ve Sadi, tafsir_api. Kıraat: Mişari Raşid el Afasi. Ezan: Adam-synagda, Wikimedia Commons, CC0. Durum görselleri ve huzur sesleri Ufuk için bilgisayarda üretildi. Haritadaki camiler: © OpenStreetMap katkıda bulunanlar.</p>
@@ -379,7 +382,7 @@
     <a href="https://github.com/numan-ak/ufuk/issues" target="_blank" rel="noopener"><svg class="ik" aria-hidden="true"><use href="#i-bilgi"/></svg><span>Hata bildir ya da öneri yaz</span></a>
     <a href="https://github.com/numan-ak/ufuk" target="_blank" rel="noopener"><svg class="ik" aria-hidden="true"><use href="#i-ileri"/></svg><span>Kaynak kodu</span></a>
   </div>
-  <p class="kucuk">Sürüm <span id="surum">3.8.2</span></p>
+  <p class="kucuk">Sürüm <span id="surum">3.9.0</span></p>
 </dialog>
 
 <dialog id="d-zikir" aria-labelledby="d-zikir-b">

@@ -1,5 +1,6 @@
 // Kur'an bölümü. Arapça metin uygulamanın içindedir. Meal, tefsir ve kıraat açık kaynaklardan istenince alınır ve cihazda saklanır.
 import { EN, YEREL, T } from './dil.js';
+import { A } from './android.js';
 import { SON_SAYFA, hatimKur, hatimDurum, hatimIsaretle, gunEkle, bul, parca } from './hatim.js';
 
 const MEALLER = EN ? [
@@ -14,9 +15,10 @@ const MEALLER = EN ? [
 const ACIK = 'https://quranenc.com/api/v1/translation/sura/';
 const TEFSIR = 'https://cdn.jsdelivr.net/gh/spa5k/tafsir_api@main/tafsir/';
 // kimlik, ad, uzunluğu
-const TEFSIRLER = EN ? [
+// Android uygulamasında yalnızca Muhtasar: ötekilerin mağazada yayınlama izni belirsiz, onlara bağlantı verilir.
+const TEFSIRLER = (EN ? [
   ['en-tafsir-al-mukhtasar', 'Al-Mukhtasar', 'short'], ['en-al-jalalayn', 'Al-Jalalayn', 'short'], ['en-tafisr-ibn-kathir', 'Ibn Kathir', 'long'], ['en-tafsir-maarif-ul-quran', 'Maarif-ul-Quran', 'long']
-] : [['turkish-mokhtasar', 'Muhtasar', 'kısa'], ['turkish-tafsir-as-saadi-turkish', 'Sadi', 'uzun']];
+] : [['turkish-mokhtasar', 'Muhtasar', 'kısa'], ['turkish-tafsir-as-saadi-turkish', 'Sadi', 'uzun']]).slice(0, A ? 1 : 4);
 // Okunuş: Türkçesi Türkçe harflerle, İngilizcesi Tanzil çevriyazısından
 const OKUNUS = no => (EN ? `https://cdn.jsdelivr.net/npm/quran-json@3.1.2/dist/chapters/${no}.json` : `https://cdn.jsdelivr.net/gh/fawazahmed0/quran-api@1/editions/tur-latinalphabet1/${no}.json`);
 /** Türkçe metinde durak dışı okunuş ayraç içindedir, sade görünsün diye çıkarılır. */

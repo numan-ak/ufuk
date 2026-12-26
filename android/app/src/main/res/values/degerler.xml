@@ -1,0 +1,23 @@
+<resources>
+    <string name="ad" translatable="false">Ufuk</string>
+    <string name="kanal_ezan">Adhan</string>
+    <string name="kanal_vakit">Prayer times</string>
+    <string name="kanal_hatirlat">Reminders</string>
+    <string name="caliyor">Sound is playing</string>
+    <string name="kanal_ses">Background sound</string>
+    <string name="durdur">Stop</string>
+    <string name="kildim">I prayed</string>
+    <string name="deneme">Test adhan</string>
+    <string name="deneme_metin">Ufuk will call you like this, even when it is closed.</string>
+    <string name="uzat">Open Ufuk once</string>
+    <string name="uzat_metin">You have not opened Ufuk for a while. Open it once so the reminders continue.</string>
+    <string name="uygulama_yok">No app can open this.</string>
+    <string name="kaydedildi">Saved.</string>
+    <color name="gece">#0b1030</color>
+    <style name="Ufuk" parent="android:Theme.Material.NoActionBar">
+        <item name="android:windowBackground">@color/gece</item>
+        <item name="android:colorAccent">#f2b861</item>
+        <item name="android:navigationBarColor">@android:color/transparent</item>
+        <item name="android:statusBarColor">@android:color/transparent</item>
+    </style>
+</resources>

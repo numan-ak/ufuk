@@ -1,0 +1,49 @@
+// Android uygulamasının köprüsü (android/ klasörü). Tarayıcıda A boştur ve bu dosya hiçbir şey yapmaz.
+export const A = globalThis.UfukAndroid || null;
+
+/** Android görünümünde olmayan web özelliklerini telefonun kendisiyle tamamlar. */
+if (A) {
+  const kok = document.documentElement;
+  kok.toggleAttribute('data-android', true);
+  // Durum çubuğu ve gezinme çubuğu payları
+  window.ufukPay = (ust, alt) => { kok.style.setProperty('--ust', ust + 'px'); kok.style.setProperty('--alt', alt + 'px'); };
+  A.hazir();
+  new MutationObserver(() => A.cubuk(kok.hasAttribute('data-aydin'))).observe(kok, { attributes: true, attributeFilter: ['data-aydin'] });
+
+  const veri = f => new Promise((t, r) => { const o = new FileReader(); o.onload = () => t(String(o.result).split(',')[1] || ''); o.onerror = r; o.readAsDataURL(f); });
+  const koy = (ad, value) => Object.defineProperty(navigator, ad, { value, configurable: true });
+  koy('canShare', () => true);
+  koy('share', async v => {
+    const f = v.files?.[0];
+    if (f) A.paylasDosya(f.name, f.type, await veri(f));
+    else A.paylas(v.title || '', [v.text, v.url].filter(Boolean).join(' '));
+  });
+  let tutan = 0;
+  document.addEventListener('visibilitychange', () => { if (document.hidden) { tutan = 0; A.ekranAcik(false); } });
+  koy('wakeLock', { async request() {
+    let acik = true; tutan++; A.ekranAcik(true);
+    return { async release() { if (!acik) return; acik = false; tutan = Math.max(0, tutan - 1); if (!tutan) A.ekranAcik(false); } };
+  } });
+
+  // Kıraat ve huzur sesleri ekran kapanınca da sürsün: çalan ses varken telefon uygulamayı uyutmaz.
+  const calan = new Set(), oynat = HTMLMediaElement.prototype.play;
+  let sesSayac, sesVar = false;
+  const sesBak = () => { clearTimeout(sesSayac); sesSayac = setTimeout(() => { const v = calan.size > 0; if (v !== sesVar) { sesVar = v; A.arkada(v); } }, calan.size ? 300 : 4000); };
+  HTMLMediaElement.prototype.play = function () {
+    if (!this.ufukIzle) { this.ufukIzle = true; for (const o of ['pause', 'ended', 'error']) this.addEventListener(o, () => { calan.delete(this); sesBak(); }); this.addEventListener('playing', () => { calan.add(this); sesBak(); }); }
+    return oynat.call(this);
+  };
+  window.ufukSus = () => { for (const s of [...calan]) s.pause(); };
+
+  // Geri düğmesi: önce en üstteki pencere, sonra okuma, sonra ilk sekme. false dönerse uygulama arkaya geçer.
+  const yigin = [], ac = HTMLDialogElement.prototype.showModal;
+  HTMLDialogElement.prototype.showModal = function () { yigin.push(this); return ac.call(this); };
+  window.ufukGeri = () => {
+    let d; while ((d = yigin.pop()) && !d.open);
+    if (d) { if (d.dispatchEvent(new Event('cancel', { cancelable: true }))) d.close(); return true; }
+    if (history.state?.okuma) { history.back(); return true; }
+    if (document.body.dataset.sekme !== 'vakit') { document.querySelector('nav [data-git=vakit]').click(); return true; }
+    return false;
+  };
+}
+export const dosyaKaydet = async (ad, tur, blob) => A.kaydet(ad, tur, btoa(String.fromCharCode(...new TextEncoder().encode(await blob.text()))));

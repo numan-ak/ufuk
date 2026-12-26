@@ -1,0 +1,15 @@
+<resources>
+    <string name="kanal_ezan">Ezan</string>
+    <string name="kanal_vakit">Namaz vakitleri</string>
+    <string name="kanal_hatirlat">Hatırlatıcılar</string>
+    <string name="caliyor">Ses çalıyor</string>
+    <string name="kanal_ses">Arka planda ses</string>
+    <string name="durdur">Durdur</string>
+    <string name="kildim">Kıldım</string>
+    <string name="deneme">Deneme ezanı</string>
+    <string name="deneme_metin">Ufuk kapalıyken de böyle haber verecek.</string>
+    <string name="uzat">Ufuk’u bir kez aç</string>
+    <string name="uzat_metin">Uzun süredir açmadın. Hatırlatıcıların sürmesi için uygulamayı bir kez aç.</string>
+    <string name="uygulama_yok">Bunu açabilecek bir uygulama yok.</string>
+    <string name="kaydedildi">Kaydedildi.</string>
+</resources>

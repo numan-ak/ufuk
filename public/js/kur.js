@@ -1,6 +1,7 @@
 // Karşılama: tarayıcıda açana Ufuk'u cihazına nasıl ekleyeceğini gösterir. Uygulama olarak açılınca hiç çıkmaz.
 import { EN, T, dilDegis } from './dil.js';
 import { SILUET } from './durum.js';
+import { A } from './android.js';
 
 /** Cihaza ve tarayıcıya göre kurulum yolu. Saf işlevdir, testi test/kur.test.js içindedir. */
 export function yolBul({ ua, dokunma = 0, istek = false }) {
@@ -20,7 +21,7 @@ export function yolBul({ ua, dokunma = 0, istek = false }) {
 }
 
 export function kurKur({ $, el, oku, yaz, ileti }) {
-  const uygulama = () => matchMedia('(display-mode: standalone)').matches || !!navigator.standalone;
+  const uygulama = () => !!A || matchMedia('(display-mode: standalone)').matches || !!navigator.standalone;
   const chromium = 'BeforeInstallPromptEvent' in window;
   let adimlar = false, sonra = null, bitti = false;
   const simge = ad => { const s = document.createElementNS('http://www.w3.org/2000/svg', 'svg'), u = document.createElementNS('http://www.w3.org/2000/svg', 'use'); s.setAttribute('class', 'ik'); s.setAttribute('aria-hidden', 'true'); u.setAttribute('href', '#i-k-' + ad); s.append(u); return s; };

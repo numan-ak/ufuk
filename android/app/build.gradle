@@ -1,0 +1,36 @@
+import groovy.json.JsonSlurper
+plugins { id 'com.android.application' }
+
+// Sürüm tek yerden: kökteki package.json. 3.9.0 → 30900
+def surum = new JsonSlurper().parse(file('../../package.json')).version
+def (b, o, k) = surum.tokenize('.')*.toInteger()
+
+android {
+    namespace 'com.numanak.ufuk'
+    compileSdk 36
+    defaultConfig {
+        applicationId 'com.numanak.ufuk'
+        minSdk 26
+        targetSdk 36
+        versionCode b * 10000 + o * 100 + k
+        versionName surum
+    }
+    buildFeatures { buildConfig true }
+    compileOptions { sourceCompatibility JavaVersion.VERSION_17; targetCompatibility JavaVersion.VERSION_17 }
+    androidResources { noCompress 'mp3' }
+    lint { abortOnError true; disable 'SetJavaScriptEnabled' }
+}
+
+// Web sürümünün dosyaları uygulamanın içine girer, ayrı kopya tutulmaz.
+abstract class WebKopya extends DefaultTask {
+    @InputDirectory abstract DirectoryProperty getKaynak()
+    @OutputDirectory abstract DirectoryProperty getHedef()
+    @Inject abstract FileSystemOperations getDosya()
+    @TaskAction void kopyala() {
+        dosya.sync { it.from(kaynak) { c -> c.into('www'); c.exclude('a/**', 'g/**', 'en/**', 'ekran/**', 'kart/**', 'paylas*.jpg', 'ses/nobet.mp3', 'ses/BENI-OKU.txt', 'sw.js') }; it.into(hedef) }
+    }
+}
+def webKopya = tasks.register('webKopya', WebKopya) { kaynak = file('../../public') }
+androidComponents { onVariants(selector().all()) { v -> v.sources.assets.addGeneratedSourceDirectory(webKopya) { it.hedef } } }
+
+dependencies { implementation 'androidx.core:core:1.16.0' }

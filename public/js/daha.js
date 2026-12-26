@@ -1,4 +1,5 @@
 // Daha bölümü: namaz ve kaza takibi, günün ayeti, Ramazan, yakındaki camiler.
+import { A } from './android.js';
 import { EN, YEREL, T, cogul } from './dil.js';
 import { AYET_EN } from './ayeten.js';
 import { gunVakitleri, hicri, saat, gunBasi, namazAni, GUN } from './vakit.js';
@@ -26,6 +27,7 @@ export function dahaKur({ $, el, oku, yaz, al, ileti, kildiDegisti, ayetDurum, a
   }
   /** Bildirimdeki "Kıldım" düğmesinden gelenler. */
   async function bekleyenler() {
+    if (A) { const l = JSON.parse(A.kildiAl()); for (const { namaz, gun } of l) isaretle(namaz, true, gun); if (l.length) yazTakip(); return; }
     if (!('caches' in window)) return;
     try {
       const c = await caches.open('ufuk-veri'), l = await (await c.match('kildi'))?.json();

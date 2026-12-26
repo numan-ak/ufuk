@@ -1,10 +1,11 @@
+import { A, dosyaKaydet } from './android.js';
 import { EN, YEREL, T, cogul, gunAd, tebrikEn, dilDegis } from './dil.js';
 import { sayfaCevir } from './sayfaen.js';
 import { AYET_EN } from './ayeten.js';
 import { VAKITLER, YONTEMLER, yontemBul, gunVakitleri, saat, gunes, hicri, gelecekGunler, DINI_GUNLER, parcalar, gunBasi, namazAni, GUN } from './vakit.js';
 import { SUNNETLER, simdikiler, gunBilgisi, gununSunneti } from './sunnet.js';
 import { sunnetKur } from './sunnetsayfa.js';
-import { VARSAYILAN, NAMAZ, ONCE, siradaki, gerekli, gunAdi } from './hatirlat.js';
+import { VARSAYILAN, NAMAZ, ONCE, siradaki, plan, gerekli, gunAdi } from './hatirlat.js';
 import { SUNUCU } from './ayar.js';
 import { dahaKur, gununAyeti } from './daha.js';
 import { kuranKur } from './kuran.js';
@@ -44,7 +45,7 @@ function ileti(m, sure = 3500) { $('ileti').textContent = m; $('ileti').classLis
 const sahne = sahneKur($('sahne'), { sakin });
 const kible = kibleKur({ al: () => ({ yer, simdi: Date.now() }), oku, yaz, isik: v => { sahne.s.isikHedef = v; sahne.yenile(); } });
 const zikir = zikirKur({ oku, yaz, ileti, sakin });
-const daha = dahaKur({ ayetDurum: () => durum.ac('ayet'), ayetAc(no, n) { git('kuran'); kuran.ayetGoster(no, n); }, $, el, oku, yaz, ileti, al: () => ({ yer }), kildiDegisti(gun, namaz) { vakitYaz(); if (abonelikVar) kayit.pushManager.getSubscription().then(ab => ab && api('kildi', { endpoint: ab.endpoint, gun, namaz })).catch(() => {}); } });
+const daha = dahaKur({ ayetDurum: () => durum.ac('ayet'), ayetAc(no, n) { git('kuran'); kuran.ayetGoster(no, n); }, $, el, oku, yaz, ileti, al: () => ({ yer }), kildiDegisti(gun, namaz) { vakitYaz(); if (A) esitle(); else if (abonelikVar) kayit.pushManager.getSubscription().then(ab => ab && api('kildi', { endpoint: ab.endpoint, gun, namaz })).catch(() => {}); } });
 
 /* Günün verileri */
 function gunuKur() {
@@ -446,7 +447,7 @@ $('ac-takvim').onclick = takvimAc;
 
 /* Hatırlatıcılar */
 let kayit = null, abonelikVar = false, sunucuVar = true;
-const destek = 'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window;
+const destek = !!A || 'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window;
 const iosTarayici = /iPhone|iPad|iPod/.test(navigator.userAgent) && !navigator.standalone;
 const TABAN = SUNUCU ? SUNUCU.replace(/\/$/, '') + '/' : new URL('.', location.href).href;
 const api = async (yol, govde) => {
@@ -457,7 +458,18 @@ const api = async (yol, govde) => {
 const cevir = s => Uint8Array.from(atob(s.replace(/-/g, '+').replace(/_/g, '/')), k => k.charCodeAt(0));
 const aynisi = (a, b) => a && a.byteLength === b.length && new Uint8Array(a).every((x, i) => x === b[i]);
 
+const izin = () => (A ? A.izin() : Notification.permission);
+const izinIste = () => (A ? new Promise(t => { window.ufukIzin = t; A.izinIste(); }) : Notification.requestPermission());
+/* Android: 60 günün bildirimleri telefona verilir, alarmları telefonun kendisi kurar. Her açılışta ve her değişiklikte yenilenir. */
+function telefonaVer() {
+  const l = plan(yer, tercih, Date.now() - 60000, 60).filter(b => gerekli(b, { [b.gun]: b.gun ? daha.kilinan(b.gun) : [] }));
+  A.kur(JSON.stringify({ dil: tercih.dil, liste: l.map(b => ({
+    an: b.an, b: b.baslik, m: b.metin, s: b.sekme, ...(b.namaz && { n: b.namaz, g: b.gun }), ...(b.uyari && { u: 1 }),
+    ...(b.ezan && { v: 1 }), ...(b.ezan && gorunum.boy !== 'tini' && gorunum.ezanlar.includes(b.namaz) && { e: b.namaz === 'imsak' || gorunum.boy === 'tekbir' ? 1 : 2 })
+  })) }));
+}
 async function aboneOl() {
+  if (A) { telefonaVer(); yaz('alarm', { acik: true }); abonelikVar = true; return; }
   const { anahtar: a } = await (await fetch(TABAN + 'api/anahtar')).json(), k = cevir(a);
   let ab = await kayit.pushManager.getSubscription();
   if (ab && !aynisi(ab.options.applicationServerKey, k)) { await ab.unsubscribe(); ab = null; }
@@ -475,30 +487,38 @@ function bildirimDurumu() {
   ac.hidden = false; ac.disabled = false; ac.textContent = abonelikVar ? T('Bildirimleri kapat', 'Turn off notifications') : T('Bildirimleri aç', 'Turn on notifications');
   $('bildirim-dene').hidden = !abonelikVar;
   hatirlatOzet();
-  if (!sunucuVar) {
+  if (A) $('kesin').hidden = !abonelikVar || A.kesin();
+  if (!sunucuVar && !A) {
     ac.hidden = true; t.textContent = T('Uygulama kapalıyken bildirim gönderen sunucuya şu an ulaşılamıyor. Uygulama açıkken uyarılar ve ezan çalışır.', 'The server that sends notifications while the app is closed cannot be reached right now. Alerts and the adhan work while the app is open.');
   } else if (!destek) {
     ac.hidden = true;
     t.textContent = iosTarayici ? T('iPhone’da bildirim için önce Paylaş menüsünden Ana Ekrana Ekle’yi seç, sonra Ufuk’u oradan aç.', 'For notifications on iPhone, first choose Add to Home Screen from the Share menu, then open Ufuk from there.') : T('Bu tarayıcı kapalıyken bildirim gönderemiyor. Chrome, Edge ya da Firefox’ta açmayı dene.', 'This browser cannot deliver notifications while closed. Try Chrome, Edge or Firefox.');
-  } else if (Notification.permission === 'denied') {
+  } else if (A && izin() === 'denied') {
+    abonelikVar = false; ac.textContent = T('Telefon ayarlarını aç', 'Open phone settings'); $('bildirim-dene').hidden = true; hatirlatOzet();
+    t.textContent = T('Bildirim izni kapalı. Telefon ayarlarından Ufuk’a izin ver.', 'Notification permission is off. Allow Ufuk in your phone settings.');
+  } else if (izin() === 'denied') {
     ac.hidden = true; t.textContent = T('Bildirim izni kapalı. Tarayıcının site ayarlarından izin verip sayfayı yenile.', 'Notification permission is off. Allow it in the browser’s site settings and reload the page.');
-  } else t.textContent = abonelikVar ? T('Bildirimler açık. Uygulama kapalıyken de gelir.', 'Notifications are on. They arrive even when the app is closed.') : T('Aşağıdan seç, sonra bildirimleri aç.', 'Choose below, then turn on notifications.');
+  } else if (A && abonelikVar) t.textContent = T('Bildirimler açık. Uygulama kapalıyken de ezan okunur, internet gerekmez.', 'Notifications are on. The adhan plays even when the app is closed, no internet needed.');
+  else t.textContent = abonelikVar ? T('Bildirimler açık. Uygulama kapalıyken de gelir.', 'Notifications are on. They arrive even when the app is closed.') : T('Aşağıdan seç, sonra bildirimleri aç.', 'Choose below, then turn on notifications.');
 }
 $('bildirim-ac').onclick = async () => {
   const ac = $('bildirim-ac'); ac.disabled = true;
   try {
-    if (abonelikVar) {
+    if (A && izin() === 'denied') A.ayarlar();
+    else if (A && abonelikVar) { A.kapat(); yaz('alarm', { acik: false }); abonelikVar = false; ileti(T('Bildirimler kapatıldı.', 'Notifications turned off.')); }
+    else if (abonelikVar) {
       const ab = await kayit.pushManager.getSubscription();
       if (ab) { await api('ayril', { endpoint: ab.endpoint }); await ab.unsubscribe(); }
       abonelikVar = false; ileti(T('Bildirimler kapatıldı.', 'Notifications turned off.'));
-    } else if (await Notification.requestPermission() === 'granted') {
-      kayit ||= await navigator.serviceWorker.ready;
+    } else if (await izinIste() === 'granted') {
+      if (!A) kayit ||= await navigator.serviceWorker.ready;
       await aboneOl(); ileti(T('Bildirimler açıldı.', 'Notifications turned on.'));
     }
   } catch { ileti(T('Bildirim ayarı değiştirilemedi. İnternetini kontrol edip yeniden dene.', 'Could not change the notification setting. Check your connection and try again.')); }
   bildirimDurumu();
 };
 $('bildirim-dene').onclick = async () => {
+  if (A) { ileti(A.dene() ? T('Ezan 10 saniye sonra okunacak. İstersen uygulamayı kapatıp bekle.', 'The adhan will play in 10 seconds. You can close the app and wait.') : T('Telefon sessizde. 10 saniye sonra yalnızca bildirim gelecek.', 'Your phone is on silent. Only a notification will arrive in 10 seconds.'), 7000); return; }
   try { const ab = await kayit.pushManager.getSubscription(); await api('deneme', { endpoint: ab.endpoint }); ileti(T('Deneme gönderildi, birazdan gelir.', 'Test sent, it will arrive shortly.')); }
   catch { ileti(T('Deneme gönderilemedi. Bildirimleri kapatıp yeniden aç.', 'Could not send the test. Turn notifications off and on again.')); }
 };
@@ -516,6 +536,7 @@ function hatirlatAc() {
     };
     return el('div', { className: 'h' }, el('span', { textContent: ad }), i);
   }));
+  if (A) $('h-sessiz').checked = A.sessizde();
   $('h-sunnet').replaceChildren(...[{ id: 'gunun', ad: T('Günün sünneti', 'Sunnah of the day'), ne_zaman: T('Her sabah küçük bir hatırlatma', 'A small reminder every morning') }, ...SUNNETLER].map(s =>
     el('div', { className: 'h' }, el('span', { textContent: s.ad }), anahtar(s.id, s.ad))));
   [...$('h-sunnet').children].forEach((k, i) => k.firstChild.append(el('small', { textContent: i ? SUNNETLER[i - 1].ne_zaman : T('Her sabah küçük bir hatırlatma', 'A small reminder every morning') })));
@@ -563,7 +584,7 @@ async function sesCal(namaz) {
   if (gorunum.boy === 'tini') { can(); return false; }
   const url = sesAdres.ezan || await sesAl('ezan');
   if (!url) { can(); return false; }
-  ortam.sus(); kuran.sus(); mod = 'ezan'; okunan = NAMAZ.find(n => n[0] === namaz)?.[1] || ''; yalnizTekbir = namaz === 'imsak' || gorunum.boy === 'tekbir';
+  A?.sus(); ortam.sus(); kuran.sus(); mod = 'ezan'; okunan = NAMAZ.find(n => n[0] === namaz)?.[1] || ''; yalnizTekbir = namaz === 'imsak' || gorunum.boy === 'tekbir';
   ses.loop = false; if (ses.src !== url) ses.src = url;
   ses.currentTime = 0; medyaYaz(); await ses.play();
   return true;
@@ -621,7 +642,7 @@ $('ezan-dene').onclick = async () => {
 let sonEzan = 0;
 function ezanBak(cal = false) {
   const simdi = Date.now(), v = [...bugun.v].reverse().find(x => x.an <= simdi);
-  if (!v || simdi - v.an >= 10 * 60000 || !tercih.vakit.includes(v.id) || !gorunum.ezanlar.includes(v.id) || ezanOkunuyor()) return;
+  if (!v || simdi - v.an >= 10 * 60000 || !tercih.vakit.includes(v.id) || !gorunum.ezanlar.includes(v.id) || ezanOkunuyor() || A?.caliyor()) return;
   if (v.an !== sonEzan || cal) { sonEzan = v.an; ezanKutu(v.id, T(`${NAMAZ.find(n => n[0] === v.id)[1]} vakti girdi`, `${NAMAZ.find(n => n[0] === v.id)[1]} time has begun`), cal); }
 }
 /* Uygulama açıkken uyarılar sunucu olmadan da çalışır. */
@@ -637,6 +658,7 @@ function siraBak() {
   if (gec < 0) return false;
   bekleyen = null;
   if (gec < 120000) for (const x of b.liste) {
+    if (A && abonelikVar) continue; // telefonun kendi alarmı haber veriyor
     if (x.ezan && gorunum.ezanlar.includes(x.namaz)) { sonEzan = b.an; ezanKutu(x.namaz, x.baslik, !document.hidden || mod === 'nobet' || ortam.calanlar.length > 0); }
     else if (gerekli(x, { [x.gun]: daha.kilinan(x.gun) })) ileti(`${x.baslik}. ${x.metin}`, 9000);
   }
@@ -799,16 +821,29 @@ setInterval(() => { if (!document.hidden && bakis == null) vakitYaz(); }, 1000);
 if (gorunum.ekran) ekranTut();
 daha.bekleyenler().then(() => { vakitYaz(); kur(); ezanBak(ezanla); });
 if (gorunum.ezanlar.length && yer) setTimeout(() => sesAl('ezan'), 8000);
-fetch(TABAN + 'api/anahtar').then(r => { sunucuVar = r.ok; }, () => { sunucuVar = false; });
+if (!A) fetch(TABAN + 'api/anahtar').then(r => { sunucuVar = r.ok; }, () => { sunucuVar = false; });
 setInterval(() => { if (document.hidden) return; notYaz(); kible.yenile(); if (sekme === 'vakit') seritYaz(); if (sakin || gorunum.arka !== 'gok') sahne.yenile(); }, 30000);
-document.addEventListener('visibilitychange', () => { if (!document.hidden) { vakitYaz(); notYaz(); if (sekme === 'sunnet') sunnet.ac(); if (sekme === 'daha') daha.ac(); daha.bekleyenler().then(vakitYaz); kur(); ezanBak(); } });
+document.addEventListener('visibilitychange', () => { if (!document.hidden) { vakitYaz(); notYaz(); if (sekme === 'sunnet') sunnet.ac(); if (sekme === 'daha') daha.ac(); daha.bekleyenler().then(vakitYaz); kur(); ezanBak(); if (A) { telefonBak(); if ($('d-hatirlat').open) bildirimDurumu(); } } });
+/* Android: izin telefon ayarlarından değişmiş olabilir, plan her dönüşte uzar. */
+function telefonBak() {
+  abonelikVar = !!oku('alarm', {}).acik && izin() === 'granted';
+  if (abonelikVar) esitle();
+  notYaz(); hatirlatOzet();
+}
+if (A) {
+  document.querySelectorAll('[data-web]').forEach(x => { x.hidden = true; }); document.querySelectorAll('[data-telefon]').forEach(x => { x.hidden = false; });
+  $('kesin').hidden = A.kesin(); $('kesin').onclick = () => A.kesinIste();
+  $('h-sessiz').onchange = e => A.sessizde(e.target.checked);
+  window.ufukGit = (s, e) => { document.querySelectorAll('dialog[open]').forEach(d => d.close()); if (SEKMELER.includes(s)) git(s); daha.bekleyenler().then(() => { vakitYaz(); if (e) ezanBak(true); }); };
+  telefonBak();
+}
 /* İlk açılış: önce yer, sonra bildirim sorusu */
 function ilkAcilis() { try {
   if (!localStorage.getItem('ufuk.yer')) {
     yaz('yer', yer); $('hosgeldin').hidden = false; $('yer').click();
     $('d-yer').addEventListener('close', () => {
       $('hosgeldin').hidden = true;
-      if (iosTarayici || !destek || !sunucuVar || Notification.permission !== 'default') return;
+      if (iosTarayici || !destek || (!A && !sunucuVar) || izin() !== 'default') return;
       $('d-izin').showModal();
     }, { once: true });
   }
@@ -833,8 +868,9 @@ const YEDEK = ['yer', 'tercih2', 'gorunum', 'takip', 'zikir', 'sunnet', 'kuran']
 $('ac-yedek').onclick = () => { $('yedek-onay').hidden = true; $('d-yedek').showModal(); };
 $('yedek-al').onclick = () => {
   const veri = {}; for (const k of YEDEK) { const d = localStorage.getItem('ufuk.' + k); if (d) veri[k] = JSON.parse(d); }
-  const u = URL.createObjectURL(new Blob([JSON.stringify({ ufuk: 1, tarih: new Date().toISOString(), veri }, null, 1)], { type: 'application/json' }));
-  const a = el('a', { href: u, download: `${T('ufuk-yedek', 'ufuk-backup')}-${gunAdi(Date.now(), yer.tz)}.json` }); a.click(); setTimeout(() => URL.revokeObjectURL(u), 10000);
+  const dosya = new Blob([JSON.stringify({ ufuk: 1, tarih: new Date().toISOString(), veri }, null, 1)], { type: 'application/json' }), ad = `${T('ufuk-yedek', 'ufuk-backup')}-${gunAdi(Date.now(), yer.tz)}.json`;
+  if (A) { dosyaKaydet(ad, dosya.type, dosya); return; }
+  const u = URL.createObjectURL(dosya), a = el('a', { href: u, download: ad }); a.click(); setTimeout(() => URL.revokeObjectURL(u), 10000);
   ileti(T('Yedek dosyası indirildi. Güvendiğin bir yere kaydet.', 'Backup downloaded. Keep it somewhere safe.'), 5000);
 };
 let yedekVeri = null;
@@ -878,11 +914,11 @@ async function kuranIndir() {
   } catch { /* sonraki açılışta kaldığı yerden sürer */ }
 }
 setTimeout(kuranIndir, 12000);
-if ('serviceWorker' in navigator && !navigator.serviceWorker.controller) navigator.serviceWorker.addEventListener('controllerchange', () => setTimeout(kuranIndir, 5000), { once: true });
+if (!A && 'serviceWorker' in navigator && !navigator.serviceWorker.controller) navigator.serviceWorker.addEventListener('controllerchange', () => setTimeout(kuranIndir, 5000), { once: true });
 
 window.ufukHazir = true;
 try { sessionStorage.removeItem('ufuk.tazele'); } catch { /* gizli pencere */ }
-if ('serviceWorker' in navigator) {
+if (!A && 'serviceWorker' in navigator) {
   navigator.serviceWorker.addEventListener('message', e => { if (e.data?.sekme) git(e.data.sekme); if (e.data?.ezan) ezanBak(true); if (e.data?.kildi) daha.bekleyenler().then(vakitYaz); });
   navigator.serviceWorker.register('sw.js' + (SUNUCU ? '?api=' + encodeURIComponent(SUNUCU) : '')).then(async r => {
     kayit = r;
