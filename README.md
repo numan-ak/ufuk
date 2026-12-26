@@ -33,6 +33,15 @@ Namaz vakitlerini gökyüzünden okuyan web uygulaması. Ücretsiz, reklamsız, 
 
 Windows'ta `start.bat` dosyasına çift tıkla. Ya da `npm install` ve `npm start`. Adres: http://localhost:3000. Node.js 20 ya da üstü gerekir. Testler: `npm test`
 
+## Telefon uygulamaları
+
+Aynı web dosyaları telefon uygulamasının içine konur, internetsiz de açılır.
+
+* **Android (`android/`):** Android Studio ile aç. Uygulama kapalıyken de ezanın tamamı okunur.
+* **iPhone (`ios/`):** Mac'te Xcode 26 ile `ios/Ufuk.xcodeproj` dosyasını aç, Ufuk ve UfukWidget hedeflerinin Signing & Capabilities bölümünde kendi ekibini seç, telefonu bağla ve çalıştır. iOS bildirim sesini 30 saniyeyle sınırladığı için ezanın başı okunur, bildirime dokununca tamamı çalar. iOS 26'da istenirse alarm özelliğiyle sessizde de okunur. Ana ekran ve kilit ekranı widget'ı vardır.
+
+Sürüm numarası değişince `ios/Ufuk.xcodeproj/project.pbxproj` içindeki `MARKETING_VERSION` da değişir, `npm test` bunu denetler.
+
 ## Yayınlama
 
 **1. GitHub Pages (uygulama).** Depo adı `ufuk`, dal adı `main` olsun. Settings, Pages, Source kısmında "GitHub Actions" seç. Her gönderimde testler çalışır, `damga.mjs` dosya adreslerine sürüm ekler (tarayıcı eski ve yeni dosyaları karıştırmasın diye) ve `public` klasörü yayınlanır.

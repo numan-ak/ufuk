@@ -1,3 +1,4 @@
+# Boş Mac bulunamazsa Actions sayfasından yeniden çalıştırılır.
 name: iOS
 on:
   push:
