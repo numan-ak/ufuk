@@ -27,7 +27,7 @@ async function baglan() {
 }
 const cdp = (method, params = {}) => new Promise(t => { const id = ++no; bekleyen.set(id, t); soket.send(JSON.stringify({ id, method, params })); });
 const js = async k => { const r = (await cdp('Runtime.evaluate', { expression: k, awaitPromise: true, returnByValue: true, userGesture: true })).result; if (r.exceptionDetails) throw new Error(r.exceptionDetails.exception?.description); return r.result.value; };
-const hazir = async () => { for (let i = 0; i < 40 && !await js('!!window.ufukHazir'); i++) await bekle(500); };
+const hazir = async () => { for (let i = 0; i < 90 && !await js('!!window.ufukHazir'); i++) await bekle(500); if (!await js('!!window.ufukHazir')) throw new Error('sayfa açılmadı'); };
 const ac = async () => { sh(`am start -n ${PK}/.AnaEkran`); await baglan(); await hazir(); await bekle(1500); };
 const servis = () => sh(`dumpsys activity services ${PK}`).includes('EzanServisi');
 const calan = () => sh('dumpsys audio').split('\n').some(s => /AudioPlaybackConfiguration/.test(s) && /USAGE_ALARM/.test(s) && /state:started/.test(s));
@@ -39,7 +39,7 @@ await ac();
 bak('açılış', await js('window.ufukHazir'), await js('location.href+" "+navigator.userAgent'));
 bak('kurulum ekranı çıkmıyor', !await js("document.getElementById('d-karsila').open"));
 resim('1-ilk-acilis');
-bak('kenar payı', await js("parseInt(document.documentElement.style.getPropertyValue('--ust'))>10"), await js("document.documentElement.style.cssText"));
+bak('kenar payı', await js("parseInt(document.documentElement.style.getPropertyValue('--pay-ust'))>10"), await js("document.documentElement.style.cssText"));
 bak('izin sorulmadan önce', await js('UfukAndroid.izin()') === 'default', await js('UfukAndroid.izin()'));
 await js("document.querySelectorAll('dialog[open]').forEach(d=>d.close())"); await bekle(600);
 sh(`pm grant ${PK} android.permission.POST_NOTIFICATIONS`); sh(`appops set ${PK} SCHEDULE_EXACT_ALARM allow`); await bekle(1000);
@@ -68,7 +68,7 @@ bak('konum', true, await js("new Promise(t=>navigator.geolocation.getCurrentPosi
 
 // 1. Uygulama kapalı, ekran sönükken ezan
 const kur = async (sn, ek) => { const p = { dil: 'tr', liste: [{ an: Date.now() + sn * 1000, b: 'Akşam vakti girdi', m: 'Saat 17.42.', s: 'vakit', n: 'aksam', g: '2026-12-26', v: 1, ...ek }, { an: Date.now() + 36e5, b: 'Yatsıya 30 dakika', m: 'Akşam namazını kılmadıysan', s: 'vakit', n: 'aksam', g: '2026-12-26', u: 1 }, { an: Date.now() + 72e5, b: 'x', m: 'y', s: 'sunnet' }] }; await js(`UfukAndroid.kur(${JSON.stringify(JSON.stringify(p))})`); };
-const oldur = async () => { sh('input keyevent 3'); await bekle(1500); sh(`am kill ${PK}`); await bekle(1500); };
+const oldur = async () => { sh('input keyevent 3'); await bekle(1500); try { sh(`run-as ${PK} kill -9 $(pidof ${PK})`); } catch { /* zaten kapalı */ } await bekle(2500); };
 await kur(25, { e: 2 }); await oldur();
 bak('uygulama kapandı', !(() => { try { return sh(`pidof ${PK}`).trim(); } catch { return ''; } })());
 sh('input keyevent 223'); sh('dumpsys deviceidle force-idle'); await bekle(24000);
@@ -86,8 +86,9 @@ await ac(); await kur(10, { e: 1 }); await oldur(); await bekle(13000); bak('tek
 // 4. Yeniden başlatma
 await ac(); await js("document.dispatchEvent(new Event('visibilitychange'))"); await bekle(1500);
 adb('reboot'); adb('wait-for-device'); for (let i = 0; i < 90; i++) { try { if (sh('getprop sys.boot_completed').trim() === '1') break; } catch { /* açılıyor */ } await bekle(2000); }
-await bekle(25000); bak('telefon yeniden başlayınca alarm duruyor', sh('dumpsys alarm').includes('com.numanak.ufuk.VAKIT'));
-sh('input keyevent 224'); sh('wm dismiss-keyguard'); await ac(); resim('7-yeniden'); bak('sayfa hatası yok', !hatalar.length, hatalar.join(' | '));
+const kurulu = () => sh('dumpsys alarm').includes('com.numanak.ufuk.VAKIT'); let sn = 0; for (; sn < 150 && !kurulu(); sn += 5) await bekle(5000);
+bak('telefon yeniden başlayınca alarm duruyor', kurulu(), `${sn} saniyede. ` + adb('logcat', '-d').split('\n').filter(x => /YenidenKur|BOOT_COMPLETED/.test(x)).slice(-4).join(' | '));
+sh('input keyevent 224'); sh('wm dismiss-keyguard'); await ac(); await bekle(3000); resim('7-yeniden'); bak('sayfa hatası yok', !hatalar.length, hatalar.join(' | '));
 }
 try { await dene(); } catch (e) { bak('deneme yarıda kesildi', false, e.stack); try { resim('hata'); } catch { /* */ } }
 fs.writeFileSync(`${CIKTI}/sonuc.json`, JSON.stringify(sonuc, null, 1)); fs.writeFileSync(`${CIKTI}/kayit.txt`, adb('logcat', '-d', '-t', '4000').split('\n').filter(x => /ufuk|AndroidRuntime|chromium/i.test(x)).join('\n'));

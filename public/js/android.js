@@ -6,7 +6,7 @@ if (A) {
   const kok = document.documentElement;
   kok.toggleAttribute('data-android', true);
   // Durum çubuğu ve gezinme çubuğu payları
-  window.ufukPay = (ust, alt) => { kok.style.setProperty('--ust', ust + 'px'); kok.style.setProperty('--alt', alt + 'px'); };
+  window.ufukPay = (ust, alt) => { kok.style.setProperty('--pay-ust', ust + 'px'); kok.style.setProperty('--pay-alt', alt + 'px'); };
   A.hazir();
   new MutationObserver(() => A.cubuk(kok.hasAttribute('data-aydin'))).observe(kok, { attributes: true, attributeFilter: ['data-aydin'] });
 

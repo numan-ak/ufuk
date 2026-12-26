@@ -1,5 +1,6 @@
 // Tarayıcı eski ve yeni dosyaları karıştırırsa uygulama açılmaz. Açılmadıysa bütün dosyalar bir kez tazelenip sayfa yenilenir.
 addEventListener('load', function () {
+  if (window.UfukAndroid) return; // dosyalar uygulamanın içinde, karışamaz
   setTimeout(async function () {
     if (window.ufukHazir || !navigator.onLine) return;
     try { if (sessionStorage.getItem('ufuk.tazele')) return; sessionStorage.setItem('ufuk.tazele', '1'); } catch (e) { return; }

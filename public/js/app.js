@@ -513,6 +513,7 @@ $('bildirim-ac').onclick = async () => {
     } else if (await izinIste() === 'granted') {
       if (!A) kayit ||= await navigator.serviceWorker.ready;
       await aboneOl(); ileti(T('Bildirimler açıldı.', 'Notifications turned on.'));
+      if (A && !A.kesin()) hatirlatAc();
     }
   } catch { ileti(T('Bildirim ayarı değiştirilemedi. İnternetini kontrol edip yeniden dene.', 'Could not change the notification setting. Check your connection and try again.')); }
   bildirimDurumu();
@@ -832,7 +833,7 @@ function telefonBak() {
 }
 if (A) {
   document.querySelectorAll('[data-web]').forEach(x => { x.hidden = true; }); document.querySelectorAll('[data-telefon]').forEach(x => { x.hidden = false; });
-  $('kesin').hidden = A.kesin(); $('kesin').onclick = () => A.kesinIste();
+  $('kesin-ac').onclick = () => A.kesinIste();
   $('h-sessiz').onchange = e => A.sessizde(e.target.checked);
   window.ufukGit = (s, e) => { document.querySelectorAll('dialog[open]').forEach(d => d.close()); if (SEKMELER.includes(s)) git(s); daha.bekleyenler().then(() => { vakitYaz(); if (e) ezanBak(true); }); };
   telefonBak();
@@ -863,6 +864,7 @@ $('paylas').onclick = async () => {
   try { if (navigator.share) await navigator.share(v); else { await navigator.clipboard.writeText(v.url); ileti(T('Adres kopyalandı.', 'Address copied.')); } }
   catch (e) { if (e.name !== 'AbortError') ileti(v.url, 8000); }
 };
+if (EN) $('gizlilik').href = $('gizlilik').href.replace('gizlilik.html', 'privacy.html');
 $('ac-hakkinda').onclick = () => $('d-hakkinda').showModal();
 const YEDEK = ['yer', 'tercih2', 'gorunum', 'takip', 'zikir', 'sunnet', 'kuran'];
 $('ac-yedek').onclick = () => { $('yedek-onay').hidden = true; $('d-yedek').showModal(); };

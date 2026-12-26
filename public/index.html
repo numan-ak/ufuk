@@ -226,21 +226,21 @@
   <form method="dialog"><h2 id="d-hatirlat-b" tabindex="-1" autofocus>Hatırlatıcılar</h2><button class="kapat">Kapat</button></form>
   <p id="bildirim-durum" role="status"></p>
   <div class="yan"><button id="bildirim-ac" class="dugme" type="button">Bildirimleri aç</button><button id="bildirim-dene" class="yazi-dugme" type="button" hidden>Deneme gönder</button></div>
+  <div id="kesin" hidden><p>Ezanın tam vaktinde okunması için bir izin daha gerekiyor. Açılan sayfada Ufuk’un alarm kurmasına izin ver. Yoksa ezan gecikebilir.</p><button id="kesin-ac" class="dugme" type="button">İzin ver</button></div>
   <h3>Namazı kaçırma</h3>
   <div class="h"><span>Vakit çıkmadan uyar<small>Kıldım dediğin namaz için uyarmaz</small></span><select id="h-once" aria-label="Vakit çıkmadan ne kadar önce uyarılsın"></select></div>
   <h3>Vakit girince</h3>
   <div id="h-vakit"></div>
   <h3>Ezan sesi</h3>
-  <p class="kucuk">Telefonlar kapalı bir web uygulamasının kendiliğinden ses çalmasına izin vermiyor. Ufuk kapalıyken bildirim gelir, dokununca ezan başlar. Kendiliğinden okunsun istersen ezan nöbetini aç.</p>
+  <p class="kucuk" data-web>Telefonlar kapalı bir web uygulamasının kendiliğinden ses çalmasına izin vermiyor. Ufuk kapalıyken bildirim gelir, dokununca ezan başlar. Kendiliğinden okunsun istersen ezan nöbetini aç.</p>
   <div class="h"><span>Ne kadar okunsun<small>Sabah için yalnızca tekbir okunur</small></span><select id="h-boy" aria-label="Ezan ne kadar okunsun"><option value="tam">Ezanın tamamı</option><option value="tekbir">Yalnızca tekbir</option><option value="tini">Kısa tını</option></select></div>
-  <button id="kesin" class="yumusak" type="button" hidden>Tam vaktinde okunması için izin ver</button>
   <div class="h" data-telefon hidden><span>Telefon sessizdeyken de okunsun<small>Kapalıysa sessizde yalnızca bildirim gelir</small></span><label class="anahtar"><input id="h-sessiz" type="checkbox" role="switch" aria-label="Telefon sessizdeyken de okunsun"></label></div>
   <div class="h" data-web><span>Ezan nöbeti<small id="nobet-not"></small></span><label class="anahtar"><input id="h-nobet" type="checkbox" role="switch" aria-label="Ezan nöbeti"></label></div>
   <div class="h"><span>Ekranı açık tut<small>Evde ezan saati olarak kullanmak için</small></span><label class="anahtar"><input id="h-ekran" type="checkbox" role="switch" aria-label="Ekranı açık tut"></label></div>
   <button id="ezan-dene" class="yazi-dugme" type="button">Sesi dinle</button>
   <h3>Sünnetler</h3>
   <div id="h-sunnet"></div>
-  <p class="kucuk">Uygulama kapalıyken de bildirim gelebilmesi için yaklaşık konumun (1 km hassasiyetle) ve seçimlerin sunucuda tutulur. Bildirimleri kapattığında silinir.</p>
+  <p class="kucuk" data-web>Uygulama kapalıyken de bildirim gelebilmesi için yaklaşık konumun (1 km hassasiyetle) ve seçimlerin sunucuda tutulur. Bildirimleri kapattığında silinir.</p>
 </dialog>
 
 <dialog id="d-dalga" aria-labelledby="d-dalga-b">
@@ -379,10 +379,11 @@
   <h3>Kaynaklar</h3>
   <p>Kur’an metni: The Noble Quran Encyclopedia. Mealler: QuranEnc.com. Okunuş: quran-api, Kuran Database. Tefsirler: Muhtasar ve Sadi, tafsir_api. Kıraat: Mişari Raşid el Afasi. Ezan: Adam-synagda, Wikimedia Commons, CC0. Durum görselleri ve huzur sesleri Ufuk için bilgisayarda üretildi. Haritadaki camiler: © OpenStreetMap katkıda bulunanlar.</p>
   <div class="satirlar">
+    <a id="gizlilik" href="https://numan-ak.github.io/ufuk/gizlilik.html" target="_blank" rel="noopener"><svg class="ik" aria-hidden="true"><use href="#i-bilgi"/></svg><span>Gizlilik politikası</span></a>
     <a href="https://github.com/numan-ak/ufuk/issues" target="_blank" rel="noopener"><svg class="ik" aria-hidden="true"><use href="#i-bilgi"/></svg><span>Hata bildir ya da öneri yaz</span></a>
     <a href="https://github.com/numan-ak/ufuk" target="_blank" rel="noopener"><svg class="ik" aria-hidden="true"><use href="#i-ileri"/></svg><span>Kaynak kodu</span></a>
   </div>
-  <p class="kucuk">Sürüm <span id="surum">3.9.0</span></p>
+  <p class="kucuk">Sürüm <span id="surum">3.9.1</span></p>
 </dialog>
 
 <dialog id="d-zikir" aria-labelledby="d-zikir-b">
