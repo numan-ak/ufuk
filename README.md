@@ -6,6 +6,8 @@ Namaz vakitlerini gökyüzünden okuyan web uygulaması. Ücretsiz, reklamsız, 
 
 **Aç ve kullan:** https://numanak.com/ufuk/ (tarayıcı menüsünden ana ekrana eklenebilir)
 
+> A free prayer-times web app that reads the day from the sky: the sun's real path, Quran, qibla, dhikr and sunnah in one place. No ads, no account. Turkish and English, installable, with Android and iOS builds.
+
 ![Ufuk ekranları](docs/ekranlar.jpg)
 
 ![Paylaşılabilir durum görselleri](docs/durum.jpg)
@@ -81,3 +83,7 @@ Namaz takibi, kaza borcu ve zikirler yalnızca cihazda durur. Bildirim açılır
 | Yazı tipleri | Familjen Grotesk, Amiri, Amiri Quran (SIL OFL 1.1) |
 
 Uygulama kodu MIT lisanslıdır.
+
+## Yazar
+
+**Numan AK** · [numanak.com](https://numanak.com) · [GitHub](https://github.com/numan-ak) · [LinkedIn](https://www.linkedin.com/in/numan-ak) · [hello@numanak.com](mailto:hello@numanak.com)
