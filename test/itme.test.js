@@ -19,7 +19,7 @@ test('şifrelenen bildirim alıcının anahtarıyla açılır', async () => {
 
 test('gönderen kimliği doğru imzalanır', async () => {
   const a = await anahtarUret();
-  const b = await kimlikBasligi('https://fcm.googleapis.com/fcm/send/x', 'https://numan-ak.github.io/ufuk/', a);
+  const b = await kimlikBasligi('https://fcm.googleapis.com/fcm/send/x', 'https://numanak.com/ufuk/', a);
   const [, t] = b.match(/^vapid t=(\S+), k=/), [x, y, z] = t.split('.');
   const { d, key_ops, ...acik } = a.gizli;
   assert.ok(crypto.verify('sha256', Buffer.from(`${x}.${y}`), { key: crypto.createPublicKey({ key: acik, format: 'jwk' }), dsaEncoding: 'ieee-p1363' }, coz(z)));

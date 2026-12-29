@@ -4,7 +4,7 @@
 
 Namaz vakitlerini gökyüzünden okuyan web uygulaması. Ücretsiz, reklamsız, üyeliksiz.
 
-**Aç ve kullan:** https://numan-ak.github.io/ufuk/ (tarayıcı menüsünden ana ekrana eklenebilir)
+**Aç ve kullan:** https://numanak.com/ufuk/ (tarayıcı menüsünden ana ekrana eklenebilir)
 
 ![Ufuk ekranları](docs/ekranlar.jpg)
 

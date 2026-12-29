@@ -49,7 +49,7 @@ import java.util.Map;
 
 /** Web sürümünü uygulamanın içindeki dosyalardan açar. Site adresi korunur ki paylaşılan bağlantılar doğru olsun, ama sayfa internetten yüklenmez. */
 public class AnaEkran extends Activity {
-    private static final String SITE = "numan-ak.github.io", YOL = "/ufuk/", ADRES = "https://" + SITE + YOL;
+    private static final String SITE = "numanak.com", YOL = "/ufuk/", ADRES = "https://" + SITE + YOL;
     private static final int IZIN_BILDIRIM = 1, IZIN_KONUM = 2, DOSYA_SEC = 3, DOSYA_YAZ = 4;
 
     private WebView web;

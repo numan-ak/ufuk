@@ -6,7 +6,7 @@ import { DINI_GUNLER } from './public/js/vakit.js';
 import { tebrik, kisaAd } from './public/js/durum.js';
 import { tebrikEn } from './public/js/dil.js';
 
-const TABAN = 'https://numan-ak.github.io/ufuk/';
+const TABAN = 'https://numanak.com/ufuk/';
 /** Resmi olan bütün özel sayfalar: [ad, başlık, açıklama, uygulamadaki yer] */
 export const OZEL = [
   ['cuma', 'Hayırlı cumalar', 'Cuma vakti, Kehf suresi ve salavat Ufuk’ta.', '?ac=cuma'],

@@ -3,7 +3,7 @@
 export const A = globalThis.UfukAndroid || null;
 export const IOS = !!(A && globalThis.UfukIos);
 /** Paylaşılan bağlantıların kökü. iPhone uygulamasında sayfanın kendi adresi dışarıda açılmaz. */
-export const SITE = IOS || typeof location === 'undefined' ? 'https://numan-ak.github.io/ufuk/' : new URL('.', location.href).href;
+export const SITE = IOS || typeof location === 'undefined' ? 'https://numanak.com/ufuk/' : new URL('.', location.href).href;
 
 /** Android görünümünde olmayan web özelliklerini telefonun kendisiyle tamamlar. */
 if (A) {
