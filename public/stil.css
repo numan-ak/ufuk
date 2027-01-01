@@ -608,3 +608,7 @@ dialog #ileti.acik{transform:translate(-50%,0)}
 #yer{min-width:0;text-align:left}
 /* iPhone uygulaması: gezinmeyi telefonun kendi çubuğu yapar, sayfada yalnızca yeri kalır */
 [data-yerel-cubuk] body>nav{height:var(--cubuk,83px);padding:0;visibility:hidden}
+/* Durum çubuğunun rengini uygulama seçer, açık temada koyu şerit gerekmez */
+[data-yerel-cubuk] body::before{content:none!important}
+/* Listeler cam çubuğun altından akar. Çalar açıkken akmaz, çünkü o çubuğun üstünde durur. */
+[data-yerel-cubuk] body:not([data-okuma],:has(#calar:not([hidden]),#ezan-kutu:not([hidden]))) main .kaydir{height:calc(100% + var(--cubuk,83px));padding-bottom:calc(32px + var(--cubuk,83px))}

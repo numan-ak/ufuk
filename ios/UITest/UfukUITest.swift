@@ -22,7 +22,7 @@ final class UfukUITest: XCTestCase {
     func test1Ekranlar() {
         _ = ac(); for i in 1...6 { sleep(3); resim("0-ilk-\(i)") }; _ = ac(); sleep(6); resim("1-vakit")
         for s in ["kuran", "sunnet", "zikir", "kible", "daha"] { _ = ac("document.querySelector('nav [data-git=\(s)]').click()"); sleep(6); resim("2-\(s)") }
-        _ = ac(dil: "en"); sleep(7); resim("3-ingilizce")
+        _ = ac("localStorage.setItem('ufuk.dil','en');location.reload();", dil: "en"); sleep(9); resim("3-ingilizce"); _ = ac("localStorage.setItem('ufuk.dil','tr');"); sleep(4)
     }
 
     private let bekle = "const s=setInterval(()=>{if(%@){clearInterval(s);setTimeout(()=>document.getElementById('bildirim-dene').onclick(),1500)}},400);"
@@ -54,18 +54,22 @@ final class UfukUITest: XCTestCase {
         return nil
     }
 
-    /// En sonda koşar: simülatörün ana ekranını çökertebildiği için ötekileri etkilemesin.
+    private func sbNo() -> Substring? { sb.debugDescription.split(separator: "pid: ").dropFirst().first?.prefix { $0.isNumber } }
+
+    /// Sona yakın koşar: simülatörün ana ekranını çökertebildiği için ötekileri etkilemesin. Alarm iznini sonraki deneme kullanır.
     func test7Sessizde() throws {
         let o = XCTExpectedFailure.Options(); o.isStrict = false; o.issueMatcher = { $0.compactDescription.contains("Lost connection") }
         XCTExpectFailure("simülatörün ana ekranı çökünce bağlantı kopar", options: o)
         _ = ac("document.getElementById('ac-hatirlat').onclick();const k=document.getElementById('h-sessiz');k.checked=true;k.dispatchEvent(new Event('change'));" + String(format: bekle, "UfukAndroid.sessizde()"))
         izinVer("8-alarm-izni"); sleep(5); XCUIDevice.shared.press(.home)
+        let once = sbNo()
         let b = izle("9-alarm", 10) { ["Durdur", "Stop"].map { self.sb.buttons[$0].firstMatch }.first { $0.exists } }
         // Simülatörün ana ekranı alarm sesini çalarken kendisi çökebiliyor. O zaman suç uygulamada aranmaz, kayıt saklanır.
         if b == nil, let (ad, ic) = anaEkranCokmesi() {
             let t = XCTAttachment(string: ic); t.name = "9-cokme"; t.lifetime = .keepAlways; add(t)
             if ic.contains("TLAlert") { throw XCTSkip("simülatörün ana ekranı çöktü: \(ad)") }
         }
+        if b == nil, sbNo() != once { throw XCTSkip("simülatörün ana ekranı alarm sırasında yeniden başladı") }
         XCTAssertNotNil(b, "alarm çalmadı") // Durdur'a basılmaz: simülatör bu sırada çökmüş olabiliyor
     }
 
@@ -74,7 +78,7 @@ final class UfukUITest: XCTestCase {
         let a = ac(); sleep(7)
         let c = a.tabBars.firstMatch
         XCTAssertTrue(c.waitForExistence(timeout: 20), "sekme çubuğu yok"); XCTAssertEqual(c.buttons.count, 6)
-        c.buttons.element(boundBy: 1).tap(); sleep(3); XCTAssertTrue(a.webViews.buttons["Sureler"].exists || a.webViews.staticTexts["Sureler"].exists, "Kur'an açılmadı"); resim("10-cubuk-kuran")
+        c.buttons.element(boundBy: 1).tap(); sleep(3); XCTAssertTrue(a.descendants(matching: .any).matching(NSPredicate(format: "label CONTAINS 'Bakara'")).firstMatch.waitForExistence(timeout: 15), "Kur'an açılmadı"); resim("10-cubuk-kuran")
         c.buttons.element(boundBy: 5).tap(); sleep(2); resim("10-cubuk-menu")
         let b = ac("document.getElementById('ac-hatirlat').onclick()"); sleep(7); XCTAssertFalse(b.tabBars.firstMatch.isHittable, "pencere açıkken çubuk duruyor"); resim("10-cubuk-pencere")
         _ = ac("document.querySelector('#g-tema [data-tema=ebru]').click()"); sleep(6); resim("10-cubuk-ebru")
@@ -85,14 +89,14 @@ final class UfukUITest: XCTestCase {
     func test6Canli() {
         _ = ac("const k=document.getElementById('h-canli');k.checked=true;k.dispatchEvent(new Event('change'))"); sleep(8)
         XCUIDevice.shared.press(.home); sleep(4); resim("11-ada")
-        sb.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.03)).press(forDuration: 1.2); sleep(1); resim("11-ada-genis")
+        sb.coordinate(withNormalizedOffset: CGVector(dx: 0.27, dy: 0.036)).press(forDuration: 2); sleep(1); resim("11-ada-genis")
         XCUIDevice.shared.press(.home); sleep(2)
         XCUIDevice.shared.perform(NSSelectorFromString("pressLockButton")); sleep(2)
         XCUIDevice.shared.press(.home); sleep(3); resim("11-kilit")
         for t in ["Allow", "İzin Ver"] where sb.buttons[t].exists { sb.buttons[t].tap(); sleep(2); resim("11-kilit-izin") }
     }
 
-    func test4Icerden() {
+    func test8Icerden() {
         let a = ac("", ["UFUK_DENEME": "1"])
         XCTAssertTrue(a.staticTexts["deneme bitti"].waitForExistence(timeout: 120), "iç deneme bitmedi")
     }

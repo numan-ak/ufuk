@@ -21,7 +21,7 @@ final class Ekran: UIViewController, WKUIDelegate, WKNavigationDelegate, WKScrip
     })();
     """
 
-    override var preferredStatusBarStyle: UIStatusBarStyle { .lightContent }
+    override var preferredStatusBarStyle: UIStatusBarStyle { ustAydin ? .darkContent : .lightContent }
 
     override func viewDidLoad() {
         super.viewDidLoad()
@@ -59,9 +59,9 @@ final class Ekran: UIViewController, WKUIDelegate, WKNavigationDelegate, WKScrip
     /// Gezinme iPhone'un kendi çubuğudur. Hangi sekmede olunduğunu, adları ve rengi sayfa bildirir (public/js/android.js).
     private let cubuk = UITabBar()
     private static let sekmeler = [("vakit", "sun.horizon"), ("kuran", "book"), ("sunnet", "leaf"), ("zikir", "circle.dotted"), ("kible", "location.north.line"), ("daha", "line.3.horizontal")]
-    private var cubukBoy: CGFloat = 0
+    private var cubukBoy: CGFloat = 0, ustAydin = false
 
-    private struct Durum: Codable { let sekme: String, adlar: [String], gizli: Bool, aydin: Bool, renk: String }
+    private struct Durum: Codable { let sekme: String, adlar: [String], gizli: Bool, aydin: Bool, ust: Bool, renk: String }
 
     private func cubukKur() {
         cubuk.delegate = self
@@ -86,6 +86,7 @@ final class Ekran: UIViewController, WKUIDelegate, WKNavigationDelegate, WKScrip
         guard let d = s.data(using: .utf8).flatMap({ try? JSONDecoder().decode(Durum.self, from: $0) }) else { return }
         for (o, ad) in zip(cubuk.items ?? [], d.adlar) where o.title != ad { o.title = ad }
         cubuk.selectedItem = cubuk.items?.first { Self.sekmeler[$0.tag].0 == d.sekme }
+        if ustAydin != d.ust { ustAydin = d.ust; setNeedsStatusBarAppearanceUpdate() }
         cubuk.overrideUserInterfaceStyle = d.aydin ? .light : .dark
         if let r = UInt32(d.renk.trimmingCharacters(in: CharacterSet(charactersIn: "# ")), radix: 16) { cubuk.tintColor = UIColor(red: CGFloat(r >> 16 & 255) / 255, green: CGFloat(r >> 8 & 255) / 255, blue: CGFloat(r & 255) / 255, alpha: 1) }
         if cubuk.isHidden, !d.gizli { cubukBoyu(true) }

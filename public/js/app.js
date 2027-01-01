@@ -312,7 +312,7 @@ function yerles() {
     seritYaz();
   } else {
     s.egriHedef = 0; s.koyuHedef = 1;
-    s.ufukHedef = document.querySelector('nav').getBoundingClientRect().top;
+    s.ufukHedef = IOS ? innerHeight + 2 : document.querySelector('nav').getBoundingClientRect().top;
   }
   if (!s.ufuk) { s.ufuk = s.ufukHedef; s.egri = s.egriHedef; s.koyu = s.koyuHedef; }
   sahne.yenile();

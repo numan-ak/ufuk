@@ -41,13 +41,13 @@ if (A) {
       if (sirada) return; sirada = true;
       requestAnimationFrame(() => {
         sirada = false;
-        const b = document.body, n = JSON.stringify({ sekme: b.dataset.sekme || 'vakit', adlar: [...document.querySelectorAll('nav [data-git]')].map(x => x.textContent.trim()), gizli: 'okuma' in b.dataset || !!document.querySelector('dialog[open]'), aydin: kok.hasAttribute('data-aydin'), renk: getComputedStyle(kok).getPropertyValue('--amber').trim() });
+        const b = document.body, n = JSON.stringify({ sekme: b.dataset.sekme || 'vakit', adlar: [...document.querySelectorAll('nav [data-git]')].map(x => x.textContent.trim()), gizli: 'okuma' in b.dataset || !!document.querySelector('dialog[open]'), aydin: kok.hasAttribute('data-aydin'), ust: !document.querySelector('dialog[open]') && ('okuma' in b.dataset ? b.dataset.zemin === 'kagit' : kok.hasAttribute('data-aydin')), renk: getComputedStyle(kok).getPropertyValue('--amber').trim() });
         if (n !== son) A.sekme(son = n);
       });
     };
     addEventListener('DOMContentLoaded', () => {
       const g = new MutationObserver(cubuk);
-      g.observe(document.body, { attributes: true, attributeFilter: ['data-sekme', 'data-okuma', 'open'], subtree: true });
+      g.observe(document.body, { attributes: true, attributeFilter: ['data-sekme', 'data-okuma', 'data-zemin', 'open'], subtree: true });
       g.observe(kok, { attributes: true, attributeFilter: ['data-aydin', 'data-arka', 'lang'] });
       cubuk();
     });
