@@ -30,4 +30,10 @@
 	<key>NSAlarmKitUsageDescription</key><string>To play the adhan at prayer time even when your phone is on silent.</string>
 	<key>NSCameraUsageDescription</key><string>To use a photo you take in a status picture.</string>
 	<key>NSPhotoLibraryAddUsageDescription</key><string>To save the status picture you made to Photos.</string>
+	<key>NSSupportsLiveActivities</key><true/>
+	<key>UIApplicationShortcutItems</key><array>
+		<dict><key>UIApplicationShortcutItemType</key><string>kible</string><key>UIApplicationShortcutItemTitle</key><string>Qibla</string><key>UIApplicationShortcutItemIconSymbolName</key><string>location.north.line</string></dict>
+		<dict><key>UIApplicationShortcutItemType</key><string>zikir</string><key>UIApplicationShortcutItemTitle</key><string>Dhikr</string><key>UIApplicationShortcutItemIconSymbolName</key><string>circle.dotted</string></dict>
+		<dict><key>UIApplicationShortcutItemType</key><string>kuran</string><key>UIApplicationShortcutItemTitle</key><string>Quran</string><key>UIApplicationShortcutItemIconSymbolName</key><string>book</string></dict>
+	</array>
 </dict></plist>

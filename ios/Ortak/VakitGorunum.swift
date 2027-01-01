@@ -1,4 +1,5 @@
 import SwiftUI
+import WidgetKit
 
 extension Color { init(_ h: UInt32) { self.init(.sRGB, red: Double(h >> 16 & 255) / 255, green: Double(h >> 8 & 255) / 255, blue: Double(h & 255) / 255) } }
 
@@ -59,6 +60,7 @@ struct OrtaGorunum: View {
                         HStack { Text(x.ad); Spacer(); Text(v.saat(x)).monospacedDigit() }
                             .font(.system(size: 13.5, weight: x.an == s.an ? .bold : .regular))
                             .foregroundStyle(x.an == s.an ? Color(0xffd58f) : .white).opacity(x.tarih <= an ? 0.72 : 1)
+                            .widgetAccentable(x.an == s.an)
                             .frame(maxHeight: .infinity)
                     }
                 }
@@ -67,6 +69,33 @@ struct OrtaGorunum: View {
                 // Parlak ufukta okunsun diye tablo denizin renginde durur
                 .background(Gok.deniz(v.suanki(an)?.id ?? "yatsi").opacity(0.82), in: RoundedRectangle(cornerRadius: 12))
             }
+        } else { AcYazisi(dil: v.dil) }
+    }
+}
+
+struct BuyukGorunum: View {
+    let v: Vakitler, an: Date
+    var body: some View {
+        if let s = v.sonraki(an) {
+            VStack(alignment: .leading, spacing: 0) {
+                Text(s.kalan).font(.system(size: 17, weight: .medium)).opacity(0.92)
+                Sayac(v: s, an: an).font(.system(size: 50, weight: .semibold)).lineLimit(1).minimumScaleFactor(0.6)
+                Text(v.yer).font(.system(size: 14)).opacity(0.85).lineLimit(1)
+                Spacer(minLength: 10)
+                VStack(spacing: 0) {
+                    ForEach(v.gun(an), id: \.an) { x in
+                        HStack { Text(x.ad); Spacer(); Text(v.saat(x)).monospacedDigit() }
+                            .font(.system(size: 17, weight: x.an == s.an ? .bold : .regular))
+                            .foregroundStyle(x.an == s.an ? Color(0xffd58f) : .white).opacity(x.tarih <= an ? 0.72 : 1)
+                            .widgetAccentable(x.an == s.an)
+                            .frame(maxHeight: .infinity)
+                    }
+                }
+                .padding(.horizontal, 14).padding(.vertical, 8).frame(height: 194)
+                .background(Gok.deniz(v.suanki(an)?.id ?? "yatsi").opacity(0.82), in: RoundedRectangle(cornerRadius: 16))
+            }
+            .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .leading)
+            .foregroundStyle(.white).shadow(color: .black.opacity(0.25), radius: 4)
         } else { AcYazisi(dil: v.dil) }
     }
 }

@@ -38,6 +38,9 @@ final class Bildirimler: NSObject, UNUserNotificationCenterDelegate {
     func ekranVer(_ e: Ekran) { ekran = e; if let b = bekleyen { bekleyen = nil; e.git(b.0, ezan: b.1, deneme: b.2) } }
     private func git(_ s: String, _ ezan: Bool, _ deneme: Bool) { if let e = ekran { e.git(s, ezan: ezan, deneme: deneme) } else { bekleyen = (s, ezan, deneme) } }
 
+    /// Siri, kısayol ve canlı geri sayımdan gelen istek
+    func sekmeyeGit(_ s: String) { git(s, false, false) }
+
     // MARK: İzin
 
     func izinTazele(_ bitti: @escaping () -> Void) {
@@ -107,6 +110,7 @@ final class Bildirimler: NSObject, UNUserNotificationCenterDelegate {
             await once?.value
             if #available(iOS 26.0, *) { await self.alarmKur(kurulacak, tr) }
             _ = await self.m.pendingNotificationRequests() // eklemeler bitsin
+            CanliSayim.tazele(baslat: false)
             bitti()
         }
     }

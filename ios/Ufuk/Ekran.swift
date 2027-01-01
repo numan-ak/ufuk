@@ -5,7 +5,7 @@ import WebKit
 import WidgetKit
 
 /// Tek ekran: web sürümü, uygulamanın içindeki dosyalardan. Telefona özgü işler köprüden geçer.
-final class Ekran: UIViewController, WKUIDelegate, WKNavigationDelegate, WKScriptMessageHandler, CLLocationManagerDelegate {
+final class Ekran: UIViewController, WKUIDelegate, WKNavigationDelegate, WKScriptMessageHandler, CLLocationManagerDelegate, UITabBarDelegate {
     private(set) var web: WKWebView!
     private(set) var hazir = false
     private let konumcu = CLLocationManager()
@@ -16,7 +16,7 @@ final class Ekran: UIViewController, WKUIDelegate, WKNavigationDelegate, WKScrip
     window.UfukIos = true;
     window.UfukAndroid = (() => {
       const sor = k => (...a) => JSON.parse(prompt('ufuk:' + k, JSON.stringify(a))), de = k => (...a) => { webkit.messageHandlers.ufuk.postMessage([k, ...a]); };
-      const o = { izin: sor('izin'), kesin: () => true, dene: sor('dene'), caliyor: () => false, kildiAl: sor('kildiAl'), konumIzni: sor('konumIzni'), alarmVar: sor('alarmVar'), sessizde: (...a) => a.length ? de('sessizde')(...a) : sor('sessizde')() };
+      const o = { izin: sor('izin'), kesin: () => true, dene: sor('dene'), caliyor: () => false, kildiAl: sor('kildiAl'), konumIzni: sor('konumIzni'), alarmVar: sor('alarmVar'), sessizde: (...a) => a.length ? de('sessizde')(...a) : sor('sessizde')(), canli: (...a) => a.length ? de('canli')(...a) : sor('canli')() };
       return new Proxy(o, { get: (t, k) => t[k] || (typeof k === 'string' ? t[k] = de(k) : undefined) });
     })();
     """
@@ -43,6 +43,7 @@ final class Ekran: UIViewController, WKUIDelegate, WKNavigationDelegate, WKScrip
         web.isInspectable = true
         #endif
         view.addSubview(web)
+        cubukKur()
         konumcu.delegate = self
         konumcu.desiredAccuracy = kCLLocationAccuracyHundredMeters
         Bildirimler.tek.izinTazele { [self] in
@@ -51,6 +52,48 @@ final class Ekran: UIViewController, WKUIDelegate, WKNavigationDelegate, WKScrip
             Deneme.basla(self)
             #endif
         }
+    }
+
+    // MARK: Sekme çubuğu
+
+    /// Gezinme iPhone'un kendi çubuğudur. Hangi sekmede olunduğunu, adları ve rengi sayfa bildirir (public/js/android.js).
+    private let cubuk = UITabBar()
+    private static let sekmeler = [("vakit", "sun.horizon"), ("kuran", "book"), ("sunnet", "leaf"), ("zikir", "circle.dotted"), ("kible", "location.north.line"), ("daha", "line.3.horizontal")]
+    private var cubukBoy: CGFloat = 0
+
+    private struct Durum: Codable { let sekme: String, adlar: [String], gizli: Bool, aydin: Bool, renk: String }
+
+    private func cubukKur() {
+        cubuk.delegate = self
+        cubuk.isHidden = true
+        cubuk.items = Self.sekmeler.enumerated().map { i, s in
+            let o = UITabBarItem(title: "", image: UIImage(systemName: s.1), selectedImage: UIImage(systemName: s.1 + ".fill") ?? UIImage(systemName: s.1))
+            o.tag = i; o.accessibilityIdentifier = s.0
+            return o
+        }
+        if #unavailable(iOS 26.0) { let g = UITabBarAppearance(); g.configureWithTransparentBackground(); cubuk.standardAppearance = g; cubuk.scrollEdgeAppearance = g }
+        cubuk.translatesAutoresizingMaskIntoConstraints = false
+        view.addSubview(cubuk)
+        NSLayoutConstraint.activate([cubuk.leadingAnchor.constraint(equalTo: view.leadingAnchor), cubuk.trailingAnchor.constraint(equalTo: view.trailingAnchor),
+                                     cubuk.bottomAnchor.constraint(equalTo: view.bottomAnchor), cubuk.topAnchor.constraint(equalTo: view.safeAreaLayoutGuide.bottomAnchor, constant: -49)])
+    }
+    override func viewDidLayoutSubviews() { super.viewDidLayoutSubviews(); cubukBoyu() }
+    private func cubukBoyu(_ zorla: Bool = false) {
+        let b = view.bounds.height - cubuk.frame.minY
+        if zorla || b != cubukBoy { cubukBoy = b; js("document.documentElement.style.setProperty('--cubuk', '\(b)px')") }
+    }
+    private func cubukYaz(_ s: String) {
+        guard let d = s.data(using: .utf8).flatMap({ try? JSONDecoder().decode(Durum.self, from: $0) }) else { return }
+        for (o, ad) in zip(cubuk.items ?? [], d.adlar) where o.title != ad { o.title = ad }
+        cubuk.selectedItem = cubuk.items?.first { Self.sekmeler[$0.tag].0 == d.sekme }
+        cubuk.overrideUserInterfaceStyle = d.aydin ? .light : .dark
+        if let r = UInt32(d.renk.trimmingCharacters(in: CharacterSet(charactersIn: "# ")), radix: 16) { cubuk.tintColor = UIColor(red: CGFloat(r >> 16 & 255) / 255, green: CGFloat(r >> 8 & 255) / 255, blue: CGFloat(r & 255) / 255, alpha: 1) }
+        if cubuk.isHidden, !d.gizli { cubukBoyu(true) }
+        cubuk.isHidden = d.gizli
+    }
+    func tabBar(_ t: UITabBar, didSelect o: UITabBarItem) {
+        UISelectionFeedbackGenerator().selectionChanged()
+        js("document.querySelector('nav [data-git=\(Self.sekmeler[o.tag].0)]').click()")
     }
 
     func js(_ s: String) { web?.evaluateJavaScript(s) }
@@ -76,6 +119,7 @@ final class Ekran: UIViewController, WKUIDelegate, WKNavigationDelegate, WKScrip
         case "ufuk:konumIzni": c([.authorizedWhenInUse, .authorizedAlways].contains(konumcu.authorizationStatus) ? "true" : "false")
         case "ufuk:alarmVar": if #available(iOS 26.0, *) { c("true") } else { c("false") }
         case "ufuk:sessizde": c(Bildirimler.tek.sessizde ? "true" : "false")
+        case "ufuk:canli": c(CanliSayim.acik && CanliSayim.izinli ? "true" : "false")
         default: c("null")
         }
     }
@@ -89,7 +133,11 @@ final class Ekran: UIViewController, WKUIDelegate, WKNavigationDelegate, WKScrip
         case "izinIste": Bildirimler.tek.izinIste { [self] in js("window.ufukIzin && ufukIzin('\(Bildirimler.tek.izin)')") }
         case "ayarlar": UIApplication.shared.open(URL(string: UIApplication.openNotificationSettingsURLString)!)
         case "sessizde": Bildirimler.tek.sessizdeYap(b(1)) { [self] oldu in if !oldu { js("document.getElementById('h-sessiz').checked = false") } }
-        case "widget": if Vakitler.yaz(s(1)) { WidgetCenter.shared.reloadAllTimelines() }
+        case "widget": if Vakitler.yaz(s(1)) { WidgetCenter.shared.reloadAllTimelines(); CanliSayim.tazele(baslat: true) }
+        case "sekme": cubukYaz(s(1))
+        case "canli":
+            CanliSayim.yap(b(1))
+            if b(1), !CanliSayim.izinli { js("ufukCanliKapali()") }
         case "konum": konumIste()
         case "pusula": if b(1) { konumcu.headingFilter = 1; konumcu.startUpdatingHeading() } else { konumcu.stopUpdatingHeading() }
         case "titre": titre(s(1))

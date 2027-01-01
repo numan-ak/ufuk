@@ -606,3 +606,5 @@ dialog #ileti.acik{transform:translate(-50%,0)}
 @media (max-width:340px){[data-yazi=buyuk] #iller{columns:1}}
 #tarih-hicri{white-space:nowrap}
 #yer{min-width:0;text-align:left}
+/* iPhone uygulaması: gezinmeyi telefonun kendi çubuğu yapar, sayfada yalnızca yeri kalır */
+[data-yerel-cubuk] body>nav{height:var(--cubuk,83px);padding:0;visibility:hidden}

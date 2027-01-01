@@ -1,5 +1,6 @@
 // Zikir bölümü: sayının çevresinde dönen halka tesbih.
 import { YEREL, T } from './dil.js';
+import { cal, tonAc } from './ton.js';
 // adım: Arapça, okunuş, hedef, kısa anlam
 const TAKIM = [
   { id: 'namaz', ad: T('Namaz tesbihi', 'Tasbih after prayer'), adim: [
@@ -15,7 +16,7 @@ export const taneSayisi = h => (!h ? 33 : h <= 40 ? h : Math.ceil(h / Math.ceil(
 export function zikirKur({ oku, yaz, ileti, sakin }) {
   const $ = id => document.getElementById(id);
   const d = oku('zikir', { takim: 'namaz', sayilar: {}, ses: false, ozel: { ad: 'Kendi zikrim', hedef: 0 }, gun: '', bugun: 0 });
-  let gecmis = null, ses = null, kilit = null, acik = false, parla = 0;
+  let gecmis = null, kilit = null, acik = false, parla = 0;
   const ozelAd = () => (d.ozel.ad === 'Kendi zikrim' ? T('Kendi zikrim', 'My own dhikr') : d.ozel.ad);
   const hepsi = () => [...TAKIM, { id: 'serbest', ad: ozelAd(), adim: [['', ozelAd(), d.ozel.hedef, '']] }];
   const takim = () => hepsi().find(t => t.id === d.takim) || TAKIM[0];
@@ -48,15 +49,10 @@ export function zikirKur({ oku, yaz, ileti, sakin }) {
   function tik(buyuk) {
     navigator.vibrate?.(buyuk ? [40, 60, 90] : 12);
     if (!d.ses) return;
-    ses ||= new (window.AudioContext || window.webkitAudioContext)();
-    if (ses.state === 'suspended') ses.resume();
-    const t = ses.currentTime;
-    for (const [f, g, s] of buyuk ? [[1250, .14, .09], [830, .17, .22]] : [[1900, .06, .025], [1050, .09, .05]]) {
-      const o = ses.createOscillator(), k = ses.createGain();
-      o.type = 'triangle'; o.frequency.value = f * (.97 + Math.random() * .06);
-      k.gain.setValueAtTime(g, t); k.gain.exponentialRampToValueAtTime(.0001, t + s);
-      o.connect(k).connect(ses.destination); o.start(t); o.stop(t + s);
-    }
+    tonAc();
+    // Her tane biraz farklı duyulur, aynı sesin tekrarı kulağı yorar.
+    cal('tane', { perde: .94 + Math.random() * .12, guc: .8 + Math.random() * .2 });
+    if (buyuk) { cal('can', { guc: .8, bekle: .05 }); if (durum().bitti) cal('can', { guc: .7, perde: 1.5, bekle: .5 }); }
   }
   function cek() {
     const t = takim(), top = toplam(t);

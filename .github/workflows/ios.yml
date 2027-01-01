@@ -3,7 +3,7 @@ name: iOS
 on:
   push:
     branches: [main]
-    paths: ['ios/**', 'public/js/**', '.github/workflows/ios.yml']
+    paths: ['ios/**', 'public/**', '.github/workflows/ios.yml']
   workflow_dispatch:
 permissions:
   contents: write
@@ -51,7 +51,7 @@ jobs:
               for t in json.load(open('ekler/manifest.json')):
                   for a in t['attachments']:
                       ad = re.sub(r'_\d+_[0-9A-F-]{36}', '', a['suggestedHumanReadableName'])
-                      if re.match(r'\d-', ad): shutil.copy('ekler/' + a['exportedFileName'], 'teslim/' + ad)
+                      if re.match(r'\d+-', ad): shutil.copy('ekler/' + a['exportedFileName'], 'teslim/' + ad)
           P
           tail -c 60000 tam.txt > teslim/tam.txt || true
           tail -c 60000 tam3.txt > teslim/tam-deneme.txt || true

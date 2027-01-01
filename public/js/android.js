@@ -34,6 +34,23 @@ if (A) {
     window.DeviceOrientationEvent = undefined;
     window.ufukPusula = (yon, hata) => dispatchEvent(Object.assign(new Event('deviceorientation'), { webkitCompassHeading: yon, webkitCompassAccuracy: hata }));
     const bak = () => A.pusula(document.body.dataset.sekme === 'kible');
+    // Gezinme iPhone'un kendi çubuğunda. Pencere ya da okuma açıkken çubuk çekilir.
+    kok.toggleAttribute('data-yerel-cubuk', true);
+    let son = '', sirada = false;
+    const cubuk = () => {
+      if (sirada) return; sirada = true;
+      requestAnimationFrame(() => {
+        sirada = false;
+        const b = document.body, n = JSON.stringify({ sekme: b.dataset.sekme || 'vakit', adlar: [...document.querySelectorAll('nav [data-git]')].map(x => x.textContent.trim()), gizli: 'okuma' in b.dataset || !!document.querySelector('dialog[open]'), aydin: kok.hasAttribute('data-aydin'), renk: getComputedStyle(kok).getPropertyValue('--amber').trim() });
+        if (n !== son) A.sekme(son = n);
+      });
+    };
+    addEventListener('DOMContentLoaded', () => {
+      const g = new MutationObserver(cubuk);
+      g.observe(document.body, { attributes: true, attributeFilter: ['data-sekme', 'data-okuma', 'open'], subtree: true });
+      g.observe(kok, { attributes: true, attributeFilter: ['data-aydin', 'data-arka', 'lang'] });
+      cubuk();
+    });
     addEventListener('DOMContentLoaded', () => { bak(); new MutationObserver(bak).observe(document.body, { attributes: true, attributeFilter: ['data-sekme'] }); });
   }
   let tutan = 0;

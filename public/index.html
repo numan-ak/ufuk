@@ -251,7 +251,7 @@
   <canvas id="dalga-tuval" role="img" aria-label="Ezanın okunduğu illeri gösteren harita"></canvas>
   <p id="dalga-saat"></p>
   <p id="dalga-metin"></p>
-  <button id="dalga-oynat" class="cizgili" type="button">Dalgayı izle</button>
+  <div class="kible-dugme"><button id="dalga-oynat" class="cizgili" type="button">Dalgayı izle</button><button id="dalga-ses" class="yumusak" type="button" aria-pressed="true">Ses açık</button></div>
 </dialog>
 
 <dialog id="d-kaza" aria-labelledby="d-kaza-b">
@@ -364,6 +364,7 @@
 <dialog id="d-widget" aria-labelledby="d-widget-b">
   <form method="dialog"><h2 id="d-widget-b" tabindex="-1" autofocus>Ana ekran widget’ı</h2><button class="kapat">Kapat</button></form>
   <p>Sıradaki vakti ve kalan süreyi uygulamayı açmadan gör.</p>
+  <div class="h"><span>Canlı geri sayım<small>Kilit ekranında ve Dynamic Island’da görünür. Ufuk’u açınca başlar, telefon 8 saat sonra kapatabilir.</small></span><label class="anahtar"><input id="h-canli" type="checkbox" role="switch" aria-label="Canlı geri sayım"></label></div>
   <h3>Ana ekran</h3>
   <ol><li>Ana ekranda boş bir yere basılı tut.</li><li>Sol üstteki Düzenle’ye, sonra Widget Ekle’ye dokun.</li><li>Ufuk’u ara, boyunu seç ve ekle.</li></ol>
   <h3>Kilit ekranı</h3>
@@ -394,7 +395,7 @@
     <a href="https://github.com/numan-ak/ufuk/issues" target="_blank" rel="noopener"><svg class="ik" aria-hidden="true"><use href="#i-bilgi"/></svg><span>Hata bildir ya da öneri yaz</span></a>
     <a href="https://github.com/numan-ak/ufuk" target="_blank" rel="noopener"><svg class="ik" aria-hidden="true"><use href="#i-ileri"/></svg><span>Kaynak kodu</span></a>
   </div>
-  <p class="kucuk">Sürüm <span id="surum">3.11.1</span></p>
+  <p class="kucuk">Sürüm <span id="surum">3.12.0</span></p>
 </dialog>
 
 <dialog id="d-zikir" aria-labelledby="d-zikir-b">

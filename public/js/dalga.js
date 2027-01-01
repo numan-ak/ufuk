@@ -3,6 +3,7 @@ import { T } from './dil.js';
 import { gunVakitleri, saat, GUN } from './vakit.js';
 import { ILLER } from './iller.js';
 import { NAMAZ } from './hatirlat.js';
+import { cal, tonAc } from './ton.js';
 
 const TZ = 'Europe/Istanbul';
 let bellek = null;
@@ -34,9 +35,21 @@ export function dalgaCumlesi(simdi, yer) {
   return { w, suruyor: true, okunan, il: ILLER[sonuncu]?.ad, kalan: benim - simdi };
 }
 
-export function dalgaKur({ $, al, sakin }) {
+export function dalgaKur({ $, al, sakin, oku, yaz }) {
   const t = $('dalga-tuval'), c = t.getContext('2d');
   let kare = null, bekle = null, oyun = null, W = 0, H = 0, bos = '255,255,255', vurgu = '#f2b861', yazi = '#fff';
+  // Ses: her il bir tını. Doğudan başlayıp batıya gidildikçe perde yükselir, ses sağ kulaktan sola geçer. Altında bir kıyı dalgası akar.
+  const ayar = oku('dalga', { ses: true }), PERDE = [0, 2, 4, 7, 9, 12, 14, 16].map(p => 2 ** ((p - 5) / 12));
+  let calinan = 0, sonNota = 0, sustur = null;
+  const sesYaz = () => { $('dalga-ses').textContent = ayar.ses ? T('Ses açık', 'Sound on') : T('Ses kapalı', 'Sound off'); $('dalga-ses').setAttribute('aria-pressed', ayar.ses); };
+  const sus = () => { sustur?.(); sustur = null; };
+  function nota(an) {
+    const l = oyun.sira; let i = calinan;
+    while (i < l.length && oyun.w.an[l[i]] <= an) i++;
+    if (i === calinan || performance.now() - sonNota < 95) return;
+    const il = ILLER[l[i - 1]], b = Math.min(1, Math.max(0, x(il.lng))); calinan = i; sonNota = performance.now();
+    if (ayar.ses) cal('tini', { perde: PERDE[Math.round((1 - b) * 7)], yon: (b * 2 - 1) * .7, guc: .5 });
+  }
   const x = lng => (lng - 25.6) / (45.2 - 25.6), y = lat => (42.4 - lat) / (42.4 - 35.7);
   function boyut() {
     const p = Math.min(2, devicePixelRatio || 1);
@@ -64,19 +77,21 @@ export function dalgaKur({ $, al, sakin }) {
         : T(`${ekler[w.id]} ezanı ${ILLER[son].ad} iline ulaştı. ${n} ilde okundu.`, `The ${ekler[w.id]} adhan has reached ${ILLER[son].ad}. Called in ${n} of 81 provinces.`);
   }
   function dongu(z) {
-    if (!$('d-dalga').open) { kare = null; oyun = null; return; }
+    if (!$('d-dalga').open) { kare = null; oyun = null; sus(); return; }
     let an = Date.now();
     if (oyun) {
       oyun.t0 ??= z;
       const k = (z - oyun.t0) / (sakin ? 1 : 9000);
       an = oyun.w.bas - 120000 + k * (oyun.w.son - oyun.w.bas + 240000);
-      if (k >= 1) { an = oyun.w.son + 60000; ciz(an); kare = null; const b = oyun.w; oyun = null; $('dalga-oynat').disabled = false; setTimeout(() => { if (!oyun && $('d-dalga').open) { ciz(Date.now()); basla(); } }, 5000); return b; }
+      if (k >= 1) { an = oyun.w.son + 60000; ciz(an); if (ayar.ses) cal('can', { perde: 1.335, guc: .8 }); sustur = null; kare = null; const b = oyun.w; oyun = null; $('dalga-oynat').disabled = false; setTimeout(() => { if (!oyun && $('d-dalga').open) { ciz(Date.now()); basla(); } }, 5000); return b; }
     }
-    ciz(an);
+    ciz(an); if (oyun && !sakin) nota(an);
     if (oyun) kare = requestAnimationFrame(dongu); else bekle = setTimeout(basla, 1000);
   }
   function basla() { cancelAnimationFrame(kare); clearTimeout(bekle); kare = requestAnimationFrame(dongu); }
-  $('dalga-oynat').onclick = () => { $('dalga-oynat').disabled = true; oyun = { w: dalga(Date.now()) }; basla(); };
+  $('dalga-oynat').onclick = () => { $('dalga-oynat').disabled = true; const w = dalga(Date.now()); oyun = { w, sira: w.an.map((_, i) => i).sort((a, b) => w.an[a] - w.an[b]) }; calinan = 0; sonNota = 0; if (ayar.ses) { tonAc(); if (!sakin) sustur = cal('dalga'); } basla(); };
+  $('dalga-ses').onclick = () => { ayar.ses = !ayar.ses; yaz('dalga', ayar); sesYaz(); if (!ayar.ses) sus(); else { tonAc(); cal('tini', { guc: .6 }); } };
+  $('d-dalga').addEventListener('close', sus); sesYaz();
   addEventListener('resize', () => { if ($('d-dalga').open) { boyut(); basla(); } });
   return { ac() { $('d-dalga').showModal(); $('dalga-oynat').disabled = false; oyun = null; boyut(); basla(); } };
 }

@@ -38,7 +38,10 @@ final class Sahne: UIResponder, UIWindowSceneDelegate {
         window?.rootViewController = e
         window?.makeKeyAndVisible()
         Bildirimler.tek.ekranVer(e)
+        if let k = options.shortcutItem { Bildirimler.tek.sekmeyeGit(k.type) }
     }
+    func windowScene(_ s: UIWindowScene, performActionFor k: UIApplicationShortcutItem, completionHandler c: @escaping (Bool) -> Void) { Bildirimler.tek.sekmeyeGit(k.type); c(true) }
+    func sceneDidBecomeActive(_ s: UIScene) { CanliSayim.tazele(baslat: true) }
     func sceneDidEnterBackground(_ s: UIScene) { Uygulama.gorevKur() }
     func sceneWillEnterForeground(_ s: UIScene) { Bildirimler.tek.izinTazele { [weak self] in self?.ekran?.js("document.dispatchEvent(new Event('visibilitychange'))") } }
 }

@@ -2,3 +2,6 @@
 "NSAlarmKitUsageDescription" = "Telefon sessizdeyken de vakit girince ezan okuyabilmek için.";
 "NSCameraUsageDescription" = "Durum görselinde kendi çektiğin fotoğrafı kullanabilmek için.";
 "NSPhotoLibraryAddUsageDescription" = "Hazırladığın durum görselini Fotoğraflar’a kaydedebilmek için.";
+"Qibla" = "Kıble";
+"Dhikr" = "Zikir";
+"Quran" = "Kur’an";

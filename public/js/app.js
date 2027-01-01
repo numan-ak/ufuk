@@ -10,6 +10,7 @@ import { SUNUCU } from './ayar.js';
 import { dahaKur, gununAyeti } from './daha.js';
 import { kuranKur } from './kuran.js';
 import { dalgaKur, dalgaCumlesi } from './dalga.js';
+import { cal, tonAc } from './ton.js';
 import { ortamKur, ORTAM, SURELER } from './ortam.js';
 import { ILLER, SEHIRLER } from './iller.js';
 import { sahneKur } from './sahne.js';
@@ -591,16 +592,10 @@ $('h-once').onchange = e => { tercih.once = +e.target.value; tercihKaydet(); };
 */
 const ses = new Audio(); ses.preload = 'none';
 const TEKBIR = 16.8; // kayıtta ilk tekbirlerin bittiği an, saniye
-let tinlama = null, ezanSayac, mod = '', okunan = '', yalnizTekbir = false;
+let ezanSayac, mod = '', okunan = '', yalnizTekbir = false;
 function can() {
-  tinlama ||= new (window.AudioContext || window.webkitAudioContext)();
-  tinlama.resume();
-  [0, 1.1, 2.2].forEach((g, i) => [[392, .16], [784, .07], [1176, .03]].forEach(([f, s]) => {
-    const o = tinlama.createOscillator(), k = tinlama.createGain(), t = tinlama.currentTime + g;
-    o.frequency.value = f * (i === 1 ? 1.122 : 1);
-    k.gain.setValueAtTime(0, t); k.gain.linearRampToValueAtTime(s, t + .02); k.gain.exponentialRampToValueAtTime(.0001, t + 2.4);
-    o.connect(k).connect(tinlama.destination); o.start(t); o.stop(t + 2.5);
-  }));
+  tonAc();
+  [0, 1.1, 2.2].forEach((bekle, i) => cal('can', { bekle, perde: i === 1 ? 1.122 : 1 }));
 }
 // Kayıt bir kez indirilip cihazda saklanır: internetsiz de, beklemeden de çalar.
 const sesHazir = {}, sesAdres = {};
@@ -724,7 +719,7 @@ const kuran = kuranKur({
     return { gun: n, ad: icinde ? T('Ramazan bitene kadar', 'Until Ramadan ends') : T('Ramazan’a kadar', 'Until Ramadan') };
   }
 });
-const dalgaPencere = dalgaKur({ $, sakin, al: () => ({ yer }) });
+const dalgaPencere = dalgaKur({ $, sakin, oku, yaz, al: () => ({ yer }) });
 /* Cuma */
 function cumaBul() {
   const orta = gunBasi(Date.now(), yer.tz) + GUN / 2;
@@ -883,6 +878,11 @@ if (A) {
   $('yedek-aciklama').textContent = T('Namaz takibin, kaza borcun, zikirlerin, sünnet yaprakların ve Kur’an’da kaldığın yer yalnızca bu telefonda durur. Telefon değiştirmeden ya da uygulamayı silmeden önce yedek al.', 'Your prayer log, missed prayers, dhikr, sunnah leaves and place in the Quran stay on this phone only. Take a backup before you change phones or delete the app.');
   // Android widget'ı tek dokunuşla ekletir, iPhone'da yolu anlatılır.
   $('ac-widget').hidden = !IOS && !A.widgetVar();
+  if (IOS) {
+    $('h-canli').checked = A.canli();
+    $('h-canli').onchange = e => A.canli(e.target.checked);
+    window.ufukCanliKapali = () => { $('h-canli').checked = false; ileti(T('Telefonun Ayarlar bölümünden Ufuk için Canlı Etkinlikler’i aç.', 'Turn on Live Activities for Ufuk in the Settings app.')); };
+  }
   $('ac-widget').onclick = () => { if (IOS) $('d-widget').showModal(); else A.widgetEkle(); };
 }
 /* İlk açılış: önce yer, sonra bildirim sorusu */

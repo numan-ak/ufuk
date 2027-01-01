@@ -1,1 +1,38 @@
-{"images":[{"filename":"simge.png","idiom":"universal","platform":"ios","size":"1024x1024"}],"info":{"author":"xcode","version":1}}
+{
+ "images": [
+  {
+   "filename": "simge.png",
+   "idiom": "universal",
+   "platform": "ios",
+   "size": "1024x1024"
+  },
+  {
+   "appearances": [
+    {
+     "appearance": "luminosity",
+     "value": "dark"
+    }
+   ],
+   "filename": "simge-koyu.png",
+   "idiom": "universal",
+   "platform": "ios",
+   "size": "1024x1024"
+  },
+  {
+   "appearances": [
+    {
+     "appearance": "luminosity",
+     "value": "tinted"
+    }
+   ],
+   "filename": "simge-ton.png",
+   "idiom": "universal",
+   "platform": "ios",
+   "size": "1024x1024"
+  }
+ ],
+ "info": {
+  "author": "xcode",
+  "version": 1
+ }
+}

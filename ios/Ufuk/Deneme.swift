@@ -1,4 +1,5 @@
 #if DEBUG
+import ActivityKit
 import AlarmKit
 import SwiftUI
 import UserNotifications
@@ -57,10 +58,16 @@ enum Deneme {
             bak("kıldım", kalan == 0 && al.contains(x.n!), al)
         } else { bak("kıldım", false, "uyarı satırı yok") }
 
+        CanliSayim.yap(true)
+        try? await Task.sleep(for: .seconds(2))
+        let c = Activity<GeriSayim>.activities.first
+        bak("canlı geri sayım", (c?.content.state.tarih ?? .distantPast) > Date(), "izin \(CanliSayim.izinli), \(c?.content.state.kalan ?? "yok") \(c?.content.state.saat ?? "")")
+        if let s = try? await SiradakiVakit().perform() { bak("siri cevabı", true, "\(s)") } else { bak("siri cevabı", false) }
+
         let v = Vakitler.oku()
         bak("widget verisi", (v?.liste.count ?? 0) == 246, "\(v?.yer ?? "yok") \(v?.liste.count ?? 0)")
         if let v {
-            for (ad, boy, g) in [("widget-kucuk", CGSize(width: 170, height: 170), AnyView(KucukGorunum(v: v, an: .now))), ("widget-orta", CGSize(width: 364, height: 170), AnyView(OrtaGorunum(v: v, an: .now)))] {
+            for (ad, boy, g) in [("widget-kucuk", CGSize(width: 170, height: 170), AnyView(KucukGorunum(v: v, an: .now))), ("widget-orta", CGSize(width: 364, height: 170), AnyView(OrtaGorunum(v: v, an: .now))), ("widget-buyuk", CGSize(width: 364, height: 382), AnyView(BuyukGorunum(v: v, an: .now)))] {
                 let c = ImageRenderer(content: g.padding(16).frame(width: boy.width, height: boy.height).background { Gok(id: v.suanki(.now)?.id ?? "yatsi") }.clipShape(RoundedRectangle(cornerRadius: 24)))
                 c.scale = 3
                 try? c.uiImage?.pngData()?.write(to: klasor.appendingPathComponent(ad + ".png"))

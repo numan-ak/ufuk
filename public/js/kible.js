@@ -41,21 +41,17 @@ export function kibleKur({ al, isik, oku, yaz }) {
     <path class="ibre" d="M0 -172 l9 16 h-18z" fill="currentColor"/><circle r="5" fill="currentColor"/></svg>`;
   const kadran = kutu.querySelector('#kadran');
   let yon = null, gosterilen = 0, sapma = null, sapmaYer = '', acik = false, hizali = false, dinliyor = false, zayif = false;
-  let duzeltme = 0, duzeltmeAn = 0, gore = null, farklar = [], sonTitresim = 0, ses = null, kalan = null, tikSayac = null, sonYon = 0, sonHareket = 0;
+  let duzeltme = 0, duzeltmeAn = 0, gore = null, farklar = [], sonTitresim = 0, kalan = null, tikSayac = null, sonYon = 0, sonHareket = 0;
   const ayar = oku('kible', { ses: true });
 
   /* Yönlendirme: yaklaştıkça sıklaşan tıklar, bulununca tını. Titreşim yalnızca tarayıcı veriyorsa eklenir (iPhone vermiyor). */
   const dokunus = document.createElement('label'); dokunus.hidden = true; dokunus.setAttribute('aria-hidden', 'true'); dokunus.innerHTML = '<input type="checkbox" switch tabindex="-1">'; document.body.append(dokunus);
   // Tarayıcı sesi ancak bir dokunuşla açar: sekmeye ya da ekrana dokunmak yeter.
-  function sesAc() { if (!ayar.ses) return; try { ses ||= new (window.AudioContext || window.webkitAudioContext)(); if (ses.state !== 'running') ses.resume(); } catch { /* sessiz */ } }
+  function sesAc() { if (ayar.ses) tonAc(); }
   addEventListener('pointerup', () => { if (acik) sesAc(); });
-  const calar = () => ayar.ses && ses?.state === 'running';
-  function tik() {
-    if (!calar()) return;
-    const o = ses.createOscillator(), k = ses.createGain(), t = ses.currentTime;
-    o.type = 'triangle'; o.frequency.setValueAtTime(1500, t); o.frequency.exponentialRampToValueAtTime(700, t + .03);
-    k.gain.setValueAtTime(.22, t); k.gain.exponentialRampToValueAtTime(.0001, t + .045); o.connect(k).connect(ses.destination); o.start(t); o.stop(t + .05);
-  }
+  const calar = () => ayar.ses && tonAcik();
+  // Yaklaştıkça hem sıklaşır hem hafifçe incelir.
+  const tik = () => { if (calar()) cal('tahta', { perde: 1.32 - .42 * Math.min(1, Math.abs(kalan) / 90) }); };
   function tikla() {
     clearTimeout(tikSayac); tikSayac = null;
     const ara = acik && !hizali && !document.hidden && kalan != null ? tikArasi(kalan) : null;
@@ -66,10 +62,7 @@ export function kibleKur({ al, isik, oku, yaz }) {
   function sesYaz() { $('kible-ses').textContent = ayar.ses ? T('Ses açık', 'Sound on') : T('Ses kapalı', 'Sound off'); $('kible-ses').setAttribute('aria-pressed', ayar.ses); }
   $('kible-ses').onclick = () => { ayar.ses = !ayar.ses; yaz('kible', ayar); sesYaz(); sesAc(); };
   sesYaz();
-  function tini() {
-    if (!calar()) return;
-    [[660, 0], [880, .12], [1320, .24]].forEach(([f, g]) => { const o = ses.createOscillator(), k = ses.createGain(), t = ses.currentTime + g; o.frequency.value = f; k.gain.setValueAtTime(0, t); k.gain.linearRampToValueAtTime(.24, t + .015); k.gain.exponentialRampToValueAtTime(.0001, t + .7); o.connect(k).connect(ses.destination); o.start(t); o.stop(t + .75); });
-  }
+  const tini = () => { if (calar()) { cal('tini'); cal('tini', { perde: 1.5, bekle: .13, guc: .8 }); cal('can', { perde: 1.335, bekle: .28, guc: .55 }); } };
   function bulundu() {
     if (Date.now() - sonTitresim < 1500) return;
     sonTitresim = Date.now();
