@@ -1,4 +1,5 @@
-// Dokunuş sesleri: tahta tane, yumuşak tını ve çan. Kayıt yerine gerçek cisimlerin titreşim kipleri hesaplanır, dosya inmez, internetsiz çalar.
+// Dokunuş sesleri: tahta tane, yumuşak tını ve çan. ses/ton klasöründe kayıt varsa o çalar (bu depoda yoktur, yayında eklenir).
+// Kayıt yoksa ya da inmemişse gerçek cisimlerin titreşim kipleri hesaplanır: dosya gerekmez, internetsiz çalar.
 // kip: [frekans, güç, sönme süresi (sn)]
 const SES = {
   // İki tanenin birbirine değmesi: kısa, tok, birkaç milisaniye arayla iki temas
@@ -67,19 +68,33 @@ function cikisKur() {
   s.threshold.value = -9; s.knee.value = 6; s.ratio.value = 12; s.attack.value = .002; s.release.value = .18; k.gain.value = .68;
   s.connect(k).connect(ctx.destination); return s;
 }
+const kayit = {}; let istendi = false;
+/** liste.json: { "tane": ["tane1.wav", "tane2.wav"], "can": ["can.m4a"] }. Birden çok kayıt varsa her dokunuşta biri seçilir. */
+async function kayitAl() {
+  if (istendi) return; istendi = true;
+  try {
+    const r = await fetch('ses/ton/liste.json'); if (!r.ok) return;
+    for (const [ad, l] of Object.entries(await r.json())) {
+      if (!SES[ad]) continue;
+      const x = await Promise.all(l.map(async f => { const y = await fetch('ses/ton/' + f); if (!y.ok) throw 0; return ctx.decodeAudioData(await y.arrayBuffer()); })).catch(() => null);
+      if (x?.length) kayit[ad] = x;
+    }
+  } catch { istendi = false; /* ağ yok: sonraki dokunuşta yeniden bakılır */ }
+}
 /** Tarayıcı sesi ancak bir dokunuşla açar: dokunuş işleyicisinden çağrılır. */
-export function tonAc() { try { ctx ||= new (window.AudioContext || window.webkitAudioContext)(); if (ctx.state !== 'running') ctx.resume(); } catch { /* ses yok */ } return ctx; }
+export function tonAc() { try { ctx ||= new (window.AudioContext || window.webkitAudioContext)(); if (ctx.state !== 'running') ctx.resume(); kayitAl(); } catch { /* ses yok */ } return ctx; }
 export const tonAcik = () => ctx?.state === 'running';
 /** perde: 1 özgün ses, yon: -1 sol 1 sağ, bekle: saniye. Sesi erken kesmek için bir işlev döner. */
 export function cal(ad, { guc = 1, perde = 1, yon = 0, bekle = 0 } = {}) {
   if (!ctx) return () => {};
-  if (!hazir[ad]) { const x = [0, 1].map(k => uret(ad, hizi(ad), k)); hazir[ad] = ctx.createBuffer(2, x[0].length, hizi(ad)); x.forEach((v, k) => hazir[ad].getChannelData(k).set(v)); }
+  const k0 = kayit[ad];
+  if (!k0 && !hazir[ad]) { const x = [0, 1].map(k => uret(ad, hizi(ad), k)); hazir[ad] = ctx.createBuffer(2, x[0].length, hizi(ad)); x.forEach((v, k) => hazir[ad].getChannelData(k).set(v)); }
   cikis ||= cikisKur();
   const b = ctx.createBufferSource(), k = ctx.createGain(), t = ctx.currentTime + bekle;
-  b.buffer = hazir[ad]; b.playbackRate.value = perde; k.gain.value = guc; b.connect(k);
+  b.buffer = k0 ? k0[Math.floor(Math.random() * k0.length)] : hazir[ad]; b.playbackRate.value = perde; k.gain.value = guc; b.connect(k);
   if (yon && ctx.createStereoPanner) { const p = ctx.createStereoPanner(); p.pan.value = yon; k.connect(p).connect(cikis); } else k.connect(cikis);
   b.start(t);
   return () => { try { k.gain.setTargetAtTime(0, ctx.currentTime, .12); b.stop(ctx.currentTime + .7); } catch { /* bitmiş */ } };
 }
 /** Uzun sesler ilk çalışta ekranı bekletmesin: boş anda önceden hesaplanır. */
-export function tonHazirla(...adlar) { if (ctx) for (const ad of adlar) if (!hazir[ad]) setTimeout(() => cal(ad, { guc: 0 })(), 60); }
+export function tonHazirla(...adlar) { if (ctx) for (const ad of adlar) if (!hazir[ad] && !kayit[ad]) setTimeout(() => cal(ad, { guc: 0 })(), 60); }

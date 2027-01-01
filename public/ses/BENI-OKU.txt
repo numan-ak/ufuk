@@ -10,4 +10,5 @@ Yalnızca paylaşmaya izin veren lisanslı ya da kendi kaydettiğin sesleri kull
 ezan.mp3: "Beautiful adhan", Adam-synagda, Wikimedia Commons, CC0 1.0. Ses düzeyi düşürüldü, mp3 yapıldı.
 https://commons.wikimedia.org/wiki/File:Beautiful_adhan.ogg
 Huzur sesleri Ufuk için bilgisayarda üretildi.
-Zikir, kıble ve ezan dalgası sesleri kayıt değildir, js/ton.js içinde hesaplanır.
+Zikir, kıble ve ezan dalgası sesleri ses/ton klasöründen çalar. O kayıtların lisansı açık dağıtıma izin vermez, bu yüzden bu depoda yoktur ve yayında eklenir.
+Kayıt yoksa aynı sesler js/ton.js içinde hesaplanır.

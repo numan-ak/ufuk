@@ -13,11 +13,23 @@ concurrency:
 jobs:
   deploy:
     runs-on: ubuntu-latest
+    env:
+      SESLER: ${{ secrets.SES_ANAHTARI != '' }}
     environment:
       name: github-pages
       url: ${{ steps.deploy.outputs.page_url }}
     steps:
       - uses: actions/checkout@v4
+      # Lisansı gereği herkese açık depoda durmayan sesler. Anahtar yoksa uygulama sesleri kendisi hesaplar.
+      - name: Sounds
+        if: env.SESLER == 'true'
+        uses: actions/checkout@v5
+        with:
+          repository: numan-ak/ufuk-sesler
+          ssh-key: ${{ secrets.SES_ANAHTARI }}
+          path: public/ses/ton
+          persist-credentials: false
+      - run: rm -rf public/ses/ton/.git public/ses/ton/README.md
       - uses: actions/setup-node@v4
         with:
           node-version: 22
