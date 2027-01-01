@@ -20,25 +20,34 @@ final class UfukUITest: XCTestCase {
     }
 
     func test1Ekranlar() {
-        _ = ac(); sleep(8); resim("1-vakit")
+        _ = ac(); sleep(8); resim("0-ilk"); _ = ac(); sleep(6); resim("1-vakit")
         for s in ["kuran", "sunnet", "zikir", "kible", "daha"] { _ = ac("document.querySelector('nav [data-git=\(s)]').click()"); sleep(6); resim("2-\(s)") }
         _ = ac(dil: "en"); sleep(7); resim("3-ingilizce")
     }
 
+    private let bekle = "const s=setInterval(()=>{if(%@){clearInterval(s);setTimeout(()=>document.getElementById('bildirim-dene').onclick(),1500)}},400);"
+    /// Denemenin ekrana düşmesini görüntüleyerek bekler.
+    private func izle(_ ad: String, _ n: Int, _ bul: () -> XCUIElement?) -> XCUIElement? {
+        for i in 0..<n { sleep(2); if let e = bul(), e.exists { resim(ad); return e }; if i % 2 == 1 { resim("\(ad)-\(i)") } }
+        let t = XCTAttachment(string: sb.debugDescription); t.name = "\(ad)-agac"; t.lifetime = .keepAlways; add(t)
+        return nil
+    }
+
     func test2Bildirim() {
-        let a = ac("document.getElementById('ac-hatirlat').onclick();document.getElementById('bildirim-ac').onclick();const s=setInterval(()=>{if(UfukAndroid.izin()==='granted'){clearInterval(s);setTimeout(()=>document.getElementById('bildirim-dene').onclick(),4000)}},500)")
-        izinVer("4-izin"); sleep(3); resim("5-hatirlatici"); sleep(3)
+        let a = ac("document.getElementById('ac-hatirlat').onclick();document.getElementById('bildirim-ac').onclick();" + String(format: bekle, "UfukAndroid.izin()==='granted'"))
+        izinVer("4-izin"); sleep(5); resim("5-hatirlatici")
         XCUIDevice.shared.press(.home)
-        let b = sb.otherElements["NotificationShortLookView"].firstMatch
-        XCTAssertTrue(b.waitForExistence(timeout: 30), "bildirim gelmedi"); resim("6-bildirim")
-        if b.exists { b.tap() }
-        XCTAssertTrue(a.wait(for: .runningForeground, timeout: 10), "dokununca açılmadı"); sleep(4); resim("7-dokununca")
+        let b = izle("6-bildirim", 10) { self.sb.descendants(matching: .any).matching(NSPredicate(format: "identifier CONTAINS 'NotificationShortLook' OR label CONTAINS 'Deneme ezanı' OR label CONTAINS 'Test adhan'")).firstMatch }
+        XCTAssertNotNil(b, "bildirim gelmedi")
+        b?.tap()
+        XCTAssertTrue(a.wait(for: .runningForeground, timeout: 12), "dokununca açılmadı"); sleep(5); resim("7-dokununca")
     }
 
     func test3Sessizde() {
-        _ = ac("document.getElementById('ac-hatirlat').onclick();const k=document.getElementById('h-sessiz');k.checked=true;k.dispatchEvent(new Event('change'));const s=setInterval(()=>{if(UfukAndroid.sessizde()){clearInterval(s);setTimeout(()=>document.getElementById('bildirim-dene').onclick(),3000)}},500)")
-        izinVer("8-alarm-izni"); sleep(5); XCUIDevice.shared.press(.home); sleep(13); resim("9-alarm")
-        for t in ["Durdur", "Stop"] where sb.buttons[t].exists { sb.buttons[t].firstMatch.tap(); break }
+        _ = ac("document.getElementById('ac-hatirlat').onclick();const k=document.getElementById('h-sessiz');k.checked=true;k.dispatchEvent(new Event('change'));" + String(format: bekle, "UfukAndroid.sessizde()"))
+        izinVer("8-alarm-izni"); sleep(5); XCUIDevice.shared.press(.home)
+        let b = izle("9-alarm", 10) { ["Durdur", "Stop"].map { self.sb.buttons[$0].firstMatch }.first { $0.exists } }
+        XCTAssertNotNil(b, "alarm çalmadı"); b?.tap()
     }
 
     func test4Icerden() {

@@ -5,6 +5,7 @@ extension Color { init(_ h: UInt32) { self.init(.sRGB, red: Double(h >> 16 & 255
 /// Uygulamadaki ufuk: vaktin gökyüzü, altında deniz.
 struct Gok: View {
     let id: String
+    static func deniz(_ id: String) -> Color { Gok(id: id).renk.1 }
     private var renk: ([Color], Color) {
         switch id {
         case "imsak": return ([Color(0x0d1236), Color(0x3b3470), Color(0xc07f7a)], Color(0x0c1230))
@@ -51,17 +52,20 @@ struct OrtaGorunum: View {
     let v: Vakitler, an: Date
     var body: some View {
         if let s = v.sonraki(an) {
-            HStack(spacing: 18) {
+            HStack(spacing: 12) {
                 KucukGorunum(v: v, an: an)
                 VStack(spacing: 0) {
                     ForEach(v.gun(an), id: \.an) { x in
                         HStack { Text(x.ad); Spacer(); Text(v.saat(x)).monospacedDigit() }
                             .font(.system(size: 13.5, weight: x.an == s.an ? .bold : .regular))
-                            .foregroundStyle(x.an == s.an ? Color(0xffd58f) : .white).opacity(x.tarih <= an ? 0.6 : 1)
+                            .foregroundStyle(x.an == s.an ? Color(0xffd58f) : .white).opacity(x.tarih <= an ? 0.72 : 1)
                             .frame(maxHeight: .infinity)
                     }
                 }
-                .frame(maxWidth: .infinity).foregroundStyle(.white).shadow(color: .black.opacity(0.3), radius: 4)
+                .padding(.horizontal, 11).padding(.vertical, 5)
+                .frame(maxWidth: .infinity).foregroundStyle(.white)
+                // Parlak ufukta okunsun diye tablo denizin renginde durur
+                .background(Gok.deniz(v.suanki(an)?.id ?? "yatsi").opacity(0.82), in: RoundedRectangle(cornerRadius: 12))
             }
         } else { AcYazisi(dil: v.dil) }
     }

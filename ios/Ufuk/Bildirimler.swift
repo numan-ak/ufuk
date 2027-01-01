@@ -15,6 +15,7 @@ final class Bildirimler: NSObject, UNUserNotificationCenterDelegate {
     private weak var ekran: Ekran?
     private var bekleyen: (String, Bool, Bool)?
     private var sira: Task<Void, Never>?
+    private var deneme: (Satir, UUID)? // plan yenilenirken bekleyen deneme silinmesin
     private(set) var izin = "default"
     /// İzin sonradan telefon ayarından kapatılmışsa alarm değil bildirim kurulur.
     var sessizde: Bool {
@@ -66,6 +67,7 @@ final class Bildirimler: NSObject, UNUserNotificationCenterDelegate {
         plan = p; dagit()
     }
     func kapat() {
+        deneme = nil
         plan = nil; m.removeAllPendingNotificationRequests(); alarmlariSil()
         // Süren bir dağıtım sonradan eklemişse onlar da silinir.
         let once = sira
@@ -84,6 +86,7 @@ final class Bildirimler: NSObject, UNUserNotificationCenterDelegate {
         let tr = p.dil == "tr"
         m.setNotificationCategories([UNNotificationCategory(identifier: "namaz", actions: [UNNotificationAction(identifier: "kildim", title: tr ? "Kıldım" : "I prayed")], intentIdentifiers: [])])
         m.removeAllPendingNotificationRequests()
+        if let (x, _) = deneme, x.tarih > Date(), !sessizde { denemeEkle(x) }
         let l = Self.sec(p.liste, Date())
         var alarmlar: [Satir] = []
         let alarmla = sessizde
@@ -121,24 +124,26 @@ final class Bildirimler: NSObject, UNUserNotificationCenterDelegate {
     }
 
     func dene() {
-        let tr = plan?.dil != "en", x = Satir(an: Date().addingTimeInterval(10).timeIntervalSince1970 * 1000, b: tr ? "Deneme ezanı" : "Test adhan", m: tr ? "Tamamını dinlemek için dokun." : "Tap to hear all of it.", s: "vakit", e: 2)
-        if sessizde, #available(iOS 26.0, *) { Task { await alarmEkle(x, tr) } } else { let c = icerik(x); c.userInfo["deneme"] = true; ekle("deneme", c, x.tarih) }
+        let tr = plan?.dil != "en", x = Satir(an: Date().addingTimeInterval(10).timeIntervalSince1970 * 1000, b: tr ? "Deneme ezanı" : "Test adhan", m: tr ? "Tamamını dinlemek için dokun." : "Tap to hear all of it.", s: "vakit", e: 2), no = UUID()
+        deneme = (x, no)
+        if sessizde, #available(iOS 26.0, *) { Task { await alarmEkle(x, tr, no) } } else { denemeEkle(x) }
     }
+    private func denemeEkle(_ x: Satir) { let c = icerik(x); c.userInfo["deneme"] = true; ekle("deneme", c, x.tarih) }
 
     // MARK: Alarm (iOS 26)
 
     @available(iOS 26.0, *) private struct Bos: AlarmMetadata { }
 
-    @available(iOS 26.0, *) private func alarmEkle(_ x: Satir, _ tr: Bool) async {
+    @available(iOS 26.0, *) private func alarmEkle(_ x: Satir, _ tr: Bool, _ no: UUID = UUID()) async {
         let dur = AlarmButton(text: tr ? "Durdur" : "Stop", textColor: .white, systemImageName: "stop.fill")
         let uyari = AlarmPresentation.Alert(title: LocalizedStringResource(stringLiteral: x.b), stopButton: dur)
         let o = AlarmAttributes<Bos>(presentation: AlarmPresentation(alert: uyari), metadata: Bos(), tintColor: Color(red: 0.72, green: 0.47, blue: 0.16))
         // Alarm kurulamazsa (sınır, kapanan izin) vakit sessizce kaybolmaz, bildirim olarak gelir.
-        do { _ = try await AlarmManager.shared.schedule(id: UUID(), configuration: .alarm(schedule: .fixed(x.tarih), attributes: o, sound: .named(x.e == 1 ? "tekbir.caf" : "ezan-basi.caf"))) }
+        do { _ = try await AlarmManager.shared.schedule(id: no, configuration: .alarm(schedule: .fixed(x.tarih), attributes: o, sound: .named(x.e == 1 ? "tekbir.caf" : "ezan-basi.caf"))) }
         catch { ekle("\(Int(x.an))-\(x.s)", icerik(x), x.tarih) }
     }
     @available(iOS 26.0, *) private func alarmKur(_ l: [Satir], _ tr: Bool) async { alarmlariSil(); for x in l { await alarmEkle(x, tr) } }
-    private func alarmlariSil() { if #available(iOS 26.0, *) { for a in (try? AlarmManager.shared.alarms) ?? [] where a.state == .scheduled { try? AlarmManager.shared.cancel(id: a.id) } } }
+    private func alarmlariSil() { if #available(iOS 26.0, *) { for a in (try? AlarmManager.shared.alarms) ?? [] where a.state == .scheduled && a.id != deneme?.1 { try? AlarmManager.shared.cancel(id: a.id) } } }
 
     // MARK: Kıldım
 
