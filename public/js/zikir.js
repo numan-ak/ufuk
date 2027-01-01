@@ -1,6 +1,6 @@
 // Zikir bölümü: sayının çevresinde dönen halka tesbih.
 import { YEREL, T } from './dil.js';
-import { cal, tonAc } from './ton.js';
+import { cal, tonAc, tonHazirla } from './ton.js';
 // adım: Arapça, okunuş, hedef, kısa anlam
 const TAKIM = [
   { id: 'namaz', ad: T('Namaz tesbihi', 'Tasbih after prayer'), adim: [
@@ -49,7 +49,7 @@ export function zikirKur({ oku, yaz, ileti, sakin }) {
   function tik(buyuk) {
     navigator.vibrate?.(buyuk ? [40, 60, 90] : 12);
     if (!d.ses) return;
-    tonAc();
+    tonAc(); tonHazirla('can');
     // Her tane biraz farklı duyulur, aynı sesin tekrarı kulağı yorar.
     cal('tane', { perde: .94 + Math.random() * .12, guc: .8 + Math.random() * .2 });
     if (buyuk) { cal('can', { guc: .8, bekle: .05 }); if (durum().bitti) cal('can', { guc: .7, perde: 1.5, bekle: .5 }); }

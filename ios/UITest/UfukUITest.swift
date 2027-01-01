@@ -99,7 +99,6 @@ final class UfukUITest: XCTestCase {
     }
 
     func test8Icerden() {
-        sleep(40) // alarm simülatörün ana ekranını çökerttiyse yeniden açılsın
         let a = ac("", ["UFUK_DENEME": "1"])
         XCTAssertTrue(a.staticTexts["deneme bitti"].waitForExistence(timeout: 120), "iç deneme bitmedi")
     }

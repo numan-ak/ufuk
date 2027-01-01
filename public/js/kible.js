@@ -51,7 +51,7 @@ export function kibleKur({ al, isik, oku, yaz }) {
   addEventListener('pointerup', () => { if (acik) sesAc(); });
   const calar = () => ayar.ses && tonAcik();
   // Yaklaştıkça hem sıklaşır hem hafifçe incelir.
-  const tik = () => { if (calar()) cal('tahta', { perde: 1.32 - .42 * Math.min(1, Math.abs(kalan) / 90) }); };
+  const tik = () => { if (calar()) cal('tahta', { perde: (1.32 - .42 * Math.min(1, Math.abs(kalan) / 90)) * (.985 + Math.random() * .03), guc: .85 + Math.random() * .15 }); };
   function tikla() {
     clearTimeout(tikSayac); tikSayac = null;
     const ara = acik && !hizali && !document.hidden && kalan != null ? tikArasi(kalan) : null;

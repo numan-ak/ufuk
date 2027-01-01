@@ -3,7 +3,7 @@ import { T } from './dil.js';
 import { gunVakitleri, saat, GUN } from './vakit.js';
 import { ILLER } from './iller.js';
 import { NAMAZ } from './hatirlat.js';
-import { cal, tonAc } from './ton.js';
+import { cal, tonAc, tonHazirla } from './ton.js';
 
 const TZ = 'Europe/Istanbul';
 let bellek = null;
@@ -48,7 +48,7 @@ export function dalgaKur({ $, al, sakin, oku, yaz }) {
     while (i < l.length && oyun.w.an[l[i]] <= an) i++;
     if (i === calinan || performance.now() - sonNota < 95) return;
     const il = ILLER[l[i - 1]], b = Math.min(1, Math.max(0, x(il.lng))); calinan = i; sonNota = performance.now();
-    if (ayar.ses) cal('tini', { perde: PERDE[Math.round((1 - b) * 7)], yon: (b * 2 - 1) * .7, guc: .5 });
+    if (ayar.ses) cal('tini', { perde: PERDE[Math.round((1 - b) * 7)], yon: (b * 2 - 1) * .7, guc: .36 });
   }
   const x = lng => (lng - 25.6) / (45.2 - 25.6), y = lat => (42.4 - lat) / (42.4 - 35.7);
   function boyut() {
@@ -83,7 +83,7 @@ export function dalgaKur({ $, al, sakin, oku, yaz }) {
       oyun.t0 ??= z;
       const k = (z - oyun.t0) / (sakin ? 1 : 9000);
       an = oyun.w.bas - 120000 + k * (oyun.w.son - oyun.w.bas + 240000);
-      if (k >= 1) { an = oyun.w.son + 60000; ciz(an); if (ayar.ses) cal('can', { perde: 1.335, guc: .8 }); sustur = null; kare = null; const b = oyun.w; oyun = null; $('dalga-oynat').disabled = false; setTimeout(() => { if (!oyun && $('d-dalga').open) { ciz(Date.now()); basla(); } }, 5000); return b; }
+      if (k >= 1) { an = oyun.w.son + 60000; ciz(an); if (ayar.ses) { cal('can', { guc: .75 }); cal('tini', { perde: 2 ** (2 / 12), bekle: .16, guc: .4 }); }; sustur = null; kare = null; const b = oyun.w; oyun = null; $('dalga-oynat').disabled = false; setTimeout(() => { if (!oyun && $('d-dalga').open) { ciz(Date.now()); basla(); } }, 5000); return b; }
     }
     ciz(an); if (oyun && !sakin) nota(an);
     if (oyun) kare = requestAnimationFrame(dongu); else bekle = setTimeout(basla, 1000);
@@ -93,5 +93,5 @@ export function dalgaKur({ $, al, sakin, oku, yaz }) {
   $('dalga-ses').onclick = () => { ayar.ses = !ayar.ses; yaz('dalga', ayar); sesYaz(); if (!ayar.ses) sus(); else { tonAc(); cal('tini', { guc: .6 }); } };
   $('d-dalga').addEventListener('close', sus); sesYaz();
   addEventListener('resize', () => { if ($('d-dalga').open) { boyut(); basla(); } });
-  return { ac() { $('d-dalga').showModal(); $('dalga-oynat').disabled = false; oyun = null; boyut(); basla(); } };
+  return { ac() { $('d-dalga').showModal(); if (ayar.ses && !sakin) { tonAc(); tonHazirla('tini', 'dalga', 'can'); } $('dalga-oynat').disabled = false; oyun = null; boyut(); basla(); } };
 }

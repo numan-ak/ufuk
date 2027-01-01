@@ -39,7 +39,12 @@ jobs:
           set -o pipefail
           xcrun simctl install "$ID" ios/build/Build/Products/Debug-iphonesimulator/Ufuk.app 2>&1 | tee teslim/kurulum.txt
           xcrun simctl privacy "$ID" grant location com.numanak.ufuk.deneme
-          xcodebuild test-without-building -project ios/Ufuk.xcodeproj -scheme Ufuk -destination "id=$ID" -derivedDataPath ios/build -parallel-testing-enabled NO -resultBundlePath sonuc.xcresult 2>&1 | tee tam3.txt | grep -v "    export" | grep -E "error|Test Case|TEST" | tee teslim/deneme.txt
+          xcodebuild test-without-building -project ios/Ufuk.xcodeproj -scheme Ufuk -destination "id=$ID" -derivedDataPath ios/build -parallel-testing-enabled NO -resultBundlePath sonuc.xcresult -skip-testing:UfukUITest/UfukUITest/test8Icerden 2>&1 | tee tam3.txt | grep -v "    export" | grep -E "error|Test Case|TEST" | tee teslim/deneme.txt || K=1
+          # Alarm denemesi simülatörün ana ekranını çökertebiliyor: iç deneme yeniden başlatılan simülatörde koşar.
+          xcrun simctl shutdown "$ID" || true; xcrun simctl boot "$ID"; xcrun simctl bootstatus "$ID" -b > /dev/null
+          xcrun simctl location "$ID" set 40.7569,30.3783
+          xcodebuild test-without-building -project ios/Ufuk.xcodeproj -scheme Ufuk -destination "id=$ID" -derivedDataPath ios/build -parallel-testing-enabled NO -only-testing:UfukUITest/UfukUITest/test8Icerden 2>&1 | tee -a tam3.txt | grep -v "    export" | grep -E "error|Test Case|TEST" | tee -a teslim/deneme.txt || K=1
+          exit ${K:-0}
       - name: Collect
         if: always()
         run: |
