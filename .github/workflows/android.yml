@@ -51,6 +51,7 @@ jobs:
           cp android/app/build/outputs/apk/debug/app-debug.apk teslim/ufuk-deneme.apk || true
           cp android/app/build/outputs/bundle/release/app-release.aab teslim/ufuk-imzasiz.aab || true
           cp cikti/* teslim/ || true
+          find teslim -size 0 -delete
       - name: Publish test build
         if: always()
         env:
