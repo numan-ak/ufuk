@@ -34,6 +34,7 @@ final class Sahne: UIResponder, UIWindowSceneDelegate {
         let e = Ekran()
         ekran = e
         window = UIWindow(windowScene: s)
+        window?.backgroundColor = UIColor(named: "Gece")
         window?.rootViewController = e
         window?.makeKeyAndVisible()
         Bildirimler.tek.ekranVer(e)
