@@ -8,15 +8,19 @@ import android.content.ClipData;
 import android.content.Intent;
 import android.content.pm.PackageManager;
 import android.graphics.Color;
+import android.location.Location;
+import android.location.LocationManager;
 import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
+import android.os.CancellationSignal;
+import android.os.Handler;
+import android.os.Looper;
 import android.provider.Settings;
 import android.util.Base64;
 import android.util.Log;
 import android.view.ViewGroup;
 import android.view.WindowManager;
-import android.webkit.GeolocationPermissions;
 import android.webkit.RenderProcessGoneDetail;
 import android.webkit.ValueCallback;
 import android.webkit.WebChromeClient;
@@ -31,6 +35,7 @@ import android.window.OnBackInvokedDispatcher;
 
 import androidx.core.content.FileProvider;
 import androidx.core.graphics.Insets;
+import androidx.core.location.LocationManagerCompat;
 import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowCompat;
 import androidx.core.view.WindowInsetsCompat;
@@ -56,8 +61,7 @@ public class AnaEkran extends Activity {
     private boolean sayfaHazir;
     private int ust, alt;
     private ValueCallback<Uri[]> secim;
-    private GeolocationPermissions.Callback konum;
-    private String konumKoken;
+    private boolean konumBekliyor;
     private byte[] yazilacak;
 
     @Override protected void onCreate(Bundle b) {
@@ -84,7 +88,7 @@ public class AnaEkran extends Activity {
         WebSettings a = web.getSettings();
         a.setJavaScriptEnabled(true);
         a.setDomStorageEnabled(true);
-        a.setGeolocationEnabled(true);
+        a.setGeolocationEnabled(false); // konumu aşağıdaki konumBul verir
         a.setMediaPlaybackRequiresUserGesture(false);
         a.setAllowFileAccess(false);
         a.setAllowContentAccess(false);
@@ -179,18 +183,50 @@ public class AnaEkran extends Activity {
     void ayarlar() { ac(new Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS).putExtra(Settings.EXTRA_APP_PACKAGE, getPackageName())); }
     void kesinIste() { if (Build.VERSION.SDK_INT >= 31) ac(new Intent(Settings.ACTION_REQUEST_SCHEDULE_EXACT_ALARM, Uri.parse("package:" + getPackageName()))); }
 
+    /** Bazı üreticiler uygulamayı arkada durdurur: pil kısıtlaması listesi açılır, orada Ufuk "kısıtlama yok" yapılır. */
+    void pil() { ac(new Intent(Settings.ACTION_IGNORE_BATTERY_OPTIMIZATION_SETTINGS)); }
+
     @Override public void onRequestPermissionsResult(int is, String[] izinler, int[] sonuc) {
         super.onRequestPermissionsResult(is, izinler, sonuc);
         if (is == IZIN_BILDIRIM) izinSonuc();
-        if (is == IZIN_KONUM && konum != null) { konum.invoke(konumKoken, sonuc.length > 0 && sonuc[0] == PackageManager.PERMISSION_GRANTED, false); konum = null; }
+        if (is == IZIN_KONUM) { if (konumIzni()) konumAra(); else konumVer(null, 1); }
     }
 
+    /* Konum: yaklaşık konum yeter. Sonuç sayfaya ufukKonum(enlem, boylam, hata) ile döner; hata 1 izin yok, 2 bulunamadı. */
+    boolean konumIzni() { return checkSelfPermission(Manifest.permission.ACCESS_COARSE_LOCATION) == PackageManager.PERMISSION_GRANTED; }
+
+    void konumBul() {
+        konumBekliyor = true;
+        if (konumIzni()) konumAra(); else requestPermissions(new String[]{Manifest.permission.ACCESS_COARSE_LOCATION}, IZIN_KONUM);
+    }
+
+    private void konumVer(Location k, int hata) {
+        if (!konumBekliyor) return;
+        konumBekliyor = false;
+        js(k == null ? "window.ufukKonum && ufukKonum(0,0," + hata + ")" : "window.ufukKonum && ufukKonum(" + k.getLatitude() + "," + k.getLongitude() + ")");
+    }
+
+    @SuppressLint("MissingPermission") private void konumAra() {
+        LocationManager m = getSystemService(LocationManager.class);
+        Location eski = null;
+        String kaynak = null;
+        for (String p : new String[]{"fused", LocationManager.NETWORK_PROVIDER, LocationManager.GPS_PROVIDER, LocationManager.PASSIVE_PROVIDER}) try {
+            if (!m.getAllProviders().contains(p)) continue;
+            Location l = m.getLastKnownLocation(p);
+            if (l != null && (eski == null || l.getTime() > eski.getTime())) eski = l;
+            if (kaynak == null && !p.equals(LocationManager.PASSIVE_PROVIDER) && m.isProviderEnabled(p)) kaynak = p;
+        } catch (SecurityException e) { /* eski Android'de bu kaynak kesin konum izni ister */ }
+        if (eski != null && System.currentTimeMillis() - eski.getTime() < 600000) { konumVer(eski, 0); return; }
+        if (kaynak == null) { konumVer(eski, 2); return; }
+        Location yedek = eski;
+        CancellationSignal dur = new CancellationSignal();
+        new Handler(Looper.getMainLooper()).postDelayed(() -> { dur.cancel(); konumVer(yedek, 2); }, 12000);
+        try { LocationManagerCompat.getCurrentLocation(m, kaynak, dur, anaIs(), l -> konumVer(l != null ? l : yedek, 2)); }
+        catch (SecurityException e) { konumVer(yedek, 2); }
+    }
+    private java.util.concurrent.Executor anaIs() { Handler h = new Handler(Looper.getMainLooper()); return h::post; }
+
     private class Pencere extends WebChromeClient {
-        @Override public void onGeolocationPermissionsShowPrompt(String koken, GeolocationPermissions.Callback c) {
-            if (checkSelfPermission(Manifest.permission.ACCESS_COARSE_LOCATION) == PackageManager.PERMISSION_GRANTED) { c.invoke(koken, true, false); return; }
-            konum = c; konumKoken = koken;
-            requestPermissions(new String[]{Manifest.permission.ACCESS_COARSE_LOCATION}, IZIN_KONUM);
-        }
         @Override public boolean onShowFileChooser(WebView w, ValueCallback<Uri[]> c, FileChooserParams p) {
             if (secim != null) secim.onReceiveValue(null);
             secim = c;

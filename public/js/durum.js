@@ -109,7 +109,7 @@ function resimCiz(c, r, W, H, z, ...bolge) {
   });
 }
 
-const TEBRIK = { 'Ramazan başlangıcı': 'Hayırlı Ramazanlar', 'Kadir Gecesi': 'Kadir Geceniz mübarek olsun', 'Kurban Bayramı arefesi': 'Arefe Gününüz mübarek olsun', 'Hicri yılbaşı': 'Hicri yılınız mübarek olsun', 'Aşure Günü': 'Aşure Gününüz mübarek olsun', 'Üç ayların başlangıcı': 'Üç aylarınız mübarek olsun' };
+const TEBRIK = { 'Ramazan başlangıcı': 'Hayırlı Ramazanlar', 'Kadir Gecesi': 'Kadir Geceniz mübarek olsun', 'Kurban Bayramı arefesi': 'Arefe Gününüz mübarek olsun', 'Hicri yılbaşı': 'Hicri yeni yılınız mübarek olsun', 'Aşure Günü': 'Aşure Gününüz mübarek olsun', 'Üç ayların başlangıcı': 'Üç aylarınız mübarek olsun' };
 /** Paylaşılan bağlantının adı: 'Miraç Kandili' için 'mirac-kandili' */
 export const kisaAd = ad => ad.toLocaleLowerCase('tr').normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/ı/g, 'i').replace(/[^a-z]+/g, '-');
 export const tebrik = ad => TEBRIK[ad] || ad.replace(/Kandili$/, 'Kandiliniz').replace(/Bayramı$/, 'Bayramınız') + ' mübarek olsun';

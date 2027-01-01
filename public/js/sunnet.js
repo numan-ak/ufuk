@@ -39,11 +39,11 @@ export const SUNNETLER = [
     ne: 'Gecenin son üçte birinde kalkıp namaz kılmak, dua ve istiğfar etmek.',
     kaynak: 'Buhârî, Teheccüd, 14',
     pencere: (g, o) => [g.v.imsak - (g.v.imsak - o.v.aksam) / 3, g.v.imsak],
-    hatirlat: g => g.v.imsak - 45 * DK, ne_zaman: 'İmsaktan 45 dakika önce', gun: g => !ramazan(g)
+    hatirlat: g => g.v.imsak - 45 * DK, ne_zaman: 'İmsaktan 45 dakika önce', sus: ramazan
   },
   {
     id: 'sabahsunneti', grup: 'gunluk', ad: 'Sabahın iki rekâtı', bildirim: 'Sabahın iki rekât sünneti',
-    ne: 'Sabah namazının farzından önce iki rekât kılmak. Bütün dünyadan hayırlı olduğu bildirilir.',
+    ne: 'Sabah namazının farzından önce iki rekât kılmak. Dünyadan ve içindekilerden hayırlı olduğu bildirilir.',
     kaynak: 'Müslim, Müsâfirîn, 96',
     pencere: g => [g.v.imsak, g.v.gunes], hatirlat: g => g.v.gunes - 60 * DK, ne_zaman: 'Güneşten 1 saat önce'
   },
@@ -64,7 +64,7 @@ export const SUNNETLER = [
     id: 'aksamzikri', grup: 'gunluk', ad: 'Akşam zikri', bildirim: 'Akşam zikri',
     ne: 'Sabah okunan üç sureyi ve seyyidü’l istiğfarı akşam da tekrarlamak.',
     kaynak: 'Ebû Dâvûd, Edeb, 101; Buhârî, Deavât, 2',
-    pencere: g => [g.v.ikindi, g.v.yatsi], hatirlat: g => g.v.aksam - 30 * DK, ne_zaman: 'Akşamdan 30 dakika önce', gun: g => !ramazan(g)
+    pencere: g => [g.v.ikindi, g.v.yatsi], hatirlat: g => g.v.aksam - 30 * DK, ne_zaman: 'Akşamdan 30 dakika önce', sus: ramazan
   },
   {
     id: 'uyku', grup: 'gunluk', ad: 'Uyumadan önce', bildirim: 'Uyumadan önce',
@@ -82,20 +82,20 @@ export const SUNNETLER = [
   {
     id: 'cuma', grup: 'cuma', ad: 'Cuma hazırlığı', bildirim: 'Cumaya hazırlık',
     ne: 'Gusül almak, dişleri misvakla temizlemek, güzel koku sürünmek ve namaza erken gitmek.',
-    kaynak: 'Buhârî, Cum’a, 3 ve 6',
+    kaynak: 'Buhârî, Cum’a, 3, 4 ve 6',
     gun: g => g.haftaGunu === 5, pencere: g => [g.v.imsak, g.v.ogle], hatirlat: g => g.v.ogle - 120 * DK,
     ne_zaman: 'Cuma namazından 2 saat önce', varsayilan: true
   },
   {
     id: 'salavat', grup: 'cuma', ad: 'Çokça salavat', bildirim: 'Cuma günü çokça salavat',
-    ne: 'Cuma günü Peygamberimize çokça salavat getirmek. Salavatların ona ulaştırıldığı bildirilir.',
+    ne: 'Cuma günü Peygamberimize çokça salavat getirmek. Salavatların ona arz edildiği bildirilir.',
     kaynak: 'Ebû Dâvûd, Salât, 201', zikir: 'salavat',
     gun: g => g.haftaGunu === 5, pencere: g => [g.v.imsak, g.v.aksam], hatirlat: g => g.v.ogle + 75 * DK, ne_zaman: 'Cuma namazından sonra'
   },
   {
     id: 'icabet', grup: 'cuma', ad: 'İcabet saati', bildirim: 'Cuma icabet saati',
-    ne: 'Cuma günü duaların kabul edildiği an. İkindiden sonraki son saatte aranması tavsiye edilir.',
-    kaynak: 'Ebû Dâvûd, Salât, 202',
+    ne: 'Cuma günü duaların kabul edildiği an. Bir rivayette ikindiden sonraki son saatte aranması tavsiye edilir, bir başka rivayette imamın minbere oturmasından namazın bitimine kadar olduğu bildirilir.',
+    kaynak: 'Ebû Dâvûd, Salât, 202; Müslim, Cum’a, 16',
     gun: g => g.haftaGunu === 5, pencere: g => [g.v.ikindi, g.v.aksam], hatirlat: g => g.v.aksam - 45 * DK, ne_zaman: 'Cuma, akşamdan 45 dakika önce'
   },
   {
@@ -114,7 +114,7 @@ export const SUNNETLER = [
   {
     id: 'asure', grup: 'oruc', ad: 'Aşure orucu', bildirim: 'Yarın 9 Muharrem',
     ne: 'Muharremin 9. ve 10. günlerinde oruç tutmak.',
-    kaynak: 'Müslim, Sıyâm, 134; Tirmizî, Savm, 49', ne_zaman: '8 Muharrem akşamı',
+    kaynak: 'Müslim, Sıyâm, 134; Tirmizî, Savm, 50', ne_zaman: '8 Muharrem akşamı',
     ...oruc(y => y.h.ay === 1 && y.h.gun === 9), pencere: (g, o, y) => [g.v.aksam, y.v.aksam + GUN]
   },
   {
@@ -131,7 +131,7 @@ export const SUNNETLER = [
   },
   {
     id: 'sahur', grup: 'ozel', ad: 'Sahura kalkmak', bildirim: 'Sahur vakti',
-    ne: 'Az da olsa sahur yapmak. Sahurda bereket olduğu bildirilir.',
+    ne: 'Sahur yapmak. Sahurda bereket olduğu bildirilir.',
     kaynak: 'Müslim, Sıyâm, 45', gun: ramazan,
     pencere: g => [g.v.imsak - 120 * DK, g.v.imsak], hatirlat: g => g.v.imsak - 60 * DK, ne_zaman: 'Ramazanda, imsaktan 1 saat önce', varsayilan: true
   },
@@ -144,7 +144,7 @@ export const SUNNETLER = [
   {
     id: 'bayram', grup: 'ozel', ad: 'Bayram sabahı', bildirim: 'Bayramınız mübarek olsun',
     ne: 'Yıkanıp güzel giyinmek, Ramazan Bayramında çıkmadan birkaç hurma yemek, namazdan farklı yoldan dönmek.',
-    kaynak: 'Buhârî, Îdeyn, 4 ve 24',
+    kaynak: 'Buhârî, Îdeyn, 1, 4 ve 24; Muvatta, Îdeyn, 2',
     gun: g => (g.h.ay === 10 && g.h.gun === 1) || (g.h.ay === 12 && g.h.gun === 10),
     pencere: g => [g.v.imsak, g.v.gunes + 90 * DK], hatirlat: g => g.v.gunes - 60 * DK, ne_zaman: 'Bayram günü, güneşten 1 saat önce', varsayilan: true
   }
@@ -152,13 +152,13 @@ export const SUNNETLER = [
 
 // Belli bir vakti olmayan sünnetler. Her gün biri "günün sünneti" olur.
 export const HER_AN = [
-  { ad: 'Selamı yaymak', ne: 'Tanıdığına da tanımadığına da selam vermek. Sevginin yolu olarak öğretilir.', kaynak: 'Müslim, Îmân, 93' },
+  { ad: 'Selamı yaymak', ne: 'Tanıdığına da tanımadığına da selam vermek. Sevginin yolu olarak öğretilir.', kaynak: 'Buhârî, Îmân, 20; Müslim, Îmân, 93' },
   { ad: 'Güler yüz', ne: 'Karşındakine tebessüm etmek de sadaka sayılır.', kaynak: 'Tirmizî, Birr, 36' },
   { ad: 'Sağdan başlamak', ne: 'Giyinirken, taranırken ve temizlenirken sağ taraftan başlamak.', kaynak: 'Buhârî, Vudû, 31' },
   { ad: 'Sağ elle yemek', ne: 'Yemeği ve suyu sağ elle almak.', kaynak: 'Müslim, Eşribe, 105' },
-  { ad: 'Misvak', ne: 'Abdest ve namaz öncesi ağzı ve dişleri temizlemek.', kaynak: 'Müslim, Tahâret, 42' },
+  { ad: 'Misvak', ne: 'Namazdan önce ağzı ve dişleri temizlemek.', kaynak: 'Müslim, Tahâret, 42' },
   { ad: 'Ezanla kamet arasında dua', ne: 'Bu aralıkta edilen duanın geri çevrilmediği bildirilir.', kaynak: 'Ebû Dâvûd, Salât, 35' },
-  { ad: 'Namazdan sonra tesbih', ne: '33 sübhânallah, 33 elhamdülillah, 33 Allahu ekber.', kaynak: 'Müslim, Mesâcid, 146', zikir: 'namaz' },
+  { ad: 'Namazdan sonra tesbih', ne: '33 sübhânallah, 33 elhamdülillah, 33 Allahu ekber, ardından yüze tamamlamak için bir kez “Lâ ilâhe illallahü vahdehû lâ şerîke leh, lehü’l mülkü ve lehü’l hamdü ve hüve alâ külli şey’in kadîr.”', kaynak: 'Müslim, Mesâcid, 146', zikir: 'namaz' },
   { ad: 'Günde on iki rekât', ne: 'Farzların yanında sabah 2, öğleden önce 4, sonra 2, akşam 2, yatsı 2 rekât.', kaynak: 'Müslim, Müsâfirîn, 101; Tirmizî, Salât, 189' }
 ];
 if (EN) for (const l of [SUNNETLER, HER_AN]) for (const s of l) Object.assign(s, sunnetEn(s));
@@ -183,7 +183,7 @@ export function sunnetBildirimleri(yer, secim, ms, dil) {
   if (!secim.length) return [];
   const en = dil === 'en', cevir = s => (en ? sunnetEn(s) : s);
   const [o, g, y] = [-1, 0, 1].map(d => gunBilgisi(yer, ms + d * GUN));
-  const l = SUNNETLER.filter(s => secim.includes(s.id) && (!s.gun || s.gun(g, y))).map(cevir)
+  const l = SUNNETLER.filter(s => secim.includes(s.id) && (!s.gun || s.gun(g, y)) && !s.sus?.(g)).map(cevir)
     .map(s => ({ an: s.hatirlat(g, o, y), id: s.id, baslik: s.bildirim, metin: s.ne, sekme: 'sunnet' }));
   if (secim.includes('gunun')) {
     const s = cevir(gununSunneti(g));

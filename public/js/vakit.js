@@ -62,7 +62,14 @@ export function gunVakitleri(yer, ms) {
   const k = new Coordinates(yer.lat, yer.lng);
   const yontem = (YONTEMLER.some(y => y[0] === yer.yontem) ? CalculationMethod[yer.yontem] : CalculationMethod.Turkey)();
   if (yer.hanefi) yontem.madhab = Madhab.Hanafi;
-  yontem.highLatitudeRule = HighLatitudeRule.recommended(k);
+  yontem.highLatitudeRule = HighLatitudeRule.recommended(new Coordinates(Math.abs(yer.lat), yer.lng));
+  // Diyanet, Türkiye dışında yatsıyı 16° alır ve kuzeyde geceyi kısaltır. Oranlar Diyanet'in Almanya takvimleriyle denendi, kalan fark imsakta erken yöndedir.
+  if (yontem.method === 'Turkey' && yer.tz !== 'Europe/Istanbul') {
+    yontem.ishaAngle = 16;
+    if (Math.abs(yer.lat) > 45) yontem.nightPortions = () => ({ fajr: 1 / 4.5, isha: 1 / 5 });
+  }
+  // Ümmü'l Kurâ takviminde ramazanda yatsı akşamdan iki saat sonradır.
+  if (yontem.method === 'UmmAlQura' && hicri(ms, yer.tz).ay === 9) yontem.ishaInterval = 120;
   const h = new PrayerTimes(k, new Date(p.year, p.month - 1, p.day), yontem);
   return VAKITLER.map(v => ({ ...v, an: h[v.kaynak].getTime() }));
 }

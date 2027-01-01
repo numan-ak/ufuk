@@ -73,8 +73,8 @@
 <canvas id="sahne" aria-hidden="true"></canvas>
 
 <header>
-  <button id="yer" type="button" aria-label="Bulunduğun yeri değiştir"><svg class="ik" aria-hidden="true"><use href="#i-yer"/></svg><span id="yer-ad">İstanbul</span></button>
-  <button id="tarih" type="button" aria-label="Takvimi aç"><span><span id="tarih-miladi"></span><span id="tarih-hicri"></span></span><svg class="ik" aria-hidden="true"><use href="#i-takvim"/></svg></button>
+  <button id="yer" type="button"><svg class="ik" aria-hidden="true"><use href="#i-yer"/></svg><span id="yer-ad">İstanbul</span></button>
+  <button id="tarih" type="button"><span><span id="tarih-miladi"></span><span id="tarih-hicri"></span></span><svg class="ik" aria-hidden="true"><use href="#i-takvim"/></svg></button>
   <h1 id="bolum" hidden></h1>
   <button id="mini" type="button" data-git="vakit" hidden></button>
 </header>
@@ -178,6 +178,7 @@
       <div class="h"><span id="dil-ad">Dil <small lang="en">Language</small></span><select id="g-dil" aria-labelledby="dil-ad"><option value="tr" lang="tr">Türkçe</option><option value="en" lang="en">English</option></select></div>
       <div class="satirlar">
         <button type="button" id="paylas"><svg class="ik" aria-hidden="true"><use href="#i-paylas"/></svg><span>Arkadaşına gönder</span></button>
+        <button type="button" id="ac-widget" hidden><svg class="ik" aria-hidden="true"><use href="#i-kur"/></svg><span>Ana ekrana widget ekle</span></button>
         <button type="button" id="ac-yedek"><svg class="ik" aria-hidden="true"><use href="#i-yedek"/></svg><span>Kayıtlarını yedekle</span></button>
         <button type="button" id="ac-hakkinda"><svg class="ik" aria-hidden="true"><use href="#i-bilgi"/></svg><span>Ufuk hakkında ve gizlilik</span></button>
       </div>
@@ -219,14 +220,15 @@
   <details id="dini-sonra"><summary>Sonraki günler</summary><ul class="dini"></ul></details>
   <h3>30 günlük vakitler</h3>
   <div class="tablo"><table><thead></thead><tbody></tbody></table></div>
-  <p class="kucuk">Dini günler Diyanet takvimindendir. Resmî vakitlerle arasında 1 ya da 2 dakika fark olabilir, imsak ve iftarda resmî takvimi esas al.</p>
+  <p class="kucuk">Dini günler Diyanet takvimindendir. Kandiller ve Kadir Gecesi, yazılan günün akşamı başlar. Resmî vakitlerle arasında 1 ya da 2 dakika fark olabilir, imsak ve iftarda resmî takvimi esas al.</p>
 </dialog>
 
 <dialog id="d-hatirlat" aria-labelledby="d-hatirlat-b">
   <form method="dialog"><h2 id="d-hatirlat-b" tabindex="-1" autofocus>Hatırlatıcılar</h2><button class="kapat">Kapat</button></form>
   <p id="bildirim-durum" role="status"></p>
   <div class="yan"><button id="bildirim-ac" class="dugme" type="button">Bildirimleri aç</button><button id="bildirim-dene" class="yazi-dugme" type="button" hidden>Deneme gönder</button></div>
-  <div id="kesin" hidden><p>Ezanın tam vaktinde okunması için bir izin daha gerekiyor. Açılan sayfada Ufuk’un alarm kurmasına izin ver. Yoksa ezan gecikebilir.</p><button id="kesin-ac" class="dugme" type="button">İzin ver</button></div>
+  <div id="kesin" hidden><p>Ezanın okunması için bir izin daha gerekiyor. Açılan sayfada Ufuk’un alarm kurmasına izin ver. Yoksa ezan okunmaz, yalnızca bildirim gelir ve gecikebilir.</p><button id="kesin-ac" class="dugme" type="button">İzin ver</button></div>
+  <details id="pil" hidden><summary>Ezan bazen okunmuyorsa</summary><p class="kucuk">Xiaomi, Huawei, Oppo ve Samsung gibi telefonlar arkadaki uygulamaları durdurabilir. Açılan listede Ufuk’u bul ve pil kısıtlamasını kaldır.</p><button id="pil-ac" class="yumusak" type="button">Pil ayarını aç</button></details>
   <h3>Namazı kaçırma</h3>
   <div class="h"><span>Vakit çıkmadan uyar<small>Kıldım dediğin namaz için uyarmaz</small></span><select id="h-once" aria-label="Vakit çıkmadan ne kadar önce uyarılsın"></select></div>
   <h3>Vakit girince</h3>
@@ -234,7 +236,7 @@
   <h3>Ezan sesi</h3>
   <p class="kucuk" data-web>Telefonlar kapalı bir web uygulamasının kendiliğinden ses çalmasına izin vermiyor. Ufuk kapalıyken bildirim gelir, dokununca ezan başlar. Kendiliğinden okunsun istersen ezan nöbetini aç.</p>
   <div class="h"><span>Ne kadar okunsun<small>Sabah için yalnızca tekbir okunur</small></span><select id="h-boy" aria-label="Ezan ne kadar okunsun"><option value="tam">Ezanın tamamı</option><option value="tekbir">Yalnızca tekbir</option><option value="tini">Kısa tını</option></select></div>
-  <div class="h" data-telefon hidden><span>Telefon sessizdeyken de okunsun<small>Kapalıysa sessizde yalnızca bildirim gelir</small></span><label class="anahtar"><input id="h-sessiz" type="checkbox" role="switch" aria-label="Telefon sessizdeyken de okunsun"></label></div>
+  <div class="h" id="sessiz-satir" data-telefon hidden><span>Telefon sessizdeyken de okunsun<small>Kapalıysa sessizde yalnızca bildirim gelir</small></span><label class="anahtar"><input id="h-sessiz" type="checkbox" role="switch" aria-label="Telefon sessizdeyken de okunsun"></label></div>
   <div class="h" data-web><span>Ezan nöbeti<small id="nobet-not"></small></span><label class="anahtar"><input id="h-nobet" type="checkbox" role="switch" aria-label="Ezan nöbeti"></label></div>
   <div class="h"><span>Ekranı açık tut<small>Evde ezan saati olarak kullanmak için</small></span><label class="anahtar"><input id="h-ekran" type="checkbox" role="switch" aria-label="Ekranı açık tut"></label></div>
   <button id="ezan-dene" class="yazi-dugme" type="button">Sesi dinle</button>
@@ -261,7 +263,7 @@
   <div id="kaza-liste"></div>
   <h3>Yıl olarak ekle</h3>
   <form id="kaza-yil" class="yan"><input id="yil" type="number" min="0.1" max="100" step="0.1" inputmode="decimal" placeholder="Kaç yıl?" aria-label="Kaç yıl"><button class="cizgili">Ekle</button></form>
-  <p class="kucuk">Bir hicri yıl 354 gün sayılır, her namaza ve vitre eklenir. Bu sayfadaki kayıtlar yalnızca bu cihazda durur.</p>
+  <p class="kucuk">Bir hicri yıl 354 gün sayılır, her namaza ve vitre eklenir. Vitrin kazası Hanefi mezhebine göredir. Kadınlar âdet ve lohusalık günlerindeki namazları kaza etmez, o günleri sayıdan düş. Bu sayfadaki kayıtlar yalnızca bu cihazda durur.</p>
 </dialog>
 
 <dialog id="d-ramazan" aria-labelledby="d-ramazan-b">
@@ -311,7 +313,7 @@
 <dialog id="d-hatim" aria-labelledby="d-hatim-b">
   <form method="dialog"><h2 id="d-hatim-b" tabindex="-1" autofocus>Hatim</h2><button class="kapat">Kapat</button></form>
   <div class="h"><label for="hatim-sure">Ne kadar sürede?</label><select id="hatim-sure"></select></div>
-  <div class="h"><label for="hatim-sayfa">En son okuduğun sayfa<small>Baştan başlıyorsan 0</small></label><input id="hatim-sayfa" type="number" min="0" max="603" inputmode="numeric" value="0"></div>
+  <div class="h"><label for="hatim-sayfa">En son okuduğun sayfa<small>Baştan başlıyorsan 0. Sayfalar Medine mushafına göredir, Türkiye baskılarında bir sayfa fark olabilir.</small></label><input id="hatim-sayfa" type="number" min="0" max="603" inputmode="numeric" value="0"></div>
   <p id="hatim-hesap" role="status"></p>
   <div class="yan"><button id="hatim-kaydet" class="dugme" type="button">Hatme başla</button><button id="hatim-birak" class="yumusak" type="button" hidden>Hatmi bırak</button></div>
   <p class="kucuk">Okurken her sayfanın sonunda çıkan düğmeye dokun. Bir gün kaçırırsan kalan sayfalar kalan günlere kendiliğinden dağılır.</p>
@@ -329,7 +331,7 @@
 <noscript>Ufuk’un çalışması için JavaScript açık olmalı.</noscript>
 <dialog id="d-izin" aria-labelledby="d-izin-b">
   <form method="dialog"><h2 id="d-izin-b" tabindex="-1" autofocus>Haber vereyim mi?</h2></form>
-  <p id="izin-metin">Vakit girince ve çıkmasına 30 dakika kala bildirim gelir. Kıldım dediğin namaz için susar. İstediğin zaman değiştirebilirsin.</p>
+  <p id="izin-metin">Öğle, ikindi, akşam ve yatsı girince, bir de vakit çıkmadan 30 dakika önce bildirim gelir. Sabah bildirimi kapalıdır, Hatırlatıcılar’dan açabilirsin.</p>
   <div class="yan"><button id="izin-evet" class="dugme" type="button">Evet, haber ver</button><button id="izin-hayir" class="yumusak" type="button">Şimdi değil</button></div>
 </dialog>
 
@@ -353,10 +355,19 @@
 
 <dialog id="d-yedek" aria-labelledby="d-yedek-b">
   <form method="dialog"><h2 id="d-yedek-b" tabindex="-1" autofocus>Yedekleme</h2><button class="kapat">Kapat</button></form>
-  <p>Namaz takibin, kaza borcun, zikirlerin, sünnet yaprakların ve Kur’an’da kaldığın yer yalnızca bu cihazda durur. Telefon değiştirmeden ya da tarayıcı verilerini silmeden önce yedek al.</p>
+  <p id="yedek-aciklama">Namaz takibin, kaza borcun, zikirlerin, sünnet yaprakların ve Kur’an’da kaldığın yer yalnızca bu cihazda durur. Telefon değiştirmeden ya da tarayıcı verilerini silmeden önce yedek al.</p>
   <div class="yan"><button id="yedek-al" class="dugme" type="button">Yedek dosyası al</button><button id="yedek-yukle" class="yumusak" type="button">Yedekten geri yükle</button></div>
   <input id="yedek-dosya" type="file" accept="application/json,.json" hidden>
   <div id="yedek-onay" hidden><p id="yedek-metin"></p><div class="yan"><button id="yedek-evet" class="dugme" type="button">Geri yükle</button><button id="yedek-vazgec" class="yumusak" type="button">Vazgeç</button></div></div>
+</dialog>
+
+<dialog id="d-widget" aria-labelledby="d-widget-b">
+  <form method="dialog"><h2 id="d-widget-b" tabindex="-1" autofocus>Ana ekran widget’ı</h2><button class="kapat">Kapat</button></form>
+  <p>Sıradaki vakti ve kalan süreyi uygulamayı açmadan gör.</p>
+  <h3>Ana ekran</h3>
+  <ol><li>Ana ekranda boş bir yere basılı tut.</li><li>Sol üstteki Düzenle’ye, sonra Widget Ekle’ye dokun.</li><li>Ufuk’u ara, boyunu seç ve ekle.</li></ol>
+  <h3>Kilit ekranı</h3>
+  <ol><li>Kilit ekranına basılı tut, Özelleştir’e dokun.</li><li>Saatin altındaki alana dokun ve Ufuk’u seç.</li></ol>
 </dialog>
 
 <dialog id="d-hakkinda" aria-labelledby="d-hakkinda-b">
@@ -383,7 +394,7 @@
     <a href="https://github.com/numan-ak/ufuk/issues" target="_blank" rel="noopener"><svg class="ik" aria-hidden="true"><use href="#i-bilgi"/></svg><span>Hata bildir ya da öneri yaz</span></a>
     <a href="https://github.com/numan-ak/ufuk" target="_blank" rel="noopener"><svg class="ik" aria-hidden="true"><use href="#i-ileri"/></svg><span>Kaynak kodu</span></a>
   </div>
-  <p class="kucuk">Sürüm <span id="surum">3.10.2</span></p>
+  <p class="kucuk">Sürüm <span id="surum">3.11.0</span></p>
 </dialog>
 
 <dialog id="d-zikir" aria-labelledby="d-zikir-b">

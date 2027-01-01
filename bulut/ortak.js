@@ -10,8 +10,8 @@ const sayi = (x, s) => typeof x === 'number' && Number.isFinite(x) && Math.abs(x
 export function dogrula(g) {
   const s = g?.abonelik, y = g?.yer;
   if (typeof s?.endpoint !== 'string' || s.endpoint.length > 1000 ||
-    typeof s?.keys?.p256dh !== 'string' || s.keys.p256dh.length > 200 ||
-    typeof s?.keys?.auth !== 'string' || s.keys.auth.length > 100) return null;
+    typeof s?.keys?.p256dh !== 'string' || !/^[\w-]{87}=?$/.test(s.keys.p256dh) ||
+    typeof s?.keys?.auth !== 'string' || !/^[\w-]{22}(==)?$/.test(s.keys.auth)) return null;
   let u;
   try { u = new URL(s.endpoint); } catch { return null; }
   if (u.protocol !== 'https:' || u.port || !ITME.some(r => r.test(u.hostname))) return null;

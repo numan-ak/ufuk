@@ -48,10 +48,10 @@ export function siradaki(yer, tercih, sonra) {
   const sunnet = tercih.sunnet || [];
   if (!tercih.vakit?.length && !tercih.once && !sunnet.length) return null;
   const ogle = gunBasi(sonra, yer.tz) + GUN / 2, hepsi = [];
-  for (let d = 0, bulundu = -1; d < 8 && (bulundu < 0 || d <= bulundu + 1); d++) {
+  for (let d = -1, bulundu = null; d < 8 && (bulundu === null || d <= bulundu + 1); d++) { // gece yarısını geçenler dünden sarkar
     const ms = ogle + d * GUN;
     hepsi.push(...[...vakitBildirimleri(yer, tercih, ms), ...sunnetBildirimleri(yer, sunnet, ms, tercih.dil)].filter(b => b.an > sonra));
-    if (hepsi.length && bulundu < 0) bulundu = d;
+    if (hepsi.length && bulundu === null) bulundu = d;
   }
   if (!hepsi.length) return { an: sonra + 6 * GUN, liste: [] };
   const an = Math.min(...hepsi.map(b => b.an));

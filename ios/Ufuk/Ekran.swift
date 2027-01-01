@@ -9,14 +9,14 @@ final class Ekran: UIViewController, WKUIDelegate, WKNavigationDelegate, WKScrip
     private(set) var web: WKWebView!
     private(set) var hazir = false
     private let konumcu = CLLocationManager()
-    private var konumBekliyor = false, acilis = ""
+    private var konumBekliyor = false, bekleyen: (String, Bool, Bool)?
 
     /// public/js/android.js bu vekili Android köprüsü gibi kullanır. Cevap isteyenler prompt ile eşzamanlı döner.
     private let vekil = """
     window.UfukIos = true;
     window.UfukAndroid = (() => {
       const sor = k => (...a) => JSON.parse(prompt('ufuk:' + k, JSON.stringify(a))), de = k => (...a) => { webkit.messageHandlers.ufuk.postMessage([k, ...a]); };
-      const o = { izin: sor('izin'), kesin: () => true, dene: sor('dene'), caliyor: () => false, kildiAl: sor('kildiAl'), sessizde: (...a) => a.length ? de('sessizde')(...a) : sor('sessizde')() };
+      const o = { izin: sor('izin'), kesin: () => true, dene: sor('dene'), caliyor: () => false, kildiAl: sor('kildiAl'), konumIzni: sor('konumIzni'), alarmVar: sor('alarmVar'), sessizde: (...a) => a.length ? de('sessizde')(...a) : sor('sessizde')() };
       return new Proxy(o, { get: (t, k) => t[k] || (typeof k === 'string' ? t[k] = de(k) : undefined) });
     })();
     """
@@ -46,7 +46,7 @@ final class Ekran: UIViewController, WKUIDelegate, WKNavigationDelegate, WKScrip
         konumcu.delegate = self
         konumcu.desiredAccuracy = kCLLocationAccuracyHundredMeters
         Bildirimler.tek.izinTazele { [self] in
-            web.load(URLRequest(url: URL(string: Dosyalar.adres + acilis)!)); hazir = true
+            web.load(URLRequest(url: URL(string: Dosyalar.adres)!))
             #if DEBUG
             Deneme.basla(self)
             #endif
@@ -56,10 +56,14 @@ final class Ekran: UIViewController, WKUIDelegate, WKNavigationDelegate, WKScrip
     func js(_ s: String) { web?.evaluateJavaScript(s) }
     private func dizi(_ s: String) -> String { String(data: try! JSONEncoder().encode(s), encoding: .utf8)! }
 
-    /// Bildirime dokunulunca. Sayfa henüz yüklenmediyse o sekmeyle açılır.
-    func git(_ sekme: String, ezan: Bool) {
-        let s = sekme.filter { $0.isLetter }
-        if hazir { js("window.ufukGit && ufukGit('\(s)', \(ezan))") } else { acilis = ezan ? "#ezan" : s == "vakit" ? "" : "#" + s }
+    /// Bildirime dokunulunca. Sayfa henüz yüklenmediyse yüklenince gidilir.
+    func git(_ sekme: String, ezan: Bool, deneme: Bool = false) {
+        guard hazir else { bekleyen = (sekme, ezan, deneme); return }
+        js("window.ufukGit && ufukGit('\(sekme.filter { $0.isLetter })', \(ezan), \(deneme))")
+    }
+    func webView(_ w: WKWebView, didFinish n: WKNavigation!) {
+        hazir = true
+        if let b = bekleyen { bekleyen = nil; git(b.0, ezan: b.1, deneme: b.2) }
     }
 
     // MARK: Köprü
@@ -69,6 +73,8 @@ final class Ekran: UIViewController, WKUIDelegate, WKNavigationDelegate, WKScrip
         case "ufuk:izin": c(dizi(Bildirimler.tek.izin))
         case "ufuk:dene": Bildirimler.tek.dene(); c("true")
         case "ufuk:kildiAl": c(dizi(Bildirimler.tek.kildiAl()))
+        case "ufuk:konumIzni": c([.authorizedWhenInUse, .authorizedAlways].contains(konumcu.authorizationStatus) ? "true" : "false")
+        case "ufuk:alarmVar": if #available(iOS 26.0, *) { c("true") } else { c("false") }
         case "ufuk:sessizde": c(Bildirimler.tek.sessizde ? "true" : "false")
         default: c("null")
         }
@@ -152,5 +158,5 @@ final class Ekran: UIViewController, WKUIDelegate, WKNavigationDelegate, WKScrip
         if let u = n.request.url, ["http", "https"].contains(u.scheme) { UIApplication.shared.open(u) }
         return nil
     }
-    func webViewWebContentProcessDidTerminate(_ w: WKWebView) { w.reload() }
+    func webViewWebContentProcessDidTerminate(_ w: WKWebView) { hazir = false; w.reload() }
 }

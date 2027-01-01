@@ -14,6 +14,13 @@
 	<key>UfukGrup</key><string>group.$(UFUK_KIMLIK)</string>
 	<key>LSRequiresIPhoneOS</key><true/>
 	<key>ITSAppUsesNonExemptEncryption</key><false/>
+	<key>UIApplicationSceneManifest</key><dict>
+		<key>UIApplicationSupportsMultipleScenes</key><false/>
+		<key>UISceneConfigurations</key><dict><key>UIWindowSceneSessionRoleApplication</key><array><dict>
+			<key>UISceneConfigurationName</key><string>Ana</string>
+			<key>UISceneDelegateClassName</key><string>$(PRODUCT_MODULE_NAME).Sahne</string>
+		</dict></array></dict>
+	</dict>
 	<key>UILaunchScreen</key><dict><key>UIColorName</key><string>Gece</string></dict>
 	<key>UIStatusBarStyle</key><string>UIStatusBarStyleLightContent</string>
 	<key>UISupportedInterfaceOrientations</key><array><string>UIInterfaceOrientationPortrait</string></array>

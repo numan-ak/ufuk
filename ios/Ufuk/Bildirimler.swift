@@ -13,9 +13,14 @@ final class Bildirimler: NSObject, UNUserNotificationCenterDelegate {
 
     private let m = UNUserNotificationCenter.current(), d = UserDefaults.standard
     private weak var ekran: Ekran?
+    private var bekleyen: (String, Bool, Bool)?
     private var sira: Task<Void, Never>?
     private(set) var izin = "default"
-    var sessizde: Bool { d.bool(forKey: "sessizde") }
+    /// İzin sonradan telefon ayarından kapatılmışsa alarm değil bildirim kurulur.
+    var sessizde: Bool {
+        guard d.bool(forKey: "sessizde"), #available(iOS 26.0, *) else { return false }
+        return AlarmManager.shared.authorizationState == .authorized
+    }
 
     private var dosya: URL {
         let k = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0]
@@ -27,7 +32,10 @@ final class Bildirimler: NSObject, UNUserNotificationCenterDelegate {
         set { if let p = newValue, let v = try? JSONEncoder().encode(p) { try? v.write(to: dosya, options: .atomic) } else { try? FileManager.default.removeItem(at: dosya) } }
     }
 
-    func basla(_ e: Ekran) { ekran = e; m.delegate = self }
+    func basla() { m.delegate = self }
+    /// Ekran bildirime dokunuştan sonra kurulabilir: dokunuş o zamana kadar bekler.
+    func ekranVer(_ e: Ekran) { ekran = e; if let b = bekleyen { bekleyen = nil; e.git(b.0, ezan: b.1, deneme: b.2) } }
+    private func git(_ s: String, _ ezan: Bool, _ deneme: Bool) { if let e = ekran { e.git(s, ezan: ezan, deneme: deneme) } else { bekleyen = (s, ezan, deneme) } }
 
     // MARK: İzin
 
@@ -57,11 +65,18 @@ final class Bildirimler: NSObject, UNUserNotificationCenterDelegate {
         guard let v = json.data(using: .utf8), let p = try? JSONDecoder().decode(Plan.self, from: v) else { return }
         plan = p; dagit()
     }
-    func kapat() { plan = nil; m.removeAllPendingNotificationRequests(); alarmlariSil() }
+    func kapat() {
+        plan = nil; m.removeAllPendingNotificationRequests(); alarmlariSil()
+        // Süren bir dağıtım sonradan eklemişse onlar da silinir.
+        let once = sira
+        sira = Task { @MainActor in await once?.value; if self.plan == nil { self.m.removeAllPendingNotificationRequests(); self.alarmlariSil() } }
+    }
 
-    /// İlk üç gün her şey, sonrasında yalnızca vakitler: böylece kuyruk bir haftayı aşar.
+    /// İlk üç gün her şey, sonrasında önce vakitler: böylece kuyruk bir haftayı aşar. Yer kalırsa öbürleri de girer.
     static func sec(_ l: [Satir], _ simdi: Date) -> [Satir] {
-        Array(l.filter { $0.tarih > simdi && ($0.v != nil || $0.tarih < simdi.addingTimeInterval(3 * 86400)) }.prefix(62))
+        let uc = simdi.addingTimeInterval(3 * 86400), g = l.filter { $0.tarih > simdi }
+        let ilk = g.filter { $0.v != nil || $0.tarih < uc }.prefix(62), ek = g.filter { $0.v == nil && $0.tarih >= uc }.prefix(62 - ilk.count)
+        return (Array(ilk) + Array(ek)).sorted { $0.an < $1.an }
     }
 
     func dagit(_ bitti: @escaping () -> Void = { }) {
@@ -71,8 +86,9 @@ final class Bildirimler: NSObject, UNUserNotificationCenterDelegate {
         m.removeAllPendingNotificationRequests()
         let l = Self.sec(p.liste, Date())
         var alarmlar: [Satir] = []
+        let alarmla = sessizde
         for x in l {
-            if x.e != nil, sessizde, #available(iOS 26.0, *) { alarmlar.append(x); continue }
+            if x.e != nil, alarmla, alarmlar.count < 30 { alarmlar.append(x); continue }
             ekle("\(Int(x.an))-\(x.s)", icerik(x), x.tarih)
         }
         if let son = l.last {
@@ -87,6 +103,7 @@ final class Bildirimler: NSObject, UNUserNotificationCenterDelegate {
         sira = Task { @MainActor in
             await once?.value
             if #available(iOS 26.0, *) { await self.alarmKur(kurulacak, tr) }
+            _ = await self.m.pendingNotificationRequests() // eklemeler bitsin
             bitti()
         }
     }
@@ -105,7 +122,7 @@ final class Bildirimler: NSObject, UNUserNotificationCenterDelegate {
 
     func dene() {
         let tr = plan?.dil != "en", x = Satir(an: Date().addingTimeInterval(10).timeIntervalSince1970 * 1000, b: tr ? "Deneme ezanı" : "Test adhan", m: tr ? "Tamamını dinlemek için dokun." : "Tap to hear all of it.", s: "vakit", e: 2)
-        if sessizde, #available(iOS 26.0, *) { Task { await alarmEkle(x, tr) } } else { ekle("deneme", icerik(x), x.tarih) }
+        if sessizde, #available(iOS 26.0, *) { Task { await alarmEkle(x, tr) } } else { let c = icerik(x); c.userInfo["deneme"] = true; ekle("deneme", c, x.tarih) }
     }
 
     // MARK: Alarm (iOS 26)
@@ -116,9 +133,11 @@ final class Bildirimler: NSObject, UNUserNotificationCenterDelegate {
         let dur = AlarmButton(text: tr ? "Durdur" : "Stop", textColor: .white, systemImageName: "stop.fill")
         let uyari = AlarmPresentation.Alert(title: LocalizedStringResource(stringLiteral: x.b), stopButton: dur)
         let o = AlarmAttributes<Bos>(presentation: AlarmPresentation(alert: uyari), metadata: Bos(), tintColor: Color(red: 0.72, green: 0.47, blue: 0.16))
-        _ = try? await AlarmManager.shared.schedule(id: UUID(), configuration: .alarm(schedule: .fixed(x.tarih), attributes: o, sound: .named(x.e == 1 ? "tekbir.caf" : "ezan-basi.caf")))
+        // Alarm kurulamazsa (sınır, kapanan izin) vakit sessizce kaybolmaz, bildirim olarak gelir.
+        do { _ = try await AlarmManager.shared.schedule(id: UUID(), configuration: .alarm(schedule: .fixed(x.tarih), attributes: o, sound: .named(x.e == 1 ? "tekbir.caf" : "ezan-basi.caf"))) }
+        catch { ekle("\(Int(x.an))-\(x.s)", icerik(x), x.tarih) }
     }
-    @available(iOS 26.0, *) private func alarmKur(_ l: [Satir], _ tr: Bool) async { alarmlariSil(); for x in l.prefix(30) { await alarmEkle(x, tr) } }
+    @available(iOS 26.0, *) private func alarmKur(_ l: [Satir], _ tr: Bool) async { alarmlariSil(); for x in l { await alarmEkle(x, tr) } }
     private func alarmlariSil() { if #available(iOS 26.0, *) { for a in (try? AlarmManager.shared.alarms) ?? [] where a.state == .scheduled { try? AlarmManager.shared.cancel(id: a.id) } } }
 
     // MARK: Kıldım
@@ -141,7 +160,7 @@ final class Bildirimler: NSObject, UNUserNotificationCenterDelegate {
         let b = r.notification.request.content.userInfo
         DispatchQueue.main.async {
             if r.actionIdentifier == "kildim" { self.kildi(b["n"] as? String ?? "", b["g"] as? String ?? "", { DispatchQueue.main.async(execute: h) }); return }
-            if r.actionIdentifier == UNNotificationDefaultActionIdentifier { self.ekran?.git(b["s"] as? String ?? "vakit", ezan: b["ezan"] as? Bool ?? false) }
+            if r.actionIdentifier == UNNotificationDefaultActionIdentifier { self.git(b["s"] as? String ?? "vakit", b["ezan"] as? Bool ?? false, b["deneme"] as? Bool ?? false) }
             h()
         }
     }

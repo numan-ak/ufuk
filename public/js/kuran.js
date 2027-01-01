@@ -9,7 +9,7 @@ const MEALLER = EN ? [
   ['english_hilali_khan', 'Hilali and Khan', '1.1.3']
 ] : [
   ['turkish_rwwad', 'Rowad Tercüme Merkezi', '1.0.4'],
-  ['turkish_shaban', 'Şaban Pirinç', '1.1.0'],
+  ['turkish_shaban', 'Şaban Piriş', '1.1.0'],
   ['turkish_shahin', 'Ali Özek ve diğerleri', '1.0.1']
 ];
 const ACIK = 'https://quranenc.com/api/v1/translation/sura/';
@@ -276,7 +276,7 @@ export function kuranKur({ $, el, oku, yaz, ileti, bugun, ramazan, durum }) {
       $('meal-kaynak').textContent = T(`Meal: ${m[1]}, QuranEnc.com, sürüm ${m[2]}.`, `Translation: ${m[1]}, QuranEnc.com, version ${m[2]}.`);
       kaydir(yer);
     } catch {
-      if (acik === no) $('meal-kaynak').textContent = T('Meal yüklenemedi. İnternet gelince sureyi yeniden aç. Açtığın mealler sonra internetsiz de okunur.', 'Could not load the translation. Open the surah again when you are online. Translations you have opened can be read offline later.');
+      if (acik === no) ileti(T('Meal yüklenemedi. İnternetini kontrol et.', 'Could not load the translation. Check your connection.')), $('meal-kaynak').textContent = T('Meal yüklenemedi. İnternet gelince sureyi yeniden aç. Açtığın mealler sonra internetsiz de okunur.', 'Could not load the translation. Open the surah again when you are online. Translations you have opened can be read offline later.');
     }
   }
 

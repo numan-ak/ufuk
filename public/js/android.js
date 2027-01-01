@@ -22,15 +22,19 @@ if (A) {
     if (f) A.paylasDosya(f.name, f.type, await veri(f));
     else A.paylas(v.title || '', [v.text, v.url].filter(Boolean).join(' '));
   });
-  if (IOS) {
-    // Safari'nin sayfaya vermediği iki şey: titreşim ve konum izni istemeden çalışan pusula
-    koy('vibrate', p => { A.titre(Array.isArray(p) ? 'basari' : p > 25 ? 'orta' : 'hafif'); return true; });
+  // Konumu telefonun kendisi bulur: sayfanın konum özelliği bazı telefonlarda yaklaşık izinle cevap vermiyor.
+  {
     let bekleyen = [];
     window.ufukKonum = (lat, lng, kod) => { const l = bekleyen; bekleyen = []; for (const [ok, hata] of l) if (kod) hata?.({ code: kod }); else ok({ coords: { latitude: lat, longitude: lng } }); };
     koy('geolocation', { getCurrentPosition(ok, hata) { bekleyen.push([ok, hata]); if (bekleyen.length === 1) A.konum(); } });
+  }
+  if (IOS) {
+    // Safari'nin sayfaya vermediği iki şey: titreşim ve izin istemeden çalışan pusula
+    koy('vibrate', p => { A.titre(Array.isArray(p) ? 'basari' : p > 25 ? 'orta' : 'hafif'); return true; });
     window.DeviceOrientationEvent = undefined;
     window.ufukPusula = (yon, hata) => dispatchEvent(Object.assign(new Event('deviceorientation'), { webkitCompassHeading: yon, webkitCompassAccuracy: hata }));
-    addEventListener('DOMContentLoaded', () => new MutationObserver(() => A.pusula(document.body.dataset.sekme === 'kible')).observe(document.body, { attributes: true, attributeFilter: ['data-sekme'] }));
+    const bak = () => A.pusula(document.body.dataset.sekme === 'kible');
+    addEventListener('DOMContentLoaded', () => { bak(); new MutationObserver(bak).observe(document.body, { attributes: true, attributeFilter: ['data-sekme'] }); });
   }
   let tutan = 0;
   document.addEventListener('visibilitychange', () => { if (document.hidden) { tutan = 0; A.ekranAcik(false); } });
@@ -55,9 +59,13 @@ if (A) {
   window.ufukGeri = () => {
     let d; while ((d = yigin.pop()) && !d.open);
     if (d) { if (d.dispatchEvent(new Event('cancel', { cancelable: true }))) d.close(); return true; }
+    const l = document.getElementById('liste-ac');
+    if (document.body.dataset.sekme === 'vakit' && l?.getAttribute('aria-expanded') === 'true') { l.click(); return true; }
     if (history.state?.okuma) { history.back(); return true; }
     if (document.body.dataset.sekme !== 'vakit') { document.querySelector('nav [data-git=vakit]').click(); return true; }
     return false;
   };
 }
-export const dosyaKaydet = async (ad, tur, blob) => A.kaydet(ad, tur, btoa(String.fromCharCode(...new TextEncoder().encode(await blob.text()))));
+/** Konum izni önceden verilmiş mi? Kendiliğinden yenileme yalnızca o zaman çalışır, izin penceresi açmaz. */
+export const konumAcik = async () => { try { return A ? A.konumIzni() : (await navigator.permissions.query({ name: 'geolocation' })).state === 'granted'; } catch { return false; } };
+export const dosyaKaydet = async (ad, tur, blob) => A.kaydet(ad, tur, btoa(Array.from(new TextEncoder().encode(await blob.text()), b => String.fromCharCode(b)).join('')));

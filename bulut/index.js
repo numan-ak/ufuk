@@ -32,8 +32,10 @@ export class Abone extends DurableObject {
     const k = await anahtarAl(this.env);
     let durum = await it(a.abonelik, x, this.env.VAPID_SUBJECT, k);
     if (!durum || durum >= 500) { await new Promise(t => setTimeout(t, 5000)); durum = await it(a.abonelik, x, this.env.VAPID_SUBJECT, k); }
-    if (durum === 404 || durum === 410) await this.sil();
-    else if (durum < 200 || durum > 299) console.error('Bildirim gönderilemedi:', durum);
+    const oldu = durum >= 200 && durum < 300, hata = oldu ? 0 : (await this.ctx.storage.get('hata') || 0) + 1;
+    // Adres silinmişse ya da art arda yirmi kez reddedilmişse kayıt tutulmaz.
+    if (durum === 404 || durum === 410 || hata >= 20) await this.sil();
+    else { await this.ctx.storage.put('hata', hata); if (!oldu) console.error('Bildirim gönderilemedi:', durum); }
     return durum >= 200 && durum < 300;
   }
   async alarm() {
@@ -66,6 +68,7 @@ export class Abone extends DurableObject {
 }
 
 async function govde(req) {
+  if (+req.headers.get('Content-Length') > 5000) return null;
   const s = await req.text();
   return s.length > 5000 ? null : JSON.parse(s);
 }

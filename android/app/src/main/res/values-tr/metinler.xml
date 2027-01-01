@@ -12,4 +12,21 @@
     <string name="uzat_metin">Uzun süredir açmadın. Hatırlatıcıların sürmesi için uygulamayı bir kez aç.</string>
     <string name="uygulama_yok">Bunu açabilecek bir uygulama yok.</string>
     <string name="kaydedildi">Kaydedildi.</string>
+    <string name="widget_kucuk">Kalan süre</string>
+    <string name="widget_genis">Kalan süre ve günün vakitleri</string>
+    <string name="widget_serit">Kalan süre, ince</string>
+    <string name="widget_kucuk_ne">Sıradaki namaz vakti ve kalan süre</string>
+    <string name="widget_genis_ne">Kalan süre ve günün altı vakti</string>
+    <string name="widget_serit_ne">Sıradaki vakit ve kalan süre, tek satırda</string>
+    <string name="widget_ac">Vakitler için Ufuk’u aç</string>
+    <string name="widget_oku">Sıradaki vakit %1$s, saat %2$s. %3$s.</string>
+    <string name="widget_ornek_kalan">İkindiye kalan</string>
+    <string name="widget_ornek_vakit">İkindi 16:29</string>
+    <string name="widget_ornek_yer">İstanbul</string>
+    <string name="widget_ornek_0">İmsak</string>
+    <string name="widget_ornek_1">Güneş</string>
+    <string name="widget_ornek_2">Öğle</string>
+    <string name="widget_ornek_3">İkindi</string>
+    <string name="widget_ornek_4">Akşam</string>
+    <string name="widget_ornek_5">Yatsı</string>
 </resources>

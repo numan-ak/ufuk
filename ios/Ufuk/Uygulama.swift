@@ -3,20 +3,17 @@ import UIKit
 
 @main final class Uygulama: UIResponder, UIApplicationDelegate {
     static let gorev = Bundle.main.bundleIdentifier! + ".tazele"
-    var window: UIWindow?
-    private(set) var ekran: Ekran!
 
     func application(_ u: UIApplication, didFinishLaunchingWithOptions s: [UIApplication.LaunchOptionsKey: Any]? = nil) -> Bool {
-        ekran = Ekran()
-        Bildirimler.tek.basla(ekran)
+        Bildirimler.tek.basla()
         // Uygulama açılmasa da arada bir çalışır, bildirim kuyruğunu saklanan 60 günlük plandan tazeler.
         BGTaskScheduler.shared.register(forTaskWithIdentifier: Self.gorev, using: .main) { g in
             Self.gorevKur()
-            Bildirimler.tek.dagit { g.setTaskCompleted(success: true) }
+            var bitti = false
+            let bitir = { (oldu: Bool) in DispatchQueue.main.async { if !bitti { bitti = true; g.setTaskCompleted(success: oldu) } } }
+            g.expirationHandler = { bitir(false) }
+            Bildirimler.tek.dagit { bitir(true) }
         }
-        window = UIWindow(frame: UIScreen.main.bounds)
-        window?.rootViewController = ekran
-        window?.makeKeyAndVisible()
         return true
     }
 
@@ -25,6 +22,22 @@ import UIKit
         i.earliestBeginDate = Date(timeIntervalSinceNow: 12 * 3600)
         try? BGTaskScheduler.shared.submit(i)
     }
-    func applicationDidEnterBackground(_ u: UIApplication) { Self.gorevKur() }
-    func applicationWillEnterForeground(_ u: UIApplication) { Bildirimler.tek.izinTazele { [weak self] in self?.ekran.js("document.dispatchEvent(new Event('visibilitychange'))") } }
+}
+
+/// Uygulamanın tek penceresi.
+final class Sahne: UIResponder, UIWindowSceneDelegate {
+    var window: UIWindow?
+    private var ekran: Ekran?
+
+    func scene(_ s: UIScene, willConnectTo o: UISceneSession, options: UIScene.ConnectionOptions) {
+        guard let s = s as? UIWindowScene else { return }
+        let e = Ekran()
+        ekran = e
+        window = UIWindow(windowScene: s)
+        window?.rootViewController = e
+        window?.makeKeyAndVisible()
+        Bildirimler.tek.ekranVer(e)
+    }
+    func sceneDidEnterBackground(_ s: UIScene) { Uygulama.gorevKur() }
+    func sceneWillEnterForeground(_ s: UIScene) { Bildirimler.tek.izinTazele { [weak self] in self?.ekran?.js("document.dispatchEvent(new Event('visibilitychange'))") } }
 }

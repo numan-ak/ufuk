@@ -86,7 +86,7 @@ export const AYETLER = [
   "yer": "93/5",
   "no": 5,
   "ar": "وَلَسَوۡفَ يُعۡطِيكَ رَبُّكَ فَتَرۡضَىٰٓ",
-  "anlam": "Rabbin sana verecek ve sen razı olacaksın.",
+  "anlam": "Elbette Rabbin sana ileride verecek, sen de razı olacaksın.",
   "dua": false,
   "bolum": false
  },

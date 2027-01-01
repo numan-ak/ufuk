@@ -25,13 +25,15 @@ import java.nio.charset.StandardCharsets;
  * Plan satırı: an, b (başlık), m (metin), s (sekme), n ve g (namaz, gün), u (vakti çıkıyor uyarısı), v (vakit girdi), e (1 tekbir, 2 ezanın tamamı).
  */
 final class Alarmlar {
-    static final String VAKIT = "com.numanak.ufuk.VAKIT", DENEME = "com.numanak.ufuk.DENEME", SUS = "com.numanak.ufuk.SUS", KILDI = "com.numanak.ufuk.KILDI";
+    static final String VAKIT = "com.numanak.ufuk.VAKIT", DENEME = "com.numanak.ufuk.DENEME", SUS = "com.numanak.ufuk.SUS", KILDI = "com.numanak.ufuk.KILDI", TAZELE = "com.numanak.ufuk.TAZELE";
     private static final long GEC = 30 * 60_000L;
 
     private Alarmlar() { }
 
-    static SharedPreferences ayar(Context c) { return c.getSharedPreferences("ufuk", Context.MODE_PRIVATE); }
-    private static AtomicFile dosya(Context c) { return new AtomicFile(new File(c.getFilesDir(), "plan.json")); }
+    /** Telefon yeniden başlayıp kilidi açılmadan da okunabilen depo: sabah ezanı o zaman da okunur. Yalnızca bildirim planı ve ayarlar durur. */
+    private static Context depo(Context c) { return c.createDeviceProtectedStorageContext(); }
+    static SharedPreferences ayar(Context c) { return depo(c).getSharedPreferences("ufuk", Context.MODE_PRIVATE); }
+    private static AtomicFile dosya(Context c) { return new AtomicFile(new File(depo(c).getFilesDir(), "plan.json")); }
 
     static JSONObject plan(Context c) {
         try { return new JSONObject(new String(dosya(c).readFully(), StandardCharsets.UTF_8)); }
@@ -50,6 +52,7 @@ final class Alarmlar {
     static synchronized void kapat(Context c) {
         dosya(c).delete();
         c.getSystemService(AlarmManager.class).cancel(yayin(c, VAKIT, 1));
+        c.getSystemService(AlarmManager.class).cancel(yayin(c, TAZELE, 6));
     }
 
     static boolean kesin(Context c) { return Build.VERSION.SDK_INT < 31 || c.getSystemService(AlarmManager.class).canScheduleExactAlarms(); }
@@ -57,12 +60,17 @@ final class Alarmlar {
     /** Telefon saati geri alınmışsa "son" ileride kalmasın. */
     private static long son(Context c) { return Math.min(ayar(c).getLong("son", 0), System.currentTimeMillis()); }
 
+    /** İleri alınıp düzeltilen saat, "son"u ileride bırakırsa bildirimler atlanmasın. */
+    static synchronized void saatDegisti(Context c) { ayar(c).edit().putLong("son", son(c)).apply(); }
+
     static synchronized void siradakiniKur(Context c) {
         JSONArray l = plan(c).optJSONArray("liste");
         if (l == null) return;
         long son = Math.max(son(c), System.currentTimeMillis() - GEC), an = Long.MAX_VALUE;
         for (int i = 0; i < l.length(); i++) { long x = l.optJSONObject(i).optLong("an"); if (x > son && x < an) an = x; }
         if (an != Long.MAX_VALUE) alarm(c, an, yayin(c, VAKIT, 1));
+        // Alarm izni kapatılınca telefon kesin alarmı haber vermeden siler: yarım günde bir yeniden kurulur.
+        c.getSystemService(AlarmManager.class).set(AlarmManager.RTC_WAKEUP, System.currentTimeMillis() + 12 * 3600_000L, yayin(c, TAZELE, 6));
     }
 
     private static void alarm(Context c, long an, PendingIntent p) {

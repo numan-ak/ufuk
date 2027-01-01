@@ -595,3 +595,13 @@ html[data-aydin]{color-scheme:light}
 @media (max-width:359px){.izgara button{font-size:14px}#d-takvim table{font-size:10.5px}#d-takvim :is(th,td){padding-left:2px}}
 [data-yazi=buyuk] dialog table{font-size:clamp(9.5px,3vw,15px)}
 @media (max-width:374px){[data-yazi=buyuk] .goster button{font-size:13px;padding:0 7px}[data-yazi=buyuk] #kuran-sec button{padding:0 4px;font-size:14.5px}#sonraki{white-space:normal}}
+/* Kısa ekranda açılan vakit listesi kayar */
+@media (max-height:760px) and (max-width:899px){#vakit:has(#gun[data-acik]){overflow-y:auto;grid-template-rows:auto 0 auto}#vakit:has(#gun[data-acik]) #not{display:none}#gun[data-acik]{min-height:max-content;touch-action:pan-y}}
+@media (max-height:520px) and (orientation:landscape){#kible{grid-template:auto minmax(0,1fr)/1fr 1fr;overflow-y:auto}#pusula{grid-column:2;grid-row:1/3}#kible .baslik h2{font-size:28px;min-height:0}#zikir-ad{display:none}}
+@media (max-height:640px) and (orientation:portrait){#kible{grid-template-rows:auto minmax(170px,1fr) auto;overflow-y:auto}[data-yazi=buyuk] #kible .baslik p{font-size:16px}}
+[data-yazi=buyuk] dialog:not(#d-karsila,#karanlik){max-height:calc((100dvh - var(--pay-ust,env(safe-area-inset-top,0px)) - 12px)/1.16)}
+dialog #ileti{max-width:calc(100% - 32px)}
+#iller li:only-child{column-span:all}
+@media (max-width:340px){[data-yazi=buyuk] #iller{columns:1}}
+#tarih-hicri{white-space:nowrap}
+#yer{min-width:0;text-align:left}

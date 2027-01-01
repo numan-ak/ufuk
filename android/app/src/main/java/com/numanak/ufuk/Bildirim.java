@@ -10,6 +10,7 @@ import android.content.Intent;
 import android.content.pm.PackageManager;
 import android.content.res.Configuration;
 import android.os.Build;
+import android.os.PowerManager;
 import android.util.Log;
 
 import org.json.JSONObject;
@@ -74,8 +75,10 @@ final class Bildirim {
 
     static void ver(Context c, JSONObject x, boolean cal) {
         kanallar(c);
-        if (!izinli(c)) return;
+        if (!izinli(c) || !yonetici(c).areNotificationsEnabled()) return; // durdurma düğmesi görünmeyecekse ezan da okunmaz
         if (cal) {
+            // Servis çalmaya başlayana kadar telefon uyumasın
+            c.getSystemService(PowerManager.class).newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, "ufuk:ezan").acquire(10_000);
             try { c.startForegroundService(new Intent(c, EzanServisi.class).putExtra("x", x.toString())); return; }
             catch (IllegalStateException e) { Log.w("Ufuk", "ezan servisi başlatılamadı", e); }
         }

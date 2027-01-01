@@ -3,10 +3,11 @@ import { YEREL, T } from './dil.js';
 // adım: Arapça, okunuş, hedef, kısa anlam
 const TAKIM = [
   { id: 'namaz', ad: T('Namaz tesbihi', 'Tasbih after prayer'), adim: [
-    ['سُبْحَانَ اللّٰهِ', T('Sübhânallah', 'SubhanAllah'), 33, T('Allah her eksiklikten uzaktır', 'Glory be to Allah')], ['اَلْحَمْدُ لِلّٰهِ', T('Elhamdülillah', 'Alhamdulillah'), 33, T('Hamd Allah’a mahsustur', 'All praise is for Allah')], ['اَللّٰهُ اَكْبَرُ', T('Allahu ekber', 'Allahu Akbar'), 33, T('Allah en büyüktür', 'Allah is the Greatest')]] },
+    ['سُبْحَانَ اللّٰهِ', T('Sübhânallah', 'SubhanAllah'), 33, T('Allah her eksiklikten uzaktır', 'Glory be to Allah')], ['اَلْحَمْدُ لِلّٰهِ', T('Elhamdülillah', 'Alhamdulillah'), 33, T('Hamd Allah’a mahsustur', 'All praise is for Allah')], ['اَللّٰهُ اَكْبَرُ', T('Allahu ekber', 'Allahu Akbar'), 33, T('Allah en büyüktür', 'Allah is the Greatest')],
+    ['لَا اِلٰهَ اِلَّا اللّٰهُ وَحْدَهُ لَا شَرِيكَ لَهُ لَهُ الْمُلْكُ وَلَهُ الْحَمْدُ وَهُوَ عَلٰى كُلِّ شَيْءٍ قَدِيرٌ', T('Lâ ilâhe illallahü vahdehû lâ şerîke leh, lehü’l mülkü ve lehü’l hamdü ve hüve alâ külli şey’in kadîr', 'La ilaha illallahu wahdahu la sharika lah, lahul mulku wa lahul hamdu wa huwa ala kulli shay’in qadir'), 1, T('Allah’tan başka ilah yoktur. O tektir, ortağı yoktur. Mülk O’nundur, hamd O’nadır. O’nun her şeye gücü yeter.', 'There is no god but Allah alone, without partner. His is the dominion and His is the praise, and He has power over all things.')]] },
   { id: 'istigfar', ad: T('İstiğfar', 'Istighfar'), adim: [['اَسْتَغْفِرُ اللّٰهَ', T('Estağfirullah', 'Astaghfirullah'), 100, T('Allah’tan bağışlanma dilerim', 'I ask Allah for forgiveness')]] },
   { id: 'salavat', ad: T('Salavat', 'Salawat'), adim: [['اَللّٰهُمَّ صَلِّ عَلٰى سَيِّدِنَا مُحَمَّدٍ', T('Allâhümme salli alâ seyyidinâ Muhammed', 'Allahumma salli ala sayyidina Muhammad'), 100, T('Allah’ım, Efendimiz Muhammed’e rahmet eyle', 'O Allah, send blessings upon our master Muhammad')]] },
-  { id: 'tevhid', ad: T('Tevhid', 'Tawhid'), adim: [['لَا اِلٰهَ اِلَّا اللّٰهُ', T('Lâ ilâhe illallah', 'La ilaha illa Allah'), 100, T('Allah’tan başka ilah yoktur', 'There is no god but Allah')]] }
+  { id: 'tevhid', ad: T('Tevhid', 'Tawhid'), adim: [['لَا اِلٰهَ اِلَّا اللّٰهُ', T('Lâ ilâhe illallah', 'La ilaha illallah'), 100, T('Allah’tan başka ilah yoktur', 'There is no god but Allah')]] }
 ];
 /** Halkadaki tane sayısı: hedef büyükse birkaç tura bölünür. */
 export const taneSayisi = h => (!h ? 33 : h <= 40 ? h : Math.ceil(h / Math.ceil(h / 50)));
@@ -107,7 +108,7 @@ export function zikirKur({ oku, yaz, ileti, sakin }) {
       const b = document.createElement('button'), ad = document.createElement('b'), alt = document.createElement('small'), ar = document.createElement('span');
       b.type = 'button'; ad.textContent = t.ad; ar.lang = 'ar'; ar.dir = 'rtl'; ar.textContent = t.adim.length > 1 ? '' : t.adim[0][0];
       const s = d.sayilar[t.id] || 0, top = toplam(t);
-      alt.textContent = [t.adim.length > 1 ? T('33 sübhânallah, 33 elhamdülillah, 33 Allahu ekber', '33 SubhanAllah, 33 Alhamdulillah, 33 Allahu Akbar') : t.adim[0][3] || (top ? T(`Hedef ${top}`, `Goal ${top}`) : T('Sınırsız sayar', 'Counts without limit')), s && (!top || s < top) && T(`${s} çekildi`, `${s} counted`)].filter(Boolean).join(', ');
+      alt.textContent = [t.adim.length > 1 ? T('33 sübhânallah, 33 elhamdülillah, 33 Allahu ekber, 1 tevhid', '33 SubhanAllah, 33 Alhamdulillah, 33 Allahu Akbar, 1 tahlil') : t.adim[0][3] || (top ? T(`Hedef ${top}`, `Goal ${top}`) : T('Sınırsız sayar', 'Counts without limit')), s && (!top || s < top) && T(`${s} çekildi`, `${s} counted`)].filter(Boolean).join(', ');
       b.setAttribute('aria-pressed', t.id === takim().id); b.append(ad, ...(ar.textContent ? [ar] : []), alt);
       b.onclick = () => { sec(t.id); $('d-zikir').close(); };
       const li = document.createElement('li'); li.append(b); return li;

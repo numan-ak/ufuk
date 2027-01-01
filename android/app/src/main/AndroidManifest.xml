@@ -29,17 +29,31 @@
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
         </activity>
-        <service android:name=".EzanServisi" android:exported="false" android:foregroundServiceType="mediaPlayback" />
+        <service android:name=".EzanServisi" android:directBootAware="true" android:exported="false" android:foregroundServiceType="mediaPlayback" />
         <service android:name=".SesServisi" android:exported="false" android:foregroundServiceType="mediaPlayback" />
-        <receiver android:name=".AlarmAlici" android:exported="false" />
-        <receiver android:name=".YenidenKur" android:exported="false">
+        <receiver android:name=".AlarmAlici" android:directBootAware="true" android:exported="false" />
+        <receiver android:name=".YenidenKur" android:directBootAware="true" android:exported="false">
             <intent-filter>
+                <action android:name="android.intent.action.LOCKED_BOOT_COMPLETED" />
                 <action android:name="android.intent.action.BOOT_COMPLETED" />
                 <action android:name="android.intent.action.MY_PACKAGE_REPLACED" />
                 <action android:name="android.intent.action.TIME_SET" />
                 <action android:name="android.intent.action.TIMEZONE_CHANGED" />
+                <action android:name="android.intent.action.LOCALE_CHANGED" />
                 <action android:name="android.app.action.SCHEDULE_EXACT_ALARM_PERMISSION_STATE_CHANGED" />
             </intent-filter>
+        </receiver>
+        <receiver android:name=".WidgetKucuk" android:exported="false" android:label="@string/widget_kucuk">
+            <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/widget_kucuk" />
+        </receiver>
+        <receiver android:name=".WidgetGenis" android:exported="false" android:label="@string/widget_genis">
+            <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/widget_genis" />
+        </receiver>
+        <receiver android:name=".WidgetSerit" android:exported="false" android:label="@string/widget_serit">
+            <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/widget_serit" />
         </receiver>
         <provider android:name="androidx.core.content.FileProvider" android:authorities="${applicationId}.dosya" android:exported="false" android:grantUriPermissions="true">
             <meta-data android:name="android.support.FILE_PROVIDER_PATHS" android:resource="@xml/yollar" />

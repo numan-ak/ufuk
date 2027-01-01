@@ -1,4 +1,5 @@
 import { YEREL, T } from './dil.js';
+import { A } from './android.js';
 import { gunes, kible, kibleSaati, farkAci, saat } from './vakit.js';
 
 const NS = 'http://www.w3.org/2000/svg', R = Math.PI / 180;
@@ -100,14 +101,15 @@ export function kibleKur({ al, isik, oku, yaz }) {
     addEventListener('deviceorientationabsolute', olay);
     addEventListener('deviceorientation', olay);
   }
+  let soruldu = false;
   $('pusula-ac').onclick = async () => {
-    sesAc();
+    sesAc(); soruldu = true;
     try {
       if (await DeviceOrientationEvent.requestPermission() === 'granted') {
         removeEventListener('deviceorientation', olay); addEventListener('deviceorientation', olay); $('pusula-ac').hidden = true; ciz();
       }
       else $('kible-alt').textContent = T('Pusula izni verilmedi. Aşağıdaki güneş tarifini kullanabilirsin.', 'Compass permission was not given. You can use the sun directions below.');
-    } catch { $('pusula-ac').hidden = true; }
+    } catch { /* Dokunuş olmadan sorulamadı: düğme kalır */ }
   };
 
   /* Ayar: güneşin o anki yönü kesin bilinir, pusula ona göre denenir. */
@@ -171,9 +173,9 @@ export function kibleKur({ al, isik, oku, yaz }) {
   return {
     ac() {
       acik = true; sesAc(); const { yer } = al(); sapmaBul(yer);
-      const izinli = typeof DeviceOrientationEvent !== 'undefined' && typeof DeviceOrientationEvent.requestPermission === 'function';
+      const izinli = !A && typeof DeviceOrientationEvent !== 'undefined' && typeof DeviceOrientationEvent.requestPermission === 'function';
       // Bazı Android tarayıcılarında izin işlevi var ama gerekmiyor: önce dinle, veri gelirse düğme kaybolur.
-      if (izinli && yon == null) $('pusula-ac').hidden = false;
+      if (izinli && yon == null) { $('pusula-ac').hidden = false; if (!soruldu) $('pusula-ac').onclick(); } // sekmeye dokunmak izin için yeter
       dinle();
       ciz(); saatYaz();
     },

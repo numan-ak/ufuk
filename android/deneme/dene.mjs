@@ -33,6 +33,7 @@ const servis = () => sh(`dumpsys activity services ${PK}`).includes('EzanServisi
 const calan = () => sh('dumpsys audio').split('\n').some(s => /AudioPlaybackConfiguration/.test(s) && /USAGE_ALARM/.test(s) && /state:started/.test(s));
 const bildirim = () => sh('dumpsys notification --noredact').split('NotificationRecord(').filter(x => x.startsWith('0x') && x.includes(`pkg=${PK}`));
 
+const dugme = ad => { sh('uiautomator dump /sdcard/u.xml'); const x = sh('cat /sdcard/u.xml'), m = [...x.matchAll(/text="([^"]*)"[^>]*?bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]"/g)].find(m => m[1].toLowerCase() === ad.toLowerCase()); if (!m) return false; sh(`input tap ${(+m[2] + +m[4]) / 2} ${(+m[3] + +m[5]) / 2}`); return true; };
 async function dene() {
 sh(`pm grant ${PK} android.permission.ACCESS_COARSE_LOCATION`);
 await ac();
@@ -46,7 +47,7 @@ sh(`pm grant ${PK} android.permission.POST_NOTIFICATIONS`); sh(`appops set ${PK}
 await ac();
 await js("document.querySelectorAll('dialog[open]').forEach(d=>d.close());document.getElementById('bildirim-ac').onclick()"); await bekle(2500);
 bak('bildirim açıldı', await js("JSON.parse(localStorage['ufuk.alarm']).acik"), await js("document.getElementById('hatirlat-ozet').textContent"));
-const plan = JSON.parse(sh(`run-as ${PK} cat files/plan.json`)), l = plan.liste;
+const plan = JSON.parse(sh(`run-as ${PK} cat /data/user_de/0/${PK}/files/plan.json`)), l = plan.liste;
 bak('60 günlük plan', l.length > 400 && l.at(-1).an - l[0].an > 58 * 864e5, `${l.length} satır, ezan ${l.filter(x => x.e).length}`);
 const alarm = sh('dumpsys alarm'); bak('alarm kuruldu', alarm.includes('com.numanak.ufuk.VAKIT'), alarm.split('\n').filter(x => x.includes(PK)).slice(0, 3).join(' | '));
 for (const s of ['kuran', 'sunnet', 'zikir', 'vakit']) { await js(`document.querySelector('nav [data-git=${s}]').click()`); await bekle(1800); resim('2-' + s); }
@@ -66,6 +67,16 @@ bak('arka plan ses servisi', sh(`dumpsys activity services ${PK}`).includes('Ses
 sh('settings put secure location_mode 3'); adb('emu', 'geo', 'fix', '29.0', '41.0');
 bak('konum', true, await js("new Promise(t=>navigator.geolocation.getCurrentPosition(p=>t(p.coords.latitude+','+p.coords.longitude),e=>t('hata '+e.message),{timeout:15000}))"));
 
+// widget: veri yazıldı mı, telefonun kendi penceresinden eklenip ana ekranda görünüyor mu
+await js("document.dispatchEvent(new Event('visibilitychange'))"); await bekle(1500);
+const wv = JSON.parse(sh(`run-as ${PK} cat files/vakitler.json`)); bak('widget verisi', wv.liste.length === 246 && wv.tz, `${wv.yer} ${wv.liste.length}`);
+bak('widget eklenebiliyor', await js('UfukAndroid.widgetVar()'));
+await js('UfukAndroid.widgetEkle()'); await bekle(3500); resim('8-widget-ekle');
+const eklendi = ['Add to home screen', 'Add', 'Add automatically', 'Add widget'].some(t => dugme(t)); await bekle(2500);
+sh('input keyevent 3'); await bekle(2500); resim('8-widget');
+bak('widget ana ekranda', eklendi && sh('dumpsys appwidget').split('\n').some(x => x.includes('WidgetGenis') && x.includes('provider=')), sh('dumpsys appwidget').split('\n').filter(x => x.includes(PK)).slice(0, 4).join(' | '));
+bak('widget alarmı', sh('dumpsys alarm').includes('com.numanak.ufuk.WIDGET')); await ac();
+
 // 1. Uygulama kapalı, ekran sönükken ezan
 const kur = async (sn, ek) => { const p = { dil: 'tr', liste: [{ an: Date.now() + sn * 1000, b: 'Akşam vakti girdi', m: 'Saat 17.42.', s: 'vakit', n: 'aksam', g: '2026-12-26', v: 1, ...ek }, { an: Date.now() + 36e5, b: 'Yatsıya 30 dakika', m: 'Akşam namazını kılmadıysan', s: 'vakit', n: 'aksam', g: '2026-12-26', u: 1 }, { an: Date.now() + 72e5, b: 'x', m: 'y', s: 'sunnet' }] }; await js(`UfukAndroid.kur(${JSON.stringify(JSON.stringify(p))})`); };
 const oldur = async () => { sh('input keyevent 3'); await bekle(1500); try { sh(`run-as ${PK} kill -9 $(pidof ${PK})`); } catch { /* zaten kapalı */ } await bekle(2500); };
@@ -75,9 +86,8 @@ sh('input keyevent 223'); sh('dumpsys deviceidle force-idle'); await bekle(24000
 bak('uykudayken ezan başladı', servis()); bak('ses gerçekten çalıyor', calan(), sh('dumpsys audio').split('\n').filter(x => x.includes('AudioPlaybackConfiguration')).join(' | '));
 sh('dumpsys deviceidle unforce'); sh('input keyevent 224'); sh('wm dismiss-keyguard'); await bekle(1000); resim('5-ezan-kilit'); sh('cmd statusbar expand-notifications'); await bekle(1500); resim('6-ezan-bildirim');
 let b = bildirim(); bak('bildirimde Durdur ve Kıldım', b.some(x => x.includes('Durdur') && x.includes('Kıldım')), b.length);
-const dugme = ad => { sh('uiautomator dump /sdcard/u.xml'); const x = sh('cat /sdcard/u.xml'), m = [...x.matchAll(/text="([^"]*)"[^>]*?bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]"/g)].find(m => m[1].toLowerCase() === ad.toLowerCase()); if (!m) return false; sh(`input tap ${(+m[2] + +m[4]) / 2} ${(+m[3] + +m[5]) / 2}`); return true; };
 bak('Kıldım düğmesine basıldı', dugme('Kıldım')); await bekle(2000); bak('ezan sustu', !servis() && !calan());
-const p2 = JSON.parse(sh(`run-as ${PK} cat files/plan.json`)).liste; bak('kılınan namazın uyarısı düştü', !p2.some(x => x.u) && p2.length === 2, p2.length);
+const p2 = JSON.parse(sh(`run-as ${PK} cat /data/user_de/0/${PK}/files/plan.json`)).liste; bak('kılınan namazın uyarısı düştü', !p2.some(x => x.u) && p2.length === 2, p2.length);
 sh('cmd statusbar collapse'); await ac(); bak('kıldım uygulamaya geçti', await js("(JSON.parse(localStorage['ufuk.takip']).gunler['2026-12-26']||[]).includes('aksam')"));
 // 2. Sessizde yalnızca bildirim
 sh('cmd notification set_dnd priority'); await kur(12, { e: 2 }); await oldur(); await bekle(14000); bak('rahatsız etmede ezan okunmuyor', !servis() && !calan()); bak('ama bildirim geldi', bildirim().some(x => x.includes('Akşam vakti girdi'))); sh('cmd notification set_dnd off');

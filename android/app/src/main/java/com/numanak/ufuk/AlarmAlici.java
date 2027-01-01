@@ -12,7 +12,8 @@ public class AlarmAlici extends BroadcastReceiver {
     @Override public void onReceive(Context c, Intent i) {
         String is = String.valueOf(i.getAction());
         switch (is) {
-            case Alarmlar.VAKIT: Alarmlar.vaktiGeldi(c); break;
+            case Alarmlar.VAKIT: Alarmlar.vaktiGeldi(c); VakitWidget.yenile(c, goAsync()); break;
+            case Alarmlar.TAZELE: Alarmlar.siradakiniKur(c); break;
             case Alarmlar.DENEME:
                 Context d = Bildirim.dilli(c);
                 try { Bildirim.ver(c, new JSONObject().put("b", d.getString(R.string.deneme)).put("m", d.getString(R.string.deneme_metin)).put("s", "vakit").put("v", 1).put("e", 2), Alarmlar.sesliMi(c)); }

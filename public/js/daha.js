@@ -1,5 +1,5 @@
 // Daha bölümü: namaz ve kaza takibi, günün ayeti, Ramazan, yakındaki camiler.
-import { A } from './android.js';
+import { A, IOS, konumAcik } from './android.js';
 import { EN, YEREL, T, cogul } from './dil.js';
 import { AYET_EN } from './ayeten.js';
 import { gunVakitleri, hicri, saat, gunBasi, namazAni, GUN } from './vakit.js';
@@ -151,7 +151,7 @@ export function dahaKur({ $, el, oku, yaz, al, ileti, kildiDegisti, ayetDurum, a
       if (l.length >= 3 || m === 8000) return l.slice(0, 15);
     }
   }
-  $('ac-cami').onclick = () => { $('d-cami').showModal(); if (!$('cami-liste').children.length) $('cami-durum').textContent = T('Camileri bulmak için tam konumun gerekir. Konumun yalnızca bu arama için OpenStreetMap’e gönderilir.', 'Finding mosques needs your exact location. It is sent to OpenStreetMap for this search only.'); };
+  $('ac-cami').onclick = async () => { $('d-cami').showModal(); if (!$('cami-liste').children.length && await konumAcik()) { $('cami-bul').click(); return; } if (!$('cami-liste').children.length) $('cami-durum').textContent = A && !IOS ? T('Yaklaşık konumun yalnızca bu arama için OpenStreetMap’e gönderilir. Uzaklıklar yaklaşıktır.', 'Your approximate location is sent to OpenStreetMap for this search only. Distances are approximate.') : T('Camileri bulmak için tam konumun gerekir. Konumun yalnızca bu arama için OpenStreetMap’e gönderilir.', 'Finding mosques needs your exact location. It is sent to OpenStreetMap for this search only.'); };
   $('cami-bul').onclick = () => {
     const d = $('cami-durum'), b = $('cami-bul');
     if (!navigator.geolocation) { d.textContent = T('Bu tarayıcı konum vermiyor.', 'This browser does not share your location.'); return; }
@@ -162,7 +162,7 @@ export function dahaKur({ $, el, oku, yaz, al, ileti, kildiDegisti, ayetDurum, a
         const l = await camiBul(+a.toFixed(4), +o.toFixed(4));
         d.textContent = l.length ? '' : T('Haritada 8 km içinde kayıtlı cami yok.', 'No mosque on the map within 8 km.');
         $('cami-liste').replaceChildren(...l.map(c => el('li', {}, el('a', { href: `https://www.google.com/maps/dir/?api=1&destination=${c.lat},${c.lng}&travelmode=walking`, target: '_blank', rel: 'noopener' },
-          el('span', { textContent: c.ad }), el('small', { textContent: `${c.km < 1 ? Math.round(c.km * 100) * 10 + ' m' : c.km.toLocaleString(YEREL, { maximumFractionDigits: 1 }) + ' km'} ${yonu(a, o, c.lat, c.lng)}` })))));
+          el('span', { textContent: c.ad }), el('small', { textContent: `${A && !IOS ? '~' : ''}${c.km < 1 ? Math.round(c.km * 100) * 10 + ' m' : c.km.toLocaleString(YEREL, { maximumFractionDigits: 1 }) + ' km'} ${yonu(a, o, c.lat, c.lng)}` })))));
         b.textContent = T('Yeniden ara', 'Search again');
       } catch { d.textContent = T('Cami listesi alınamadı. İnternetini kontrol edip biraz sonra yeniden dene.', 'Could not get the list of mosques. Check your connection and try again in a moment.'); }
       b.disabled = false;
