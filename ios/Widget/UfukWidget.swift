@@ -84,7 +84,7 @@ struct CanliWidget: Widget {
             } compactLeading: { Image(systemName: "sun.horizon.fill").foregroundStyle(amber) }
             compactTrailing: {
                 if c.isStale { Text(c.state.saat).monospacedDigit().foregroundStyle(amber) }
-                else { sayac(c.state).font(.system(size: 14, weight: .medium)).multilineTextAlignment(.trailing).frame(maxWidth: 52).foregroundStyle(amber) }
+                else { sayac(c.state).font(.system(size: 14, weight: .medium)).lineLimit(1).minimumScaleFactor(0.7).multilineTextAlignment(.trailing).frame(maxWidth: 62).foregroundStyle(amber) }
             } minimal: { Image(systemName: "sun.horizon.fill").foregroundStyle(amber) }
             .keylineTint(amber)
         }
