@@ -57,6 +57,15 @@ const plan = JSON.parse(sh(`run-as ${PK} cat /data/user_de/0/${PK}/files/plan.js
 bak('60 günlük plan', l.length > 400 && l.at(-1).an - l[0].an > 58 * 864e5, `${l.length} satır, ezan ${l.filter(x => x.e).length}`);
 const alarm = sh('dumpsys alarm'); bak('alarm kuruldu', alarm.includes('com.numanak.ufuk.VAKIT'), alarm.split('\n').filter(x => x.includes(PK)).slice(0, 3).join(' | '));
 for (const s of ['kuran', 'sunnet', 'zikir', 'vakit']) { await js(`document.querySelector('nav [data-git=${s}]').click()`); await bekle(1800); resim('2-' + s); }
+// Pusula: telefon yatık, manyetik kuzey önce üst kenarda, sonra sağ kenarda (üst kenar batıya bakar)
+await js("window.yonler=[];addEventListener('deviceorientation',e=>{if(typeof e.webkitCompassHeading==='number')yonler.push(e.webkitCompassHeading)});document.querySelector('nav [data-git=kible]').click()");
+adb('emu', 'sensor', 'set', 'acceleration', '0:0:9.81'); adb('emu', 'sensor', 'set', 'magnetic-field', '0:25:-40'); await bekle(9000);
+const y1 = await js('yonler.at(-1)'), yazi1 = await js("document.getElementById('kible-yon').textContent"); resim('2-kible');
+adb('emu', 'sensor', 'set', 'magnetic-field', '25:0:-40'); await bekle(12000);
+const y2 = await js('yonler.at(-1)'), uzak = (a, b) => Math.abs((a - b + 540) % 360 - 180);
+bak('pusula', uzak(y1, 0) < 20 && uzak(y2, 270) < 25 && await js('UfukAndroid.pusulaVar()'), `${await js('yonler.length')} olay, ${y1} -> ${y2}, ${yazi1}`);
+await js("document.querySelector('nav [data-git=vakit]').click()"); await bekle(800); const n1 = await js('yonler.length'); await bekle(1500);
+bak('pusula kıble kapanınca susuyor', await js('yonler.length') === n1);
 await js("document.getElementById('ac-hatirlat').onclick()"); await bekle(900); resim('3-hatirlatici');
 // geri düğmesi
 sh('input keyevent 4'); await bekle(900); bak('geri: pencere kapandı', !await js("document.getElementById('d-hatirlat').open"));

@@ -28,12 +28,16 @@ if (A) {
     window.ufukKonum = (lat, lng, kod) => { const l = bekleyen; bekleyen = []; for (const [ok, hata] of l) if (kod) hata?.({ code: kod }); else ok({ coords: { latitude: lat, longitude: lng } }); };
     koy('geolocation', { getCurrentPosition(ok, hata) { bekleyen.push([ok, hata]); if (bekleyen.length === 1) A.konum(); } });
   }
-  if (IOS) {
-    // Safari'nin sayfaya vermediği iki şey: titreşim ve izin istemeden çalışan pusula
-    koy('vibrate', p => { A.titre(Array.isArray(p) ? 'basari' : p > 25 ? 'orta' : 'hafif'); return true; });
+  {
+    // Pusulayı telefonun kendisi okur, yalnızca kıble açıkken. Sayfanın yön olayı bazı telefonlarda hiç gelmiyor.
     window.DeviceOrientationEvent = undefined;
     window.ufukPusula = (yon, hata) => dispatchEvent(Object.assign(new Event('deviceorientation'), { webkitCompassHeading: yon, webkitCompassAccuracy: hata }));
     const bak = () => A.pusula(document.body.dataset.sekme === 'kible');
+    addEventListener('DOMContentLoaded', () => { bak(); new MutationObserver(bak).observe(document.body, { attributes: true, attributeFilter: ['data-sekme'] }); });
+  }
+  if (IOS) {
+    // Safari'nin sayfaya vermediği iki şey: titreşim ve izin istemeden çalışan pusula
+    koy('vibrate', p => { A.titre(Array.isArray(p) ? 'basari' : p > 25 ? 'orta' : 'hafif'); return true; });
     // Gezinme iPhone'un kendi çubuğunda. Pencere ya da okuma açıkken çubuk çekilir.
     kok.toggleAttribute('data-yerel-cubuk', true);
     let son = '', sirada = false;
@@ -51,7 +55,6 @@ if (A) {
       g.observe(kok, { attributes: true, attributeFilter: ['data-aydin', 'data-arka', 'lang'] });
       cubuk();
     });
-    addEventListener('DOMContentLoaded', () => { bak(); new MutationObserver(bak).observe(document.body, { attributes: true, attributeFilter: ['data-sekme'] }); });
   }
   let tutan = 0;
   document.addEventListener('visibilitychange', () => { if (document.hidden) { tutan = 0; A.ekranAcik(false); } });

@@ -77,6 +77,7 @@ export function kibleKur({ al, isik, oku, yaz }) {
   }
   function olay(e) {
     let m = null;
+    if (A && typeof e.webkitCompassHeading !== 'number') return; // uygulamada yön telefonun sensöründen gelir
     if (typeof e.webkitCompassHeading === 'number') { m = e.webkitCompassHeading; zayif = e.webkitCompassAccuracy < 0 || e.webkitCompassAccuracy > 25; }
     else if (e.absolute && e.alpha != null) {
       m = telefonYonu(e.alpha, e.beta || 0, e.gamma || 0);
@@ -152,8 +153,9 @@ export function kibleKur({ al, isik, oku, yaz }) {
     } else {
       hizali = false;
       $('kible-yon').textContent = T(`Kuzeye dön,\nsonra ${derece}° ${taraf}`, `Face north,\nthen ${derece}° ${taraf}`);
-      $('kible-alt').textContent = mesafe;
+      $('kible-alt').textContent = `${$('pusula-ac').hidden ? T('Pusula verisi yok.', 'No compass data.') : ''} ${mesafe}`.trim();
     }
+    if (yon == null && A?.pusulaVar && !A.pusulaVar()) $('kible-alt').textContent = T(`Bu telefonda pusula sensörü yok, yön kendiliğinden bulunamaz. ${mesafe}`, `This phone has no compass sensor, so it cannot find the direction by itself. ${mesafe}`);
     kutu.classList.toggle('hizali', hizali);
     isik(hizali ? 1 : 0);
   }

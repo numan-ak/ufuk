@@ -14,14 +14,16 @@ enum Deneme {
         if ortam["UFUK_DENEME"] != nil { Task { @MainActor in await dene(e) } }
     }
     @MainActor private static func js(_ w: WKWebView, _ k: String) async -> String {
-        do { let v = try await w.callAsyncJavaScript(k, contentWorld: .page); return v.map { "\($0)" } ?? "null" } catch { return "HATA \((error as NSError).userInfo)" }
+        do { let v = try await w.callAsyncJavaScript("return await Promise.race([(async()=>{\(k)})(),new Promise(t=>setTimeout(t,20000,'SÜRE DOLDU'))])", contentWorld: .page); return v.map { "\($0)" } ?? "null" } catch { return "HATA \((error as NSError).userInfo)" }
     }
     @MainActor private static func hazirBekle(_ w: WKWebView) async { for _ in 0..<120 { if await js(w, "return !!window.ufukHazir") == "1" { return }; try? await Task.sleep(for: .milliseconds(500)) } }
 
     @MainActor private static func dene(_ e: Ekran) async {
         let w = e.web!, klasor = FileManager.default.urls(for: .documentDirectory, in: .userDomainMask)[0]
         var l: [[String: String]] = []
-        func bak(_ ad: String, _ iyi: Bool, _ ek: String = "") { l.append(["ad": ad, "iyi": iyi ? "evet" : "hayır", "ek": String(ek.prefix(400))]) }
+        // Her adımda yazılır: deneme yarıda kalırsa nerede kaldığı görülür.
+        func yazdir() { try? JSONSerialization.data(withJSONObject: l, options: [.prettyPrinted, .withoutEscapingSlashes]).write(to: klasor.appendingPathComponent("sonuc.json")) }
+        func bak(_ ad: String, _ iyi: Bool, _ ek: String = "") { l.append(["ad": ad, "iyi": iyi ? "evet" : "hayır", "ek": String(ek.prefix(400))]); yazdir() }
         await hazirBekle(w)
         try? await Task.sleep(for: .seconds(2))
         let ac = await js(w, "return [!!window.ufukHazir, document.querySelectorAll('#vakitler li').length, document.documentElement.hasAttribute('data-ios'), location.href, navigator.language].join(' ')")
@@ -30,6 +32,8 @@ enum Deneme {
         bak("kenar payı", !pay.hasPrefix("0px"), pay)
         let acik = await js(w, "return localStorage['ufuk.alarm']")
         bak("kayıtlar kapanınca duruyor", acik.contains("true"), acik)
+        let tonlar = await js(w, "const r=await fetch('ses/ton/liste.json');if(!r.ok)return 'kayıt yok';const l=Object.values(await r.json()).flat(),c=new AudioContext();for(const f of l)await c.decodeAudioData(await (await fetch('ses/ton/'+f)).arrayBuffer());return l.length+' kayıt açıldı'")
+        bak("kayıtlı sesler", tonlar == "6 kayıt açıldı", tonlar)
         let parca = await js(w, "const r=await fetch('ses/ezan.mp3',{headers:{Range:'bytes=0-99'}});return r.status+' '+(await r.arrayBuffer()).byteLength")
         bak("dosya parça parça okunuyor", parca == "206 100", parca)
         let ses = await js(w, "const a=new Audio('ses/ezan.mp3');a.volume=.2;await a.play();await new Promise(t=>setTimeout(t,2500));const s=a.currentTime+' '+a.duration;a.pause();return s")
@@ -73,7 +77,6 @@ enum Deneme {
                 try? c.uiImage?.pngData()?.write(to: klasor.appendingPathComponent(ad + ".png"))
             }
         }
-        try? JSONSerialization.data(withJSONObject: l, options: [.prettyPrinted, .withoutEscapingSlashes]).write(to: klasor.appendingPathComponent("sonuc.json"))
         let y = UILabel(frame: CGRect(x: 20, y: 80, width: 200, height: 30)); y.text = "deneme bitti"; e.view.addSubview(y)
     }
 }

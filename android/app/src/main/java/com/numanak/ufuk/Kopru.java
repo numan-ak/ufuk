@@ -13,6 +13,9 @@ final class Kopru {
     @JavascriptInterface public void ekranAcik(boolean acik) { e.runOnUiThread(() -> e.ekranAcik(acik)); }
     @JavascriptInterface public void arkada(boolean ses) { e.runOnUiThread(() -> e.arkada(ses)); }
 
+    @JavascriptInterface public void pusula(boolean ac) { e.runOnUiThread(() -> e.pusula.iste(ac)); }
+    @JavascriptInterface public boolean pusulaVar() { return e.pusula.var(); }
+
     @JavascriptInterface public void konum() { e.runOnUiThread(e::konumBul); }
     @JavascriptInterface public boolean konumIzni() { return e.konumIzni(); }
 

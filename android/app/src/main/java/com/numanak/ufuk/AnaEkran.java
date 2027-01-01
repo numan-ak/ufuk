@@ -94,6 +94,7 @@ public class AnaEkran extends Activity {
         a.setAllowContentAccess(false);
         a.setTextZoom(100); // yazı boyu uygulamanın kendi ayarından değişir
         WebView.setWebContentsDebuggingEnabled(BuildConfig.DEBUG);
+        pusula = new Pusula(this, this::js);
         web.addJavascriptInterface(new Kopru(this), "UfukAndroid");
         web.setWebViewClient(new Istemci());
         web.setWebChromeClient(new Pencere());
@@ -116,6 +117,10 @@ public class AnaEkran extends Activity {
         if (web != null) { ((ViewGroup) web.getParent()).removeView(web); web.destroy(); web = null; }
         super.onDestroy();
     }
+
+    Pusula pusula;
+    @Override protected void onResume() { super.onResume(); pusula.onde(true); }
+    @Override protected void onPause() { pusula.onde(false); super.onPause(); }
 
     private void js(String s) { if (web != null) web.evaluateJavascript(s, null); }
     private void pay() { if (sayfaHazir) js("window.ufukPay && ufukPay(" + ust + "," + alt + ")"); }
