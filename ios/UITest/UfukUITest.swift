@@ -79,7 +79,9 @@ final class UfukUITest: XCTestCase {
         let c = a.tabBars.firstMatch
         XCTAssertTrue(c.waitForExistence(timeout: 20), "sekme çubuğu yok"); XCTAssertEqual(c.buttons.count, 6)
         c.buttons.element(boundBy: 1).tap(); sleep(3); XCTAssertTrue(a.descendants(matching: .any).matching(NSPredicate(format: "label CONTAINS 'Bakara'")).firstMatch.waitForExistence(timeout: 15), "Kur'an açılmadı"); resim("10-cubuk-kuran")
-        c.buttons.element(boundBy: 5).tap(); sleep(2); resim("10-cubuk-menu")
+        c.buttons.element(boundBy: 5).tap(); let an = Date()
+        XCTAssertTrue(a.descendants(matching: .any).matching(NSPredicate(format: "label CONTAINS 'Namaz takibi'")).firstMatch.waitForExistence(timeout: 15), "menü açılmadı")
+        let t = XCTAttachment(string: "menü \(Date().timeIntervalSince(an)) sn"); t.name = "10-sure"; t.lifetime = .keepAlways; add(t); resim("10-cubuk-menu"); sleep(3); resim("10-cubuk-menu-sonra")
         let b = ac("document.getElementById('ac-hatirlat').onclick()"); sleep(7); XCTAssertFalse(b.tabBars.firstMatch.isHittable, "pencere açıkken çubuk duruyor"); resim("10-cubuk-pencere")
         _ = ac("document.querySelector('#g-tema [data-tema=ebru]').click()"); sleep(6); resim("10-cubuk-ebru")
         _ = ac("document.querySelector('#g-tema [data-tema=gok]').click()"); sleep(4)
@@ -88,8 +90,8 @@ final class UfukUITest: XCTestCase {
     /// Canlı geri sayım: Dynamic Island'da küçük, basılı tutunca geniş, kilit ekranında.
     func test6Canli() {
         _ = ac("const k=document.getElementById('h-canli');k.checked=true;k.dispatchEvent(new Event('change'))"); sleep(8)
-        XCUIDevice.shared.press(.home); sleep(4); resim("11-ada")
-        sb.coordinate(withNormalizedOffset: CGVector(dx: 0.27, dy: 0.036)).press(forDuration: 2); sleep(1); resim("11-ada-genis")
+        XCUIDevice.shared.press(.home); for i in 1...5 { sleep(3); resim("11-ada-\(i)") }
+        sb.coordinate(withNormalizedOffset: CGVector(dx: 0.27, dy: 0.036)).press(forDuration: 1.5); for i in 1...3 { resim("11-ada-genis-\(i)") }
         XCUIDevice.shared.press(.home); sleep(2)
         XCUIDevice.shared.perform(NSSelectorFromString("pressLockButton")); sleep(2)
         XCUIDevice.shared.press(.home); sleep(3); resim("11-kilit")
