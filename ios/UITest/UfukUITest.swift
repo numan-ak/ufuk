@@ -20,7 +20,7 @@ final class UfukUITest: XCTestCase {
     }
 
     func test1Ekranlar() {
-        _ = ac(); sleep(8); resim("0-ilk"); _ = ac(); sleep(6); resim("1-vakit")
+        _ = ac(); for i in 1...6 { sleep(3); resim("0-ilk-\(i)") }; _ = ac(); sleep(6); resim("1-vakit")
         for s in ["kuran", "sunnet", "zikir", "kible", "daha"] { _ = ac("document.querySelector('nav [data-git=\(s)]').click()"); sleep(6); resim("2-\(s)") }
         _ = ac(dil: "en"); sleep(7); resim("3-ingilizce")
     }
@@ -43,10 +43,26 @@ final class UfukUITest: XCTestCase {
         XCTAssertTrue(a.wait(for: .runningForeground, timeout: 12), "dokununca açılmadı"); sleep(5); resim("7-dokununca")
     }
 
-    func test3Sessizde() {
+    private func anaEkranCokmesi() -> (String, String)? {
+        guard let ev = ProcessInfo.processInfo.environment["SIMULATOR_HOST_HOME"] else { return nil }
+        let k = URL(fileURLWithPath: ev + "/Library/Logs/DiagnosticReports")
+        for _ in 0..<15 { // kayıt birkaç saniye sonra yazılır
+            let l = (try? FileManager.default.contentsOfDirectory(at: k, includingPropertiesForKeys: nil)) ?? []
+            if let u = l.filter({ $0.lastPathComponent.hasPrefix("SpringBoard") }).max(by: { $0.lastPathComponent < $1.lastPathComponent }), let ic = try? String(contentsOf: u, encoding: .utf8) { return (u.lastPathComponent, ic) }
+            sleep(2)
+        }
+        return nil
+    }
+
+    func test3Sessizde() throws {
         _ = ac("document.getElementById('ac-hatirlat').onclick();const k=document.getElementById('h-sessiz');k.checked=true;k.dispatchEvent(new Event('change'));" + String(format: bekle, "UfukAndroid.sessizde()"))
         izinVer("8-alarm-izni"); sleep(5); XCUIDevice.shared.press(.home)
         let b = izle("9-alarm", 10) { ["Durdur", "Stop"].map { self.sb.buttons[$0].firstMatch }.first { $0.exists } }
+        // Simülatörün ana ekranı alarm sesini çalarken kendisi çökebiliyor. O zaman suç uygulamada aranmaz, kayıt saklanır.
+        if b == nil, let (ad, ic) = anaEkranCokmesi() {
+            let t = XCTAttachment(string: ic); t.name = "9-cokme"; t.lifetime = .keepAlways; add(t)
+            if ic.contains("TLAlert") { throw XCTSkip("simülatörün ana ekranı çöktü: \(ad)") }
+        }
         XCTAssertNotNil(b, "alarm çalmadı"); b?.tap()
     }
 

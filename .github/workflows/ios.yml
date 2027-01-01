@@ -55,6 +55,8 @@ jobs:
           P
           tail -c 60000 tam.txt > teslim/tam.txt || true
           tail -c 60000 tam3.txt > teslim/tam-deneme.txt || true
+          ls -la ~/Library/Logs/DiagnosticReports > teslim/cokmeler.txt || true
+          cp ~/Library/Logs/DiagnosticReports/SpringBoard*.ips teslim/ || true
           find teslim -size 0 -delete
           grep -hE "error:|failed" teslim/deneme.txt | sort -u | head -8 | sed 's/^/::warning::/' || true
           ls -la teslim; cat teslim/sonuc.json || true
