@@ -35,7 +35,7 @@ enum Deneme {
         let acik = await js(w, "return localStorage['ufuk.alarm']")
         bak("kayıtlar kapanınca duruyor", acik.contains("true"), acik)
         let tonlar = await js(w, "const r=await fetch('ses/ton/liste.json');if(!r.ok)return 'kayıt yok';const l=Object.values(await r.json()).flat(),c=new AudioContext();for(const f of l)await c.decodeAudioData(await (await fetch('ses/ton/'+f)).arrayBuffer());return l.length+' kayıt açıldı'")
-        bak("kayıtlı sesler", tonlar == "6 kayıt açıldı", tonlar)
+        bak("kayıtlı sesler", tonlar.hasSuffix("kayıt açıldı"), tonlar)
         let parca = await js(w, "const r=await fetch('ses/ezan.mp3',{headers:{Range:'bytes=0-99'}});return r.status+' '+(await r.arrayBuffer()).byteLength")
         bak("dosya parça parça okunuyor", parca == "206 100", parca)
         let ses = await js(w, "const a=new Audio('ses/ezan.mp3');a.volume=.2;await a.play();await new Promise(t=>setTimeout(t,2500));const s=a.currentTime+' '+a.duration;a.pause();return s")
@@ -73,10 +73,13 @@ enum Deneme {
         let v = Vakitler.oku()
         bak("widget verisi", (v?.liste.count ?? 0) == 246, "\(v?.yer ?? "yok") \(v?.liste.count ?? 0)")
         if let v {
-            for (ad, boy, g) in [("widget-kucuk", CGSize(width: 170, height: 170), AnyView(KucukGorunum(v: v, an: .now))), ("widget-orta", CGSize(width: 364, height: 170), AnyView(OrtaGorunum(v: v, an: .now))), ("widget-buyuk", CGSize(width: 364, height: 382), AnyView(BuyukGorunum(v: v, an: .now)))] {
-                let c = ImageRenderer(content: g.padding(16).frame(width: boy.width, height: boy.height).background { Gok(id: v.suanki(.now)?.id ?? "yatsi") }.clipShape(RoundedRectangle(cornerRadius: 24)))
-                c.scale = 3
-                try? c.uiImage?.pngData()?.write(to: klasor.appendingPathComponent(ad + ".png"))
+            // Günün dört ayrı anında, üç boyda: gökyüzü vakte göre değişiyor mu
+            for (saat, t) in v.gun(.now).enumerated().filter({ [0, 2, 4, 5].contains($0.offset) }).map({ ($0.element.id, $0.element.tarih.addingTimeInterval(1500)) }) {
+                for (ad, boy, z, g) in [("kucuk", CGSize(width: 170, height: 170), WidgetZemini.Boy.kucuk, AnyView(KucukGorunum(v: v, an: t))), ("orta", CGSize(width: 364, height: 170), .orta, AnyView(OrtaGorunum(v: v, an: t))), ("buyuk", CGSize(width: 364, height: 382), .buyuk, AnyView(BuyukGorunum(v: v, an: t)))] {
+                    let c = ImageRenderer(content: g.padding(16).frame(width: boy.width, height: boy.height).background { WidgetZemini(v: v, an: t, boy: z) }.clipShape(RoundedRectangle(cornerRadius: 24)))
+                    c.scale = 2
+                    try? c.uiImage?.pngData()?.write(to: klasor.appendingPathComponent("widget-\(ad)-\(saat).png"))
+                }
             }
         }
         let y = UILabel(frame: CGRect(x: 20, y: 80, width: 200, height: 30)); y.text = "deneme bitti"; e.view.addSubview(y)

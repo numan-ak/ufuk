@@ -10,7 +10,9 @@ struct Saglayici: TimelineProvider {
     /// Her vakit girişinde bir kayıt: aradaki geri sayımı sistem kendisi işletir.
     func getTimeline(in c: Context, completion: @escaping (Timeline<Kayit>) -> Void) {
         let v = Vakitler.oku(), simdi = Date()
-        let anlar = [simdi] + (v?.liste.map(\.tarih).filter { $0 > simdi }.prefix(24) ?? [])
+        // Arada yarım saatte bir kayıt daha: güneş gökte yürüsün.
+        let girisler = (v?.liste.map(\.tarih).filter { $0 > simdi }.prefix(12) ?? []), ara = (1...48).map { simdi.addingTimeInterval(Double($0) * 1800) }
+        let anlar = [simdi] + (Array(girisler) + (v == nil ? [] : ara)).sorted()
         completion(Timeline(entries: anlar.map { Kayit(date: $0, v: v) }, policy: .atEnd))
     }
 }
@@ -27,11 +29,12 @@ struct WidgetGorunum: View {
                 case .accessoryInline: if let s = v.sonraki(k.date) { Text("\(s.ad) \(v.saat(s))") }
                 case .accessoryCircular:
                     if let s = v.sonraki(k.date) {
-                        VStack(spacing: 0) { Text(s.ad).font(.system(size: 11, weight: .medium)).minimumScaleFactor(0.6); Text(v.saat(s)).font(.system(size: 16, weight: .bold)).minimumScaleFactor(0.7) }.lineLimit(1)
+                        ProgressView(timerInterval: (v.suanki(k.date)?.tarih ?? k.date)...s.tarih, countsDown: false) { } currentValueLabel: { }.progressViewStyle(.circular)
+                            .overlay { VStack(spacing: 0) { Text(s.ad).font(.system(size: 11, weight: .medium)).minimumScaleFactor(0.6); Text(v.saat(s)).font(.system(size: 16, weight: .bold)).minimumScaleFactor(0.7) }.lineLimit(1).padding(8) }
                     }
                 case .accessoryRectangular:
                     if let s = v.sonraki(k.date) {
-                        VStack(alignment: .leading, spacing: 1) { Text(s.kalan).font(.system(size: 13)); Sayac(v: s, an: k.date).font(.system(size: 21, weight: .semibold)); Text("\(s.ad) \(v.saat(s))").font(.system(size: 13)) }
+                        VStack(alignment: .leading, spacing: 1) { HStack { Text(s.ad).widgetAccentable(); Spacer(); Text(v.saat(s)).monospacedDigit() }.font(.system(size: 14, weight: .semibold)); Sayac(v: s, an: k.date).font(.system(size: 22, weight: .semibold)); ProgressView(timerInterval: (v.suanki(k.date)?.tarih ?? k.date)...s.tarih, countsDown: false) { } currentValueLabel: { }.progressViewStyle(.linear) }
                             .frame(maxWidth: .infinity, alignment: .leading)
                     }
                 default: KucukGorunum(v: v, an: k.date)
@@ -39,7 +42,7 @@ struct WidgetGorunum: View {
             } else { AcYazisi() }
         }
         .containerBackground(for: .widget) {
-            if boy == .accessoryCircular { AccessoryWidgetBackground() } else if boy == .systemSmall || boy == .systemMedium || boy == .systemLarge { Gok(id: k.v?.suanki(k.date)?.id ?? "yatsi") }
+            if boy == .accessoryCircular { AccessoryWidgetBackground() } else if boy == .systemSmall || boy == .systemMedium || boy == .systemLarge { WidgetZemini(v: k.v, an: k.date, boy: boy == .systemSmall ? .kucuk : boy == .systemMedium ? .orta : .buyuk) }
         }
     }
 }
@@ -48,9 +51,10 @@ struct WidgetGorunum: View {
 struct CanliWidget: Widget {
     private let amber = Color(0xf2b861)
     private func sayac(_ s: GeriSayim.ContentState) -> some View { Text(timerInterval: min(Date(), s.tarih)...s.tarih, countsDown: true).monospacedDigit() }
+    private func cizgi(_ s: GeriSayim.ContentState) -> some View { ProgressView(timerInterval: s.aralik, countsDown: false) { } currentValueLabel: { }.progressViewStyle(.linear).tint(Color(0xffd58f)) }
     var body: some WidgetConfiguration {
         ActivityConfiguration(for: GeriSayim.self) { c in
-            HStack(alignment: .center) {
+            VStack(spacing: 10) { HStack(alignment: .center) {
                 VStack(alignment: .leading, spacing: 2) {
                     Text(c.isStale ? c.state.yer : c.state.kalan).font(.system(size: 15, weight: .medium)).opacity(0.92)
                     if c.isStale { Text(c.state.bitti).font(.system(size: 24, weight: .semibold)).minimumScaleFactor(0.6).lineLimit(1) }
@@ -63,9 +67,10 @@ struct CanliWidget: Widget {
                     Text(c.state.yer).font(.system(size: 12)).opacity(0.85).lineLimit(1)
                 }
             }
+            if !c.isStale { cizgi(c.state) } }
             .foregroundStyle(.white).shadow(color: .black.opacity(0.3), radius: 4)
             .padding(.horizontal, 18).padding(.vertical, 14)
-            .background { Gok(id: c.state.id) }
+            .background { Gok(id: c.state.id, ufuk: 0.8, cami: 120) }
             .activityBackgroundTint(Gok.deniz(c.state.id)).activitySystemActionForegroundColor(.white)
         } dynamicIsland: { c in
             DynamicIsland {
@@ -80,6 +85,7 @@ struct CanliWidget: Widget {
                         Spacer(minLength: 8)
                         Text("\(c.state.ad) \(c.state.saat)").font(.system(size: 17, weight: .semibold)).foregroundStyle(amber).lineLimit(1).fixedSize()
                     }.padding(.horizontal, 6)
+                    if !c.isStale { cizgi(c.state).padding(.horizontal, 6).padding(.top, 2) }
                 }
             } compactLeading: { Image(systemName: "sun.horizon.fill").foregroundStyle(amber) }
             compactTrailing: {

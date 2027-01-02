@@ -156,6 +156,15 @@ export function durumKur({ $, el, oku, yaz, ileti, kaynaklar }) {
     if (!r.sigdi) return;
     t.toBlob(b => { if (s !== sira || !b) return; dosya = new File([b], `ufuk-${secili.id}.jpg`, { type: 'image/jpeg' }); $('durum-gonder').disabled = false; $('durum-gonder').textContent = navigator.canShare?.({ files: [dosya] }) ? T('Paylaş', 'Share') : T('Görseli indir', 'Download picture'); }, 'image/jpeg', .93);
   }
+  // Görseli yana kaydırınca sıradaki zemin gelir.
+  let x0 = null;
+  $('durum-sahne').addEventListener('pointerdown', e => { x0 = e.clientX; });
+  $('durum-sahne').addEventListener('pointerup', e => {
+    const f = x0 == null ? 0 : e.clientX - x0, l = [...Object.keys(RESIM), ...Object.keys(ZEMIN)], i = l.indexOf(d.zemin); x0 = null;
+    if (Math.abs(f) < 40) return;
+    zeminSec(l[(i + (f < 0 ? 1 : l.length - 1) + l.length) % l.length]);
+    $('durum-zemin').querySelector('[aria-pressed=true]')?.scrollIntoView({ block: 'nearest', inline: 'center', behavior: 'smooth' });
+  });
   $('durum-baska').onclick = () => { n++; goster(); };
   $('durum-gonder').onclick = async () => {
     if (!dosya) return;

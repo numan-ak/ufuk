@@ -17,7 +17,7 @@ enum CanliSayim {
         }
         let tr = v.dil == "tr"
         let i = ActivityContent(state: GeriSayim.ContentState(an: s.an, id: v.suanki(Date())?.id ?? "yatsi", simdi: v.suanki(Date())?.ad ?? "", ad: s.ad, kalan: s.kalan, saat: v.saat(s), yer: v.yer,
-                                                              bitti: tr ? "\(s.ad) vakti girdi" : "It is time for \(s.ad)"), staleDate: s.tarih)
+                                                              bitti: tr ? "\(s.ad) vakti girdi" : "It is time for \(s.ad)", bas: v.suanki(Date())?.an), staleDate: s.tarih)
         if let a = var_.first {
             Task { await a.update(i); for b in var_.dropFirst() { await b.end(nil, dismissalPolicy: .immediate) } }
         } else if baslat, izinli { _ = try? Activity.request(attributes: GeriSayim(), content: i) }

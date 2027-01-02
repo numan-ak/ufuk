@@ -16,6 +16,12 @@ struct Vakitler: Codable {
 
     func sonraki(_ an: Date) -> Vakit? { liste.first { $0.tarih > an } }
     func suanki(_ an: Date) -> Vakit? { liste.last { $0.tarih <= an } }
+    /// Gündüz güneşin, gece ayın ufuktan ufuğa aldığı yol (0...1)
+    func yol(_ an: Date) -> Double? {
+        let u = liste.filter { $0.id == "gunes" || $0.id == "aksam" }
+        guard let b = u.last(where: { $0.tarih <= an }), let s = u.first(where: { $0.tarih > an }) else { return nil }
+        return an.timeIntervalSince(b.tarih) / s.tarih.timeIntervalSince(b.tarih)
+    }
     /// Sıradaki vaktin gününe ait altı vakit
     func gun(_ an: Date) -> [Vakit] {
         guard let i = liste.firstIndex(where: { $0.tarih > an }) else { return [] }

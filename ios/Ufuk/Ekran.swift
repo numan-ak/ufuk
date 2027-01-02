@@ -133,7 +133,7 @@ final class Ekran: UIViewController, WKUIDelegate, WKNavigationDelegate, WKScrip
         case "kapat": Bildirimler.tek.kapat()
         case "izinIste": Bildirimler.tek.izinIste { [self] in js("window.ufukIzin && ufukIzin('\(Bildirimler.tek.izin)')") }
         case "ayarlar": UIApplication.shared.open(URL(string: UIApplication.openNotificationSettingsURLString)!)
-        case "sessizde": Bildirimler.tek.sessizdeYap(b(1)) { [self] oldu in if !oldu { js("document.getElementById('h-sessiz').checked = false") } }
+        case "sessizde": Bildirimler.tek.sessizdeYap(b(1)) { [self] oldu in if !oldu { js("ufukSessizOlmadi()") } }
         case "widget": if Vakitler.yaz(s(1)) { WidgetCenter.shared.reloadAllTimelines(); CanliSayim.tazele(baslat: true) }
         case "sekme": cubukYaz(s(1))
         case "canli":

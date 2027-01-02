@@ -177,8 +177,8 @@
       <div class="h"><span>Yazı boyutu</span><select id="g-yazi" aria-label="Yazı boyutu"><option value="">Normal</option><option value="buyuk">Büyük</option></select></div>
       <div class="h"><span id="dil-ad">Dil <small lang="en">Language</small></span><select id="g-dil" aria-labelledby="dil-ad"><option value="tr" lang="tr">Türkçe</option><option value="en" lang="en">English</option></select></div>
       <div class="satirlar">
-        <button type="button" id="paylas"><svg class="ik" aria-hidden="true"><use href="#i-paylas"/></svg><span>Arkadaşına gönder</span></button>
         <button type="button" id="ac-widget" hidden><svg class="ik" aria-hidden="true"><use href="#i-kur"/></svg><span>Ana ekrana widget ekle</span></button>
+        <button type="button" id="paylas"><svg class="ik" aria-hidden="true"><use href="#i-paylas"/></svg><span>Arkadaşına gönder</span></button>
         <button type="button" id="ac-yedek"><svg class="ik" aria-hidden="true"><use href="#i-yedek"/></svg><span>Kayıtlarını yedekle</span></button>
         <button type="button" id="ac-hakkinda"><svg class="ik" aria-hidden="true"><use href="#i-bilgi"/></svg><span>Ufuk hakkında ve gizlilik</span></button>
       </div>
@@ -228,6 +228,7 @@
   <p id="bildirim-durum" role="status"></p>
   <div class="yan"><button id="bildirim-ac" class="dugme" type="button">Bildirimleri aç</button><button id="bildirim-dene" class="yazi-dugme" type="button" hidden>Deneme gönder</button></div>
   <div id="kesin" hidden><p>Ezanın okunması için bir izin daha gerekiyor. Açılan sayfada Ufuk’un alarm kurmasına izin ver. Yoksa ezan okunmaz, yalnızca bildirim gelir ve gecikebilir.</p><button id="kesin-ac" class="dugme" type="button">İzin ver</button></div>
+  <div id="sessiz-oner" class="oner" hidden><p>Telefon sessizdeyken ezan duyulmaz, yalnızca bildirim görünür.</p><button id="sessiz-oner-ac" class="dugme" type="button">Sessizde de okunsun</button></div>
   <details id="pil" hidden><summary>Ezan bazen okunmuyorsa</summary><p class="kucuk">Xiaomi, Huawei, Oppo ve Samsung gibi telefonlar arkadaki uygulamaları durdurabilir. Açılan listede Ufuk’u bul ve pil kısıtlamasını kaldır.</p><button id="pil-ac" class="yumusak" type="button">Pil ayarını aç</button></details>
   <h3>Namazı kaçırma</h3>
   <div class="h"><span>Vakit çıkmadan uyar<small>Kıldım dediğin namaz için uyarmaz</small></span><select id="h-once" aria-label="Vakit çıkmadan ne kadar önce uyarılsın"></select></div>
@@ -301,13 +302,10 @@
 <dialog id="d-durum" aria-labelledby="d-durum-b">
   <form method="dialog"><h2 id="d-durum-b" tabindex="-1" autofocus>Durum hazırla</h2><button class="kapat">Kapat</button></form>
   <div id="durum-tur" class="haplar" role="group" aria-label="Konu"></div>
-  <canvas id="durum-tuval" role="img"></canvas>
-  <p id="durum-not" role="status"></p>
+  <div id="durum-sahne"><canvas id="durum-tuval" role="img"></canvas><p id="durum-not" role="status"></p></div>
   <div id="durum-zemin" role="group" aria-label="Görsel"></div><input id="durum-foto" type="file" accept="image/*" hidden>
-  <div id="durum-boy" class="sec" role="group" aria-label="Boy"></div>
-  <div class="durum-gonder"><button id="durum-gonder" class="dugme" type="button">Paylaş</button><button id="durum-baska" class="yumusak" type="button">Başka ayet</button></div>
-  <button id="durum-bag" class="yumusak" type="button">Dokununca Ufuk’u açan kart gönder</button>
-  <p class="kucuk">Paylaş yalnızca görseli gönderir, yazı eklemez. Kart ise WhatsApp’ta resimli bir bağlantı olarak görünür, dokunan aynı içeriği Ufuk’ta açar.</p>
+  <div class="durum-ara"><div id="durum-boy" class="sec" role="group" aria-label="Boy"></div><button id="durum-baska" class="yumusak" type="button">Başka ayet</button></div>
+  <div class="durum-gonder"><button id="durum-gonder" class="dugme" type="button">Paylaş</button><button id="durum-bag" class="yumusak" type="button">Bağlantı gönder</button></div>
 </dialog>
 
 <dialog id="d-hatim" aria-labelledby="d-hatim-b">
@@ -362,7 +360,7 @@
 </dialog>
 
 <dialog id="d-widget" aria-labelledby="d-widget-b">
-  <form method="dialog"><h2 id="d-widget-b" tabindex="-1" autofocus>Ana ekran widget’ı</h2><button class="kapat">Kapat</button></form>
+  <form method="dialog"><h2 id="d-widget-b" tabindex="-1" autofocus>Widget ve canlı sayaç</h2><button class="kapat">Kapat</button></form>
   <p>Sıradaki vakti ve kalan süreyi uygulamayı açmadan gör.</p>
   <div class="h"><span>Canlı geri sayım<small>Kilit ekranında ve Dynamic Island’da görünür. Ufuk’u açınca başlar, telefon 8 saat sonra kapatabilir.</small></span><label class="anahtar"><input id="h-canli" type="checkbox" role="switch" aria-label="Canlı geri sayım"></label></div>
   <h3>Ana ekran</h3>
@@ -395,7 +393,7 @@
     <a href="https://github.com/numan-ak/ufuk/issues" target="_blank" rel="noopener"><svg class="ik" aria-hidden="true"><use href="#i-bilgi"/></svg><span>Hata bildir ya da öneri yaz</span></a>
     <a href="https://github.com/numan-ak/ufuk" target="_blank" rel="noopener"><svg class="ik" aria-hidden="true"><use href="#i-ileri"/></svg><span>Kaynak kodu</span></a>
   </div>
-  <p class="kucuk">Sürüm <span id="surum">3.12.6</span></p>
+  <p class="kucuk">Sürüm <span id="surum">3.13.0</span></p>
 </dialog>
 
 <dialog id="d-zikir" aria-labelledby="d-zikir-b">

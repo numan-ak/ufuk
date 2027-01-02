@@ -249,18 +249,24 @@ input::placeholder{color:var(--soluk)}
 .haplar::-webkit-scrollbar{display:none}
 .haplar button{flex:none;min-height:44px;padding:0 17px;border-radius:22px;background:var(--yumusak);font-weight:600}
 .haplar [aria-pressed=true]{background:var(--dolu);color:var(--dolu-yazi)}
-#durum-tuval{display:block;margin:12px auto;max-width:100%;max-height:46dvh;border-radius:16px}
+#d-durum{height:100dvh;max-height:calc(100dvh - var(--pay-ust,env(safe-area-inset-top,0px)) - 10px);padding-bottom:calc(14px + var(--alt));overflow:hidden}
+#d-durum[open]{display:flex;flex-direction:column}
+#d-durum>*{flex:none}
+#durum-sahne{flex:1!important;min-height:180px;position:relative;margin:10px 0 8px;touch-action:pan-y;user-select:none;-webkit-user-select:none}
+#durum-tuval{position:absolute;inset:0;margin:auto;max-width:100%;max-height:100%;border-radius:18px;box-shadow:0 12px 36px rgba(0,0,0,.38)}
+#durum-not:empty{display:none}
+#durum-not{position:absolute;inset:auto 0 10px;margin:0 auto;width:fit-content;max-width:88%;padding:7px 14px;border-radius:16px;background:rgba(6,10,28,.78);color:#fff;font-size:14px;text-align:center}
+.durum-ara{display:flex;justify-content:space-between;align-items:center;gap:10px}
 #durum-tuval[hidden]{display:none}
-#durum-zemin{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;margin:0 calc(var(--kenar)*-1);padding:5px var(--kenar) 12px}
+#durum-zemin{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;margin:0 calc(var(--kenar)*-1);padding:5px var(--kenar) 10px}
 #durum-zemin::-webkit-scrollbar{display:none}
-.zemin{flex:none;width:56px;height:88px;border-radius:10px;background:var(--yumusak);display:grid;place-content:center;justify-items:center;gap:5px;font-size:11.5px;line-height:1.1;color:var(--yazi)}
+.zemin{flex:none;width:50px;height:66px;border-radius:12px;background:var(--yumusak);display:grid;place-content:center;justify-items:center;gap:5px;font-size:11.5px;line-height:1.1;color:var(--yazi)}
 .zemin span{max-width:54px;overflow:hidden}
 .zemin[aria-pressed=true]{box-shadow:0 0 0 2px var(--deniz),0 0 0 4.5px var(--amber)}
 #durum-boy{width:max-content}
-.durum-gonder{display:flex;gap:10px;margin:14px 0 10px}
+.durum-gonder{display:flex;gap:10px;margin:12px 0 0}
 .durum-gonder .dugme{flex:1;margin:0}
 .durum-gonder .yumusak{border-radius:26px}
-#durum-bag{width:100%;min-height:48px;border-radius:26px;white-space:normal;line-height:1.3;padding:8px 17px}
 #kuran-sec button{padding:0 6px;min-width:0}
 #ayet-kaydet[aria-pressed=true]{background:var(--dolu);color:var(--dolu-yazi)}
 .cuma{padding:16px 0;border-bottom:1px solid var(--cizgi)}
@@ -402,10 +408,14 @@ dialog{color:var(--yazi);position:fixed;inset:auto 0 calc(var(--fark,0px)*-1);wi
 dialog::backdrop{background:rgba(0,0,0,.45)}
 dialog[open]{animation:cik .28s cubic-bezier(.2,.9,.3,1)}
 @keyframes cik{from{transform:translateY(40px);opacity:0}}
-dialog form[method]{position:sticky;top:-18px;z-index:2;margin:-18px calc(var(--kenar)*-1) 4px;padding:14px var(--kenar) 8px;background:var(--deniz);display:flex;justify-content:space-between;align-items:center;gap:12px}
+dialog form[method]{position:sticky;top:-18px;z-index:2;margin:-18px calc(var(--kenar)*-1) 4px;padding:22px var(--kenar) 8px;background:var(--deniz);display:flex;justify-content:space-between;align-items:center;gap:12px}
 dialog h2{font-size:26px;font-weight:500;letter-spacing:-.015em}
 dialog h3{font-size:18px;font-weight:600;margin:26px 0 6px}
-.kapat{min-height:44px;padding:0 16px;flex:none;white-space:nowrap;border-radius:22px;background:var(--yumusak);font-weight:600}
+.kapat{width:44px;height:44px;padding:0;flex:none;display:grid;place-items:center;font-size:0;border-radius:50%;margin-right:-5px}
+.kapat::before{content:"";grid-area:1/1;width:34px;height:34px;border-radius:50%;background:var(--yumusak)}
+.kapat::after{content:"";grid-area:1/1;width:13px;height:13px;background:linear-gradient(45deg,transparent calc(50% - 1px),currentColor calc(50% - 1px) calc(50% + 1px),transparent calc(50% + 1px)),linear-gradient(-45deg,transparent calc(50% - 1px),currentColor calc(50% - 1px) calc(50% + 1px),transparent calc(50% + 1px))}
+dialog form[method]:has(.kapat){touch-action:none}
+dialog form[method]:has(.kapat)::before{content:"";position:absolute;top:8px;left:50%;width:38px;height:5px;margin-left:-19px;border-radius:3px;background:var(--soluk);opacity:.45}
 dialog .dugme{margin:14px 0 6px}
 .yan{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
 #il-ara{margin-top:10px}
@@ -431,6 +441,13 @@ tr.bugun td{color:var(--amber);font-weight:600}
 .h select{background:var(--yumusak);border:0;border-radius:21px;height:42px;padding:0 14px}
 .h option{color:#111}
 .h .anahtar{padding:0}
+/* Pencerelerde ayar satırları bir arada, yuvarlak köşeli kutuda durur */
+dialog .h{border:0;background:var(--yumusak);padding:8px 14px;min-height:56px;box-shadow:0 1px 0 var(--cizgi)}
+dialog .h:not(.h+.h){border-radius:18px 18px 0 0;margin-top:8px}
+dialog .h:not(:has(+.h)){border-radius:0 0 18px 18px;box-shadow:none}
+dialog .h:not(.h+.h):not(:has(+.h)){border-radius:18px}
+.oner{margin:12px 0;padding:14px 16px;border-radius:18px;background:var(--yumusak)}
+.oner .dugme{width:100%;margin:12px 0 0}
 #ileti{position:fixed;left:50%;top:calc(58px + var(--pay-ust,env(safe-area-inset-top,0px)));transform:translate(-50%,-14px);background:var(--panel);box-shadow:0 0 0 1px var(--cizgi);padding:12px 18px;border-radius:12px;opacity:0;pointer-events:none;transition:.25s;max-width:calc(100vw - 32px);width:max-content;z-index:9}
 #ileti.acik{opacity:1;transform:translate(-50%,0)}
 
@@ -462,7 +479,6 @@ tr.bugun td{color:var(--amber);font-weight:600}
 @media (prefers-reduced-motion:reduce){*,::before,::after{animation:none!important;transition:none!important}}
 @media (max-width:374px){[data-yazi=buyuk] #ozet span{font-size:14px}[data-yazi=buyuk] #ozet time{font-size:15.5px}}
 #durum-boy button{min-width:0;padding:0 13px}
-@media (max-height:700px){#durum-tuval{max-height:38dvh}}
 
 /* Karşılama ve kurulum */
 #d-karsila{width:100%;height:100%;max-width:none;max-height:none;border-radius:0;padding:0;overflow:auto;background:linear-gradient(#0c1338,#070b22);animation:none}

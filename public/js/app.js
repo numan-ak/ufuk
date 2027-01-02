@@ -521,7 +521,7 @@ function bildirimDurumu() {
   ac.hidden = false; ac.disabled = false; ac.textContent = abonelikVar ? T('Bildirimleri kapat', 'Turn off notifications') : T('Bildirimleri aç', 'Turn on notifications');
   $('bildirim-dene').hidden = !abonelikVar;
   hatirlatOzet();
-  if (A) { $('kesin').hidden = !abonelikVar || A.kesin(); $('pil').hidden = IOS || !abonelikVar; }
+  if (A) { $('sessiz-oner').hidden = !IOS || !abonelikVar || gorunum.boy === 'tini' || !A.alarmVar() || A.sessizde(); $('kesin').hidden = !abonelikVar || A.kesin(); $('pil').hidden = IOS || !abonelikVar; }
   if (!sunucuVar && !A) {
     ac.hidden = true; t.textContent = T('Uygulama kapalıyken bildirim gönderen sunucuya şu an ulaşılamıyor. Uygulama açıkken uyarılar ve ezan çalışır.', 'The server that sends notifications while the app is closed cannot be reached right now. Alerts and the adhan work while the app is open.');
   } else if (!destek) {
@@ -583,6 +583,13 @@ function hatirlatAc() {
   if (!$('d-hatirlat').open) $('d-hatirlat').showModal();
 }
 $('ac-hatirlat').onclick = hatirlatAc;
+/* Pencereler başlığından tutulup aşağı çekilerek de kapanır. */
+for (const f of document.querySelectorAll('dialog form[method]:has(.kapat)')) {
+  const d = f.parentElement; let y0 = null, son = 0;
+  f.addEventListener('pointerdown', e => { if (e.isPrimary && !e.target.closest('button')) { y0 = e.clientY; son = 0; f.setPointerCapture(e.pointerId); } });
+  f.addEventListener('pointermove', e => { if (y0 != null) { son = Math.max(0, e.clientY - y0); d.style.transform = `translateY(${son}px)`; } });
+  for (const o of ['pointerup', 'pointercancel']) f.addEventListener(o, () => { if (y0 == null) return; y0 = null; d.style.transform = ''; if (o === 'pointerup' && son > 90) d.close(); });
+}
 $('d-hatirlat').addEventListener('close', () => { sesSus(); if (sekme === 'sunnet') sunnet.ac(); notYaz(); });
 $('h-once').onchange = e => { tercih.once = +e.target.value; tercihKaydet(); };
 
@@ -871,13 +878,15 @@ if (A) {
   document.querySelectorAll('[data-web]').forEach(x => { x.hidden = true; }); document.querySelectorAll('[data-telefon]').forEach(x => { x.hidden = false; });
   $('kesin-ac').onclick = () => A.kesinIste(); $('pil-ac').onclick = () => A.pil();
   if (IOS && !A.alarmVar()) $('sessiz-satir').hidden = true;
-  $('h-sessiz').onchange = e => A.sessizde(e.target.checked);
+  $('h-sessiz').onchange = e => { A.sessizde(e.target.checked); $('sessiz-oner').hidden = e.target.checked; };
+  $('sessiz-oner-ac').onclick = () => { $('h-sessiz').checked = true; $('h-sessiz').onchange({ target: $('h-sessiz') }); };
+  window.ufukSessizOlmadi = () => { $('h-sessiz').checked = false; bildirimDurumu(); ileti(T('Ezanın sessizde okunması için telefonun Ayarlar bölümünden Ufuk’un alarm kurmasına izin ver.', 'To hear the adhan on silent, allow Ufuk to set alarms in the Settings app.'), 7000); };
   window.ufukGit = (s, e, dene) => { document.querySelectorAll('dialog[open]').forEach(d => d.close()); if (SEKMELER.includes(s)) git(s); daha.bekleyenler().then(() => { vakitYaz(); if (dene) ezanKutu('ogle', T('Deneme ezanı', 'Test adhan'), true); else if (e) ezanBak(true); }); };
   telefonBak(); widgetaVer();
   $('izin-metin').textContent = T('Öğle, ikindi, akşam ve yatsı girince ezan okunur, vakit çıkmadan 30 dakika önce bildirim gelir. Sabah ezanı kapalıdır, Hatırlatıcılar’dan açabilirsin.', 'The adhan plays for Dhuhr, Asr, Maghrib and Isha, and you are notified 30 minutes before a prayer time ends. Fajr is off, you can turn it on in Reminders.');
   $('yedek-aciklama').textContent = T('Namaz takibin, kaza borcun, zikirlerin, sünnet yaprakların ve Kur’an’da kaldığın yer yalnızca bu telefonda durur. Telefon değiştirmeden ya da uygulamayı silmeden önce yedek al.', 'Your prayer log, missed prayers, dhikr, sunnah leaves and place in the Quran stay on this phone only. Take a backup before you change phones or delete the app.');
   // Android widget'ı tek dokunuşla ekletir, iPhone'da yolu anlatılır.
-  $('ac-widget').hidden = !IOS && !A.widgetVar();
+  $('ac-widget').hidden = !IOS && !A.widgetVar(); if (IOS) $('ac-widget').lastElementChild.textContent = T('Widget ve canlı sayaç', 'Widget and live countdown');
   if (IOS) {
     $('h-canli').checked = A.canli();
     $('h-canli').onchange = e => A.canli(e.target.checked);

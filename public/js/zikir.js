@@ -49,10 +49,10 @@ export function zikirKur({ oku, yaz, ileti, sakin }) {
   function tik(buyuk) {
     navigator.vibrate?.(buyuk ? [40, 60, 90] : 12);
     if (!d.ses) return;
-    tonAc(); tonHazirla('can');
+    tonAc(); tonHazirla('imame');
     // Her tane biraz farklı duyulur, aynı sesin tekrarı kulağı yorar.
-    cal('tane', { perde: .94 + Math.random() * .12, guc: .8 + Math.random() * .2 });
-    if (buyuk) { cal('can', { guc: .8, bekle: .05 }); if (durum().bitti) cal('can', { guc: .7, perde: 1.5, bekle: .5 }); }
+    cal('tane', { perde: .93 + Math.random() * .14, guc: .75 + Math.random() * .25 });
+    if (buyuk) { cal('imame', { bekle: .12 }); if (durum().bitti) cal('imame', { perde: .86, bekle: .62, guc: .9 }); }
   }
   function cek() {
     const t = takim(), top = toplam(t);
