@@ -3,3 +3,5 @@ build/
 local.properties
 *.jks
 *.keystore
+# Deneme paketinin imzası gizli değildir, mağaza anahtarı buraya girmez
+!deneme/deneme.jks

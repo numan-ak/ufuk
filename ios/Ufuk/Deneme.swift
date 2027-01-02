@@ -24,7 +24,9 @@ enum Deneme {
         // Her adımda yazılır: deneme yarıda kalırsa nerede kaldığı görülür.
         func yazdir() { try? JSONSerialization.data(withJSONObject: l, options: [.prettyPrinted, .withoutEscapingSlashes]).write(to: klasor.appendingPathComponent("sonuc.json")) }
         func bak(_ ad: String, _ iyi: Bool, _ ek: String = "") { l.append(["ad": ad, "iyi": iyi ? "evet" : "hayır", "ek": String(ek.prefix(400))]); yazdir() }
+        bak("deneme başladı", true)
         await hazirBekle(w)
+        bak("sayfa bekleme bitti", true, w.url?.absoluteString ?? "")
         try? await Task.sleep(for: .seconds(2))
         let ac = await js(w, "return [!!window.ufukHazir, document.querySelectorAll('#vakitler li').length, document.documentElement.hasAttribute('data-ios'), location.href, navigator.language].join(' ')")
         bak("sayfa açıldı", ac.hasPrefix("true 6 true"), ac)

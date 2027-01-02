@@ -99,7 +99,9 @@ final class UfukUITest: XCTestCase {
     }
 
     func test8Icerden() {
+        _ = ac(); sleep(30); resim("12-isinma") // simülatör yeni açıldı, ilk açılış ağırdır
         let a = ac("", ["UFUK_DENEME": "1"])
-        XCTAssertTrue(a.staticTexts["deneme bitti"].waitForExistence(timeout: 120), "iç deneme bitmedi")
+        let bitti = a.staticTexts["deneme bitti"].waitForExistence(timeout: 180); resim("12-ic-deneme")
+        XCTAssertTrue(bitti, "iç deneme bitmedi")
     }
 }

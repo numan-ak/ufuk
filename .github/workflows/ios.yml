@@ -55,20 +55,22 @@ jobs:
           # Alarm denemesi simülatörün ana ekranını çökertebiliyor: iç deneme yeniden başlatılan simülatörde koşar.
           xcrun simctl shutdown "$ID" || true; xcrun simctl boot "$ID"; xcrun simctl bootstatus "$ID" -b > /dev/null
           xcrun simctl location "$ID" set 40.7569,30.3783
-          xcodebuild test-without-building -project ios/Ufuk.xcodeproj -scheme Ufuk -destination "id=$ID" -derivedDataPath ios/build -parallel-testing-enabled NO -only-testing:UfukUITest/UfukUITest/test8Icerden 2>&1 | tee -a tam3.txt | grep -v "    export" | grep -E "error|Test Case|TEST" | tee -a teslim/deneme.txt || K=1
+          xcodebuild test-without-building -project ios/Ufuk.xcodeproj -scheme Ufuk -destination "id=$ID" -derivedDataPath ios/build -parallel-testing-enabled NO -resultBundlePath sonuc2.xcresult -only-testing:UfukUITest/UfukUITest/test8Icerden 2>&1 | tee -a tam3.txt | grep -v "    export" | grep -E "error|Test Case|TEST" | tee -a teslim/deneme.txt || K=1
           exit ${K:-0}
       - name: Collect
         if: always()
         run: |
           D=$(xcrun simctl get_app_container "$ID" com.numanak.ufuk.deneme data) && cp "$D"/Documents/* teslim/ || true
           xcrun xcresulttool export attachments --path sonuc.xcresult --output-path ekler || true
+          xcrun xcresulttool export attachments --path sonuc2.xcresult --output-path ekler2 || true
           python3 - <<'P'
           import json, os, re, shutil
-          if os.path.exists('ekler/manifest.json'):
-              for t in json.load(open('ekler/manifest.json')):
+          for k in ('ekler', 'ekler2'):
+              if not os.path.exists(k + '/manifest.json'): continue
+              for t in json.load(open(k + '/manifest.json')):
                   for a in t['attachments']:
                       ad = re.sub(r'_\d+_[0-9A-F-]{36}', '', a['suggestedHumanReadableName'])
-                      if re.match(r'\d+-', ad): shutil.copy('ekler/' + a['exportedFileName'], 'teslim/' + ad)
+                      if re.match(r'\d+-', ad): shutil.copy(k + '/' + a['exportedFileName'], 'teslim/' + ad)
           P
           tail -c 60000 tam.txt > teslim/tam.txt || true
           tail -c 60000 tam3.txt > teslim/tam-deneme.txt || true

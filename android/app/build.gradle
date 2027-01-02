@@ -15,6 +15,9 @@ android {
         versionCode b * 10000 + o * 100 + k
         versionName surum
     }
+    // Yalnızca deneme paketi: hep aynı imza, böylece yenisi eskisinin üstüne kurulur. Mağaza paketi buradan imzalanmaz.
+    signingConfigs { deneme { storeFile file('../deneme/deneme.jks'); storePassword 'android'; keyAlias 'deneme'; keyPassword 'android' } }
+    buildTypes { debug { signingConfig signingConfigs.deneme } }
     buildFeatures { buildConfig true }
     compileOptions { sourceCompatibility JavaVersion.VERSION_17; targetCompatibility JavaVersion.VERSION_17 }
     androidResources { noCompress 'mp3' }
