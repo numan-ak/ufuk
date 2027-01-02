@@ -621,7 +621,7 @@ html[data-aydin]{color-scheme:light}
 /* Kartlar: menü, Kur'an listesi ve pencereler aynı kutu dilini konuşur */
 .kart,.satirlar,#sureler:not(:empty),#ayet:not(:empty),.dini:not(:empty),.cuma,#cami-liste:not(:empty),#hafta{background:var(--yumusak);border-radius:20px}
 .izgara button{justify-items:start;align-content:space-between;text-align:left;min-height:104px;padding:13px 12px 12px}
-.izgara .ik{width:36px;height:36px;padding:7px;border-radius:11px;background:color-mix(in srgb,var(--amber) 17%,transparent)}
+.izgara .ik{width:36px;height:36px;padding:7px;border-radius:11px;background:var(--yumusak);background:color-mix(in srgb,var(--amber) 17%,transparent)}
 .izgara b{font-size:15px;align-self:end}
 .izgara button:has(span:not(:empty):not([hidden])) b{margin-bottom:-2px}
 #daha .kart{margin-top:14px;padding:0 14px}
@@ -634,9 +634,9 @@ html[data-aydin]{color-scheme:light}
 #sureler li:last-child button{border-bottom:0}
 #sureler button{grid-template-columns:42px 1fr auto;min-height:66px}
 /* Sure numarası, mushaftaki gibi sekiz köşeli yıldızda */
-#sureler button>i:not(:empty){width:34px;height:34px;display:grid;place-items:center;font-size:13px;font-weight:600;color:var(--amber);background:color-mix(in srgb,var(--amber) 17%,transparent);clip-path:polygon(50% 0,62% 14.6%,85.4% 14.6%,85.4% 38%,100% 50%,85.4% 62%,85.4% 85.4%,62% 85.4%,50% 100%,38% 85.4%,14.6% 85.4%,14.6% 62%,0 50%,14.6% 38%,14.6% 14.6%,38% 14.6%)}
+#sureler button>i:not(:empty){width:34px;height:34px;display:grid;place-items:center;font-size:13px;font-weight:600;color:var(--amber);background:var(--yumusak);background:color-mix(in srgb,var(--amber) 17%,transparent);clip-path:polygon(50% 0,62% 14.6%,85.4% 14.6%,85.4% 38%,100% 50%,85.4% 62%,85.4% 85.4%,62% 85.4%,50% 100%,38% 85.4%,14.6% 85.4%,14.6% 62%,0 50%,14.6% 38%,14.6% 14.6%,38% 14.6%)}
 .dini:not(:empty){padding:0 14px}.dini li{padding:12px 0;align-items:center}.dini li:first-child{border-top:0}
-.dini li>span:last-child:not(:first-child){flex:none;padding:5px 12px;border-radius:14px;background:color-mix(in srgb,var(--amber) 17%,transparent);color:var(--amber);font-weight:600;font-size:15px}
+.dini li>span:last-child:not(:first-child){flex:none;padding:5px 12px;border-radius:14px;background:var(--yumusak);background:color-mix(in srgb,var(--amber) 17%,transparent);color:var(--amber);font-weight:600;font-size:15px}
 #dini-sonra summary{border-top:0}
 #d-takvim .tablo,#d-ramazan .tablo{margin:10px 0 0;padding:4px 12px;background:var(--yumusak);border-radius:20px}
 #d-takvim thead+tbody tr:first-child td,#d-ramazan tbody tr:first-child td{border-top-color:var(--cizgi)}

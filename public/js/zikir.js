@@ -173,7 +173,7 @@ export function zikirKur({ oku, yaz, ileti, sakin }) {
     const ip = c.createLinearGradient(0, 40, 0, 92); ip.addColorStop(0, '#e9cf9d'); ip.addColorStop(1, '#a07b45'); c.strokeStyle = ip; c.lineWidth = 1.15; c.lineCap = 'round';
     const sal = Math.sin(konum * .9) * Math.min(1, Math.abs(hiz) * 6) * 5;
     for (let i = -6; i <= 6; i++) { c.beginPath(); c.moveTo(i * .5, 44); c.quadraticCurveTo(i * 1.15 + sal * .3, 62, i * 1.25 + sal, 88 - Math.abs(i) * .7); c.stroke(); }
-    c.fillStyle = '#f0d9a8'; c.beginPath(); c.roundRect(-4.5, 40, 9, 6, 2.5); c.fill();
+    c.fillStyle = '#f0d9a8'; c.beginPath(); c.rect(-4.5, 40, 9, 6); c.fill();
     // imame: boğumlu, uzun gövde
     c.fillStyle = g; c.beginPath(); c.moveTo(-4, -6); c.bezierCurveTo(-9, 2, -8, 16, -4, 30); c.lineTo(4, 30); c.bezierCurveTo(8, 16, 9, 2, 4, -6); c.closePath(); c.fill();
     c.beginPath(); c.ellipse(0, -7, 6.5, 2.6, 0, 0, 7); c.fill(); c.beginPath(); c.ellipse(0, 31, 6, 2.4, 0, 0, 7); c.fill();

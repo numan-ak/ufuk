@@ -48,8 +48,12 @@ struct VakitEkrani: View {
     private func icerik(_ v: Vakitler, _ s: Vakitler.Vakit, _ simdi: Date) -> some View {
         let an = bakis ?? simdi, id = v.suanki(an)?.id ?? "yatsi"
         return GeometryReader { g in
+            // Ufuk çizgisi kartın hemen üstünde durur: cami ve deniz görünür kalır.
+            let tam = g.size.height + g.safeAreaInsets.top + g.safeAreaInsets.bottom
+            let kart: CGFloat = 272 + (veri.d?.kildimVar == true ? 62 : 0) + (veri.d?.notKalin.isEmpty == false ? 46 : 0) + 8
+            let ufuk: CGFloat = min(0.62, max(0.34, (tam - g.safeAreaInsets.bottom - kart + 6) / tam))
             ZStack {
-                Gok(id: id, yol: v.yol(an), alan: 0.08...0.92, tepe: 0.5, olcek: 1.9, ufuk: 0.56, cami: min(250, g.size.width * 0.6))
+                Gok(id: id, yol: v.yol(an), alan: 0.08...0.92, tepe: 0.42, olcek: 1.9, ufuk: ufuk, cami: min(250, g.size.width * 0.6))
                     .animation(sakin ? nil : .easeInOut(duration: 0.7), value: id)
                     .ignoresSafeArea()
                     .contentShape(Rectangle())
