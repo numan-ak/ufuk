@@ -1,11 +1,8 @@
-<!-- Uygulamadaki ufuk: vaktin gökyüzü, altında deniz -->
+<!-- Zemini Manzara.java çizer, buradaki resim yalnızca widget seçicideki örnekte görünür -->
 <FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:id="@android:id/background"
     android:layout_width="match_parent"
     android:layout_height="match_parent">
-    <ImageView android:layout_width="match_parent" android:layout_height="match_parent" android:contentDescription="@null" android:scaleType="fitXY" android:src="@drawable/deniz" android:tint="#070b1f" />
-    <LinearLayout android:layout_width="match_parent" android:layout_height="match_parent" android:orientation="vertical" android:weightSum="100">
-        <ImageView android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="66" android:alpha="1" android:contentDescription="@null" android:scaleType="fitXY" android:src="@drawable/gok_yatsi" />
-    </LinearLayout>
+    <ImageView android:id="@+id/gok" android:layout_width="match_parent" android:layout_height="match_parent" android:contentDescription="@null" android:scaleType="fitXY" android:src="@drawable/zemin_kucuk" />
     <TextView android:id="@+id/ac" style="@style/WidgetYazi" android:layout_width="match_parent" android:layout_height="match_parent" android:autoSizeMaxTextSize="18sp" android:gravity="center" android:maxLines="4" android:paddingHorizontal="14dp" android:paddingVertical="6dp" android:text="@string/widget_ac" />
 </FrameLayout>

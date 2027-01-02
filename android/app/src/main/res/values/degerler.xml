@@ -21,8 +21,6 @@
     <string name="widget_serit_ne">The next prayer and the time left in one row</string>
     <string name="widget_ac">Open Ufuk to see prayer times</string>
     <string name="widget_oku">Next is %1$s at %2$s. %3$s.</string>
-    <string name="widget_ornek_kalan">Time to Asr</string>
-    <string name="widget_ornek_vakit">Asr 16:29</string>
     <string name="widget_ornek_yer">Istanbul</string>
     <string name="widget_ornek_0">Fajr</string>
     <string name="widget_ornek_1">Sunrise</string>

@@ -18,17 +18,24 @@
         <!-- Yalnızca widget seçicideki örnekte görünür -->
         <item name="android:format">1:24:36</item>
     </style>
-    <style name="WidgetAd" parent="WidgetYazi">
-        <item name="android:layout_width">0dp</item>
-        <item name="android:layout_height">match_parent</item>
-        <item name="android:layout_weight">1.15</item>
-        <item name="android:gravity">start|center_vertical</item>
-        <item name="android:fontFamily">sans-serif</item>
-        <item name="android:autoSizeMaxTextSize">16sp</item>
-    </style>
-    <style name="WidgetSaat" parent="WidgetAd">
-        <item name="android:layout_weight">1</item>
-        <item name="android:gravity">end|center_vertical</item>
+    <style name="WidgetBuyuk" parent="WidgetYazi">
         <item name="android:fontFeatureSettings">tnum</item>
+    </style>
+    <!-- Alt sıradaki altı vakit: ad üstte, saat altta -->
+    <style name="WidgetAd" parent="WidgetYazi">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">0dp</item>
+        <item name="android:layout_weight">44</item>
+        <item name="android:gravity">center</item>
+        <item name="android:fontFamily">sans-serif</item>
+        <item name="android:autoSizeMaxTextSize">13sp</item>
+    </style>
+    <style name="WidgetSaat" parent="WidgetYazi">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">0dp</item>
+        <item name="android:layout_weight">56</item>
+        <item name="android:gravity">center</item>
+        <item name="android:fontFeatureSettings">tnum</item>
+        <item name="android:autoSizeMaxTextSize">17sp</item>
     </style>
 </resources>

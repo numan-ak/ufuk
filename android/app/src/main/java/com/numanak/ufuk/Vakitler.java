@@ -55,6 +55,17 @@ final class Vakitler {
         return liste.subList(bas, Math.min(bas + 6, liste.size()));
     }
 
+    /** Gündüz güneşin, gece ayın ufuktan ufuğa aldığı yol (0..1), bilinmiyorsa -1 */
+    float yol(long an) {
+        Vakit once = null;
+        for (Vakit v : liste) {
+            if (!v.id.equals("gunes") && !v.id.equals("aksam")) continue;
+            if (v.an > an) return once == null ? -1 : (an - once.an) / (float) (v.an - once.an);
+            once = v;
+        }
+        return -1;
+    }
+
     /** Telefonun değil, yerin saatiyle */
     String saat(Vakit v) { return SAAT.format(Instant.ofEpochMilli(v.an).atZone(tz)); }
 }

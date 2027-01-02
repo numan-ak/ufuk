@@ -20,8 +20,6 @@
     <string name="widget_serit_ne">Sıradaki vakit ve kalan süre, tek satırda</string>
     <string name="widget_ac">Vakitler için Ufuk’u aç</string>
     <string name="widget_oku">Sıradaki vakit %1$s, saat %2$s. %3$s.</string>
-    <string name="widget_ornek_kalan">İkindiye kalan</string>
-    <string name="widget_ornek_vakit">İkindi 16:29</string>
     <string name="widget_ornek_yer">İstanbul</string>
     <string name="widget_ornek_0">İmsak</string>
     <string name="widget_ornek_1">Güneş</string>

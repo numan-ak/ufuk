@@ -1,4 +1,0 @@
-<shape xmlns:android="http://schemas.android.com/apk/res/android">
-    <gradient android:angle="270" android:startColor="#1d5a94" android:centerColor="#4f90bd" android:endColor="#a9d0e0" />
-    <corners android:topLeftRadius="@dimen/widget_kose" android:topRightRadius="@dimen/widget_kose" />
-</shape>

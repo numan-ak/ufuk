@@ -1,6 +1,7 @@
 // Gökyüzü: renkler güneşin o anki gerçek yüksekliğinden hesaplanır.
 import { T } from './dil.js';
 import { TEMA } from './temalar.js';
+import { SILUET } from './durum.js';
 import { gunes, ayEvresi, gunBasi, GUN } from './vakit.js';
 
 // yükseklik, gök üstü, gök ortası, ufuk, deniz üstü, deniz altı
@@ -68,7 +69,7 @@ export function sahneKur(tuval, { sakin: sakinIstek }) {
   const c = tuval.getContext('2d');
   let W = 0, H = 0, d = 1;
   const s = { yer: null, an: Date.now(), simdi: Date.now(), tema: 'gok', mahya: null, vakitler: [], ufuk: 0, ufukHedef: 0, egri: 1, egriHedef: 1, gokUst: 0, denizAlt: 0, secili: null, isik: 0, isikHedef: 0, koyu: 0, koyuHedef: 0 };
-  let temel = '';
+  let temel = '', camiYol = null;
 
   function boyut() {
     d = Math.min(2, devicePixelRatio || 1);
@@ -164,6 +165,11 @@ export function sahneKur(tuval, { sakin: sakinIstek }) {
       h.addColorStop(0, 'rgba(255,240,205,.5)'); h.addColorStop(.25, 'rgba(255,226,170,.2)'); h.addColorStop(1, 'rgba(255,220,160,0)');
       c.fillStyle = h; c.fillRect(gx - 90, gy - 90, 180, 180);
       c.globalAlpha = 1;
+    }
+    // Ufukta cami: güneşin doğduğu ve battığı yerin arasında, temanın renginde
+    if (s.egri > .02 && v.length) {
+      const a = xOf(v[1].an), b = xOf(v[4].an), cw = Math.min(300, (b - a) * .62, (u - s.gokUst) * .9), k = cw / 600;
+      if (cw > 90) { c.save(); c.globalAlpha = s.egri; c.translate((a + b) / 2 - cw / 2, u - 150 * k + .5); c.scale(k, k); c.fillStyle = sabit?.cami || css(dUst); c.fill(camiYol ||= new Path2D(SILUET)); c.restore(); }
     }
     const cizgi = (alttan) => {
       c.beginPath();

@@ -1,51 +1,46 @@
-<!-- Uygulamadaki ufuk: vaktin gökyüzü, altında deniz -->
+<!-- Zemini Manzara.java çizer, buradaki resim yalnızca widget seçicideki örnekte görünür -->
 <FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:id="@android:id/background"
     android:layout_width="match_parent"
     android:layout_height="match_parent">
-    <ImageView android:id="@+id/deniz" android:layout_width="match_parent" android:layout_height="match_parent" android:contentDescription="@null" android:scaleType="fitXY" android:src="@drawable/deniz" android:tint="#11426a" />
-    <LinearLayout android:layout_width="match_parent" android:layout_height="match_parent" android:orientation="vertical" android:weightSum="100">
-        <ImageView android:id="@+id/gok" android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="66" android:alpha="0.85" android:contentDescription="@null" android:scaleType="fitXY" android:src="@drawable/gok_ogle" />
-    </LinearLayout>
-    <LinearLayout android:layout_width="match_parent" android:layout_height="match_parent">
-        <LinearLayout android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:orientation="vertical">
-            <LinearLayout android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="66" android:orientation="vertical" android:paddingHorizontal="14dp" android:paddingTop="12dp" android:paddingBottom="2dp">
-                <TextView android:id="@+id/kalan" style="@style/WidgetYazi" android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="37" android:autoSizeMaxTextSize="20sp" android:gravity="start|center_vertical" android:text="@string/widget_ornek_kalan" />
-                <Chronometer android:id="@+id/sayac" style="@style/WidgetSayac" android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="63" android:autoSizeMaxTextSize="48sp" android:gravity="start|center_vertical" />
+    <ImageView android:id="@+id/gok" android:layout_width="match_parent" android:layout_height="match_parent" android:contentDescription="@null" android:scaleType="fitXY" android:src="@drawable/zemin_genis" />
+    <LinearLayout android:layout_width="match_parent" android:layout_height="match_parent" android:orientation="vertical">
+        <LinearLayout android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="63" android:paddingHorizontal="16dp" android:paddingTop="11dp" android:paddingBottom="3dp">
+            <LinearLayout android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="58" android:orientation="vertical">
+                <TextView android:id="@+id/vakit" style="@style/WidgetYazi" android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="23" android:autoSizeMaxTextSize="18sp" android:gravity="start|center_vertical" android:textColor="#ffd58f" android:text="@string/widget_ornek_3" />
+                <TextView android:id="@+id/saat" style="@style/WidgetBuyuk" android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="50" android:autoSizeMaxTextSize="44sp" android:gravity="start|center_vertical" android:text="16:29" />
+                <Chronometer android:id="@+id/sayac" style="@style/WidgetSayac" android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="27" android:autoSizeMaxTextSize="20sp" android:gravity="start|center_vertical"  />
             </LinearLayout>
-            <LinearLayout android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="34" android:orientation="vertical" android:paddingHorizontal="14dp" android:paddingTop="7dp" android:paddingBottom="9dp">
-                <TextView android:id="@+id/vakit" style="@style/WidgetYazi" android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="56" android:autoSizeMaxTextSize="22sp" android:gravity="start|center_vertical" android:textColor="#ffd58f" android:text="@string/widget_ornek_vakit" />
-                <TextView android:id="@+id/yer" style="@style/WidgetYazi" android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="44" android:autoSizeMaxTextSize="16sp" android:gravity="start|center_vertical" android:fontFamily="sans-serif" android:text="@string/widget_ornek_yer" />
+            <LinearLayout android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="42" android:orientation="vertical">
+                <TextView android:id="@+id/yer" style="@style/WidgetYazi" android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="23" android:autoSizeMaxTextSize="15sp" android:gravity="end|center_vertical" android:fontFamily="sans-serif" android:text="@string/widget_ornek_yer" />
+                <FrameLayout android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="77" />
             </LinearLayout>
         </LinearLayout>
-        <FrameLayout android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1">
-            <ImageView android:id="@+id/pano" android:layout_width="match_parent" android:layout_height="match_parent" android:alpha="0.85" android:contentDescription="@null" android:scaleType="fitXY" android:src="@drawable/pano" android:tint="#11426a" />
-            <LinearLayout android:layout_width="match_parent" android:layout_height="match_parent" android:orientation="vertical" android:paddingHorizontal="14dp" android:paddingVertical="12dp">
-                <LinearLayout android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1">
-                    <TextView android:id="@+id/ad0" style="@style/WidgetAd" android:textColor="#b8ffffff" android:text="@string/widget_ornek_0" />
-                    <TextView android:id="@+id/saat0" style="@style/WidgetSaat" android:textColor="#b8ffffff" android:text="05:42" />
-                </LinearLayout>
-                <LinearLayout android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1">
-                    <TextView android:id="@+id/ad1" style="@style/WidgetAd" android:textColor="#b8ffffff" android:text="@string/widget_ornek_1" />
-                    <TextView android:id="@+id/saat1" style="@style/WidgetSaat" android:textColor="#b8ffffff" android:text="07:08" />
-                </LinearLayout>
-                <LinearLayout android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1">
-                    <TextView android:id="@+id/ad2" style="@style/WidgetAd" android:textColor="#b8ffffff" android:text="@string/widget_ornek_2" />
-                    <TextView android:id="@+id/saat2" style="@style/WidgetSaat" android:textColor="#b8ffffff" android:text="13:05" />
-                </LinearLayout>
-                <LinearLayout android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1">
-                    <TextView android:id="@+id/ad3" style="@style/WidgetAd" android:textColor="#ffd58f" android:text="@string/widget_ornek_3" />
-                    <TextView android:id="@+id/saat3" style="@style/WidgetSaat" android:textColor="#ffd58f" android:text="16:29" />
-                </LinearLayout>
-                <LinearLayout android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1">
-                    <TextView android:id="@+id/ad4" style="@style/WidgetAd" android:text="@string/widget_ornek_4" />
-                    <TextView android:id="@+id/saat4" style="@style/WidgetSaat" android:text="18:52" />
-                </LinearLayout>
-                <LinearLayout android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1">
-                    <TextView android:id="@+id/ad5" style="@style/WidgetAd" android:text="@string/widget_ornek_5" />
-                    <TextView android:id="@+id/saat5" style="@style/WidgetSaat" android:text="20:12" />
-                </LinearLayout>
+        <LinearLayout android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="37" android:paddingHorizontal="8dp" android:paddingTop="7dp" android:paddingBottom="9dp">
+            <LinearLayout android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:orientation="vertical">
+                <TextView android:id="@+id/ad0" style="@style/WidgetAd" android:textColor="#a8ffffff" android:text="@string/widget_ornek_0" />
+                <TextView android:id="@+id/saat0" style="@style/WidgetSaat" android:textColor="#a8ffffff" android:text="05:42" />
             </LinearLayout>
-        </FrameLayout>
+            <LinearLayout android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:orientation="vertical">
+                <TextView android:id="@+id/ad1" style="@style/WidgetAd" android:textColor="#a8ffffff" android:text="@string/widget_ornek_1" />
+                <TextView android:id="@+id/saat1" style="@style/WidgetSaat" android:textColor="#a8ffffff" android:text="07:08" />
+            </LinearLayout>
+            <LinearLayout android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:orientation="vertical">
+                <TextView android:id="@+id/ad2" style="@style/WidgetAd" android:textColor="#a8ffffff" android:text="@string/widget_ornek_2" />
+                <TextView android:id="@+id/saat2" style="@style/WidgetSaat" android:textColor="#a8ffffff" android:text="13:05" />
+            </LinearLayout>
+            <LinearLayout android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:orientation="vertical">
+                <TextView android:id="@+id/ad3" style="@style/WidgetAd" android:textColor="#ffd58f" android:text="@string/widget_ornek_3" />
+                <TextView android:id="@+id/saat3" style="@style/WidgetSaat" android:textColor="#ffd58f" android:text="16:29" />
+            </LinearLayout>
+            <LinearLayout android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:orientation="vertical">
+                <TextView android:id="@+id/ad4" style="@style/WidgetAd" android:textColor="#fff" android:text="@string/widget_ornek_4" />
+                <TextView android:id="@+id/saat4" style="@style/WidgetSaat" android:textColor="#fff" android:text="18:52" />
+            </LinearLayout>
+            <LinearLayout android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:orientation="vertical">
+                <TextView android:id="@+id/ad5" style="@style/WidgetAd" android:textColor="#fff" android:text="@string/widget_ornek_5" />
+                <TextView android:id="@+id/saat5" style="@style/WidgetSaat" android:textColor="#fff" android:text="20:12" />
+            </LinearLayout>
+        </LinearLayout>
     </LinearLayout>
 </FrameLayout>

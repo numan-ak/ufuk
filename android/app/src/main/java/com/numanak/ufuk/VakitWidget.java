@@ -9,6 +9,7 @@ import android.content.Context;
 import android.content.Intent;
 import android.content.res.Configuration;
 import android.graphics.Typeface;
+import android.os.Bundle;
 import android.os.SystemClock;
 import android.os.UserManager;
 import android.text.SpannableString;
@@ -36,9 +37,7 @@ abstract class VakitWidget extends AppWidgetProvider {
     private static final String YENILE = "com.numanak.ufuk.WIDGET";
     private static final Class<?>[] TURLER = {WidgetKucuk.class, WidgetGenis.class, WidgetSerit.class};
     private static final int[] DUZEN = {R.layout.widget_kucuk, R.layout.widget_genis, R.layout.widget_serit};
-    // Sıra Vakitler.ADLAR ile aynı
-    private static final int[] GOK = {R.drawable.gok_imsak, R.drawable.gok_gunes, R.drawable.gok_ogle, R.drawable.gok_ikindi, R.drawable.gok_aksam, R.drawable.gok_yatsi};
-    private static final int[] DENIZ = {0xFF0C1230, 0xFF1C4670, 0xFF11426A, 0xFF173E66, 0xFF141A3E, 0xFF070B1F};
+    private static final Manzara.Tur[] ZEMIN = {Manzara.Tur.KUCUK, Manzara.Tur.GENIS, Manzara.Tur.SERIT};
     private static final int[] AD = {R.id.ad0, R.id.ad1, R.id.ad2, R.id.ad3, R.id.ad4, R.id.ad5}, SAAT = {R.id.saat0, R.id.saat1, R.id.saat2, R.id.saat3, R.id.saat4, R.id.saat5};
     private static final int BEYAZ = 0xFFFFFFFF, GECMIS = 0xB8FFFFFF, SIRADAKI = 0xFFFFD58F;
     private static final ExecutorService SIRA = Executors.newSingleThreadExecutor();
@@ -84,7 +83,7 @@ abstract class VakitWidget extends AppWidgetProvider {
             int[] no = y.getAppWidgetIds(new ComponentName(c, TURLER[t]));
             if (no.length == 0) continue;
             var = true;
-            y.updateAppWidget(no, i < 0 ? bos(c, v) : dolu(c, v, i, DUZEN[t]));
+            for (int n : no) y.updateAppWidget(n, zemin(c, i < 0 ? bos(c, v) : dolu(c, v, i, DUZEN[t]), y.getAppWidgetOptions(n), ZEMIN[t], v, i));
         }
         alarm(c, var && i >= 0 ? v.liste.get(i).an : 0);
     }
@@ -103,17 +102,24 @@ abstract class VakitWidget extends AppWidgetProvider {
         a.setWindow(AlarmManager.RTC_WAKEUP, an, 10 * 60_000L, p);
     }
 
+    /** Gökyüzü widget'ın gerçek boyunda çizilir. Resim belleği sınırlı olduğundan bir dp en çok iki piksel. */
+    private static RemoteViews zemin(Context c, RemoteViews g, Bundle o, Manzara.Tur t, Vakitler v, int i) {
+        int en = o.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_WIDTH), boy = o.getInt(AppWidgetManager.OPTION_APPWIDGET_MAX_HEIGHT);
+        if (en <= 0) en = t == Manzara.Tur.KUCUK ? 160 : 338;
+        if (boy <= 0) boy = t == Manzara.Tur.SERIT ? 72 : 160;
+        float d = c.getResources().getDisplayMetrics().density;
+        int vakit = i > 0 ? Vakitler.ADLAR.indexOf(v.liste.get(i - 1).id) : 5;
+        g.setImageViewBitmap(R.id.gok, Manzara.ciz(t, vakit, i < 0 ? -1 : v.yol(System.currentTimeMillis()), Math.min(en, 480), Math.min(boy, 480), Math.min(2, d), c.getResources().getDimension(R.dimen.widget_kose) / d));
+        return g;
+    }
+
     private static RemoteViews dolu(Context c, Vakitler v, int i, int duzen) {
         Vakitler.Vakit s = v.liste.get(i);
-        int gok = i > 0 ? Vakitler.ADLAR.indexOf(v.liste.get(i - 1).id) : 5;
         RemoteViews g = kok(c, duzen);
-        g.setImageViewResource(R.id.gok, GOK[gok]);
-        g.setInt(R.id.deniz, "setColorFilter", DENIZ[gok]);
-        if (duzen != R.layout.widget_kucuk) g.setInt(R.id.pano, "setColorFilter", DENIZ[gok]);
-        g.setTextViewText(R.id.kalan, s.kalan);
+        g.setTextViewText(R.id.vakit, s.ad);
+        g.setTextViewText(R.id.saat, v.saat(s));
         g.setChronometerCountDown(R.id.sayac, true);
         g.setChronometer(R.id.sayac, SystemClock.elapsedRealtime() + s.an - System.currentTimeMillis(), null, true);
-        g.setTextViewText(R.id.vakit, s.ad + " " + v.saat(s));
         g.setTextViewText(R.id.yer, v.yer);
         StringBuilder oku = new StringBuilder(dilli(c, v.dil).getString(R.string.widget_oku, s.ad, v.saat(s), v.yer));
         if (duzen == R.layout.widget_genis) {

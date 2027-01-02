@@ -26,7 +26,7 @@ function kandilCiz(c, x, y, b, yanik) {
   c.fill(g); c.strokeStyle = yanik ? '#ffdf9e' : 'rgba(226,178,104,.62)'; c.stroke(g); c.restore();
 }
 const kandil = {
-  renk: ['100d0a', '18130e', '241b12', '1d1610', '0d0b09'].map(rgb), cizgi: '240,214,170', vurgu: '#f0b45c', etiket: 12,
+  renk: ['100d0a', '18130e', '241b12', '1d1610', '0d0b09'].map(rgb), cizgi: '240,214,170', vurgu: '#f0b45c', cami: '#0b0806', etiket: 12,
   arka(c, e) {
     // Işık nereye gelirse kafes orada belirir.
     const x = e.W / 2 + (e.gx - e.W / 2) * e.egri, y = Math.min(e.gy + 34, e.u) * e.egri + e.u * .12 * (1 - e.egri), R = Math.max(230, Math.min(e.W, 900) * .62), a = e.dogdu ? .34 : .2;
@@ -63,7 +63,7 @@ function damla(c, x, y, r, renkler) {
   });
 }
 const ebru = {
-  acik: true, renk: ['fdf6f3', 'fbefeb', 'f8e4de', 'f8e9e4', 'fcf4f1'].map(rgb), cizgi: '61,23,48', vurgu: '#a31c46', etiket: 14, levha: 'rgba(253,246,243,.92)',
+  acik: true, renk: ['fdf6f3', 'fbefeb', 'f8e4de', 'f8e9e4', 'fcf4f1'].map(rgb), cizgi: '61,23,48', vurgu: '#a31c46', cami: '#5a1f40', etiket: 14, levha: 'rgba(253,246,243,.92)',
   arka(c, e) { ebruAl(e.yenile); },
   yol(c, e, p) {
     // Fırça: ufukta ince başlar, tepede kalınlaşır, biterken kurur.
@@ -109,7 +109,7 @@ function bordur(d) {
   return bordurler[d] = t;
 }
 const cini = {
-  acik: true, renk: ['f7fafb', 'f9fbfb', 'f4f9f9', 'e4f2f1', 'f6fafa'].map(rgb), cizgi: '23,53,126', vurgu: '#b0291b', etiket: 42,
+  acik: true, renk: ['f7fafb', 'f9fbfb', 'f4f9f9', 'e4f2f1', 'f6fafa'].map(rgb), cizgi: '23,53,126', vurgu: '#b0291b', cami: '#17357e', etiket: 42,
   arka(c, e) {
     // Sırlı karoların ince derzleri
     const B = 64, x0 = (e.W % B) / 2; c.strokeStyle = 'rgba(23,53,126,.055)'; c.lineWidth = 1; c.beginPath();

@@ -1,5 +1,0 @@
-<!-- Yazılar aydınlık göğün üstünde de okunsun diye sağ yarıya deniz renginde zemin -->
-<shape xmlns:android="http://schemas.android.com/apk/res/android">
-    <solid android:color="#fff" />
-    <corners android:bottomRightRadius="@dimen/widget_kose" android:topRightRadius="@dimen/widget_kose" />
-</shape>

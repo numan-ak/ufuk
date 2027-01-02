@@ -60,7 +60,7 @@ function gunuKur() {
   $('tarih-miladi').textContent = new Intl.DateTimeFormat(YEREL, { timeZone: yer.tz, day: 'numeric', month: 'long', weekday: 'long' }).format(s);
   $('tarih').setAttribute('aria-label', `${$('tarih-miladi').textContent}, ${$('tarih-hicri').textContent}, ${T('takvimi aç', 'open calendar')}`);
   $('vakitler').replaceChildren(...bugun.v.map(v => {
-    const ad = NAMAZ.find(n => n[0] === v.id)?.[1], li = el('li', {}, el('button', { type: 'button', className: 'vkt' }, el('span', { textContent: v.ad }), el('time', { textContent: saat(v.an, yer.tz) })));
+    const ad = NAMAZ.find(n => n[0] === v.id)?.[1], li = el('li', {}, el('button', { type: 'button', className: 'vkt' }, el('i', { innerHTML: `<svg class="ik" aria-hidden="true"><use href="#i-v-${v.id}"/></svg>` }), el('span', { textContent: v.ad }), el('time', { textContent: saat(v.an, yer.tz) })));
     li.dataset.id = v.id;
     li.firstChild.onclick = () => bak(v.an, 5000);
     if (!ad) return li;
@@ -142,6 +142,8 @@ function seritYaz() {
 }
 function gunesYaz() { if (!serit.length) return; $('gunes').toggleAttribute('data-gece', gunes(bakis ?? Date.now(), yer.lat, yer.lng).yukseklik < -4); $('gunes').style.transform = `translateY(${seritY(bakis ?? Date.now()).toFixed(1)}px)`; }
 
+/** Büyük sayaç saniyeyi de gösterir: 1:14:09 */
+const sayacYaz = ms => { const t = Math.max(0, Math.ceil(ms / 1000)), i = n => String(n).padStart(2, '0'), s = Math.floor(t / 3600); return `${s ? `${s}:${i(Math.floor(t / 60) % 60)}` : Math.floor(t / 60)}:${i(t % 60)}`; };
 const sureYaz = ms => {
   const sn = Math.max(0, Math.ceil(ms / 1000));
   if (sn < 60) return T(`${sn} saniye`, `${sn} sec`);
@@ -179,7 +181,7 @@ function vakitYaz() {
     const s = bugun.v.find(v => v.an > simdi) || bugun.yarin[0];
     const bas = [...bugun.v].reverse().find(v => v.an <= simdi) || bugun.v[0];
     $('hedef').textContent = T(`${ramazan && s.id === 'aksam' ? 'İftara' : s.yonelme} kalan`, `Time to ${ramazan && s.id === 'aksam' ? 'iftar' : s.ad}`);
-    kalanYaz(sureYaz(s.an - simdi)); $('durum').hidden = true; $('yol').hidden = false;
+    kalanYaz(sayacYaz(s.an - simdi)); $('durum').hidden = true; $('yol').hidden = false;
     $('yol').style.setProperty('--d', ((simdi - bas.an) / (s.an - bas.an)).toFixed(4));
     $('yol-sol').textContent = bas.id === 'gunes' ? T('Sabah vakti çıktı', 'Fajr has ended') : buyuk(vakitIci(simdi)).replace(' namazı', '');
     $('yol-sag').textContent = `${ramazan && s.id === 'aksam' ? T('İftar', 'Iftar') : s.ad} ${saat(s.an, yer.tz)}`;
@@ -858,7 +860,7 @@ else if (ilkSekme !== 'vakit') ilkBekle = true;
 addEventListener('resize', yerles);
 new ResizeObserver(() => { if (sekme === 'vakit') yerles(); }).observe($('gok'));
 document.fonts.ready.then(yerles);
-setInterval(() => { if (!document.hidden && bakis == null) vakitYaz(); }, 1000);
+setInterval(() => { if (!document.hidden && bakis == null) vakitYaz(); }, 500);
 if (gorunum.ekran) ekranTut();
 daha.bekleyenler().then(() => { vakitYaz(); kur(); ezanBak(ezanla); });
 if (gorunum.ezanlar.length && yer) setTimeout(() => sesAl('ezan'), 8000);
