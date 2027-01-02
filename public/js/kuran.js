@@ -1,6 +1,5 @@
 // Kur'an bölümü. Arapça metin uygulamanın içindedir. Meal, tefsir ve kıraat açık kaynaklardan istenince alınır ve cihazda saklanır.
 import { EN, YEREL, T } from './dil.js';
-import { A } from './android.js';
 import { SON_SAYFA, hatimKur, hatimDurum, hatimIsaretle, gunEkle, bul, parca } from './hatim.js';
 
 const MEALLER = EN ? [
@@ -13,12 +12,8 @@ const MEALLER = EN ? [
   ['turkish_shahin', 'Ali Özek ve diğerleri', '1.0.1']
 ];
 const ACIK = 'https://quranenc.com/api/v1/translation/sura/';
-const TEFSIR = 'https://cdn.jsdelivr.net/gh/spa5k/tafsir_api@main/tafsir/';
-// kimlik, ad, uzunluğu
-// Android uygulamasında yalnızca Muhtasar: ötekilerin mağazada yayınlama izni belirsiz, onlara bağlantı verilir.
-const TEFSIRLER = (EN ? [
-  ['en-tafsir-al-mukhtasar', 'Al-Mukhtasar', 'short'], ['en-al-jalalayn', 'Al-Jalalayn', 'short'], ['en-tafisr-ibn-kathir', 'Ibn Kathir', 'long'], ['en-tafsir-maarif-ul-quran', 'Maarif-ul-Quran', 'long']
-] : [['turkish-mokhtasar', 'Muhtasar', 'kısa'], ['turkish-tafsir-as-saadi-turkish', 'Sadi', 'uzun']]).slice(0, A ? 1 : 4);
+// Tefsir de QuranEnc'ten: metin değiştirilmeden, kaynak ve sürüm yazılarak yayımlanabilir. İngilizcesi orada yok, bağlantı verilir.
+const TEFSIR = EN ? null : ['turkish_mokhtasar', 'Muhtasar', '1.1.0'];
 // Okunuş: Türkçesi Türkçe harflerle, İngilizcesi Tanzil çevriyazısından
 const OKUNUS = no => (EN ? `https://cdn.jsdelivr.net/npm/quran-json@3.1.2/dist/chapters/${no}.json` : `https://cdn.jsdelivr.net/gh/fawazahmed0/quran-api@1/editions/tur-latinalphabet1/${no}.json`);
 /** Türkçe metinde durak dışı okunuş ayraç içindedir, sade görünsün diye çıkarılır. */
@@ -48,9 +43,8 @@ const CUZ = [[1, 1], [2, 142], [2, 253], [3, 93], [4, 24], [4, 148], [5, 82], [6
 const BOY = [-1, 4];
 
 export function kuranKur({ $, el, oku, yaz, ileti, bugun, ramazan, durum, sustur = () => {} }) {
-  const d = oku('kuran', { meal: 'turkish_rwwad', tefsir: '', okunus: false, mealli: null, zemin: 'gece', son: null, boy: 0, liste: 'sure', kayit: [], hatim: null });
+  const d = oku('kuran', { meal: 'turkish_rwwad', okunus: false, mealli: null, zemin: 'gece', son: null, boy: 0, liste: 'sure', kayit: [], hatim: null });
   if (!MEALLER.some(m => m[0] === d.meal)) d.meal = MEALLER[0][0]; // dil değiştiyse o dilin ilk meali
-  if (!TEFSIRLER.some(t => t[0] === d.tefsir)) d.tefsir = TEFSIRLER[0][0];
   d.mealli ??= d.bicim === 'ayet'; delete d.bicim;
   // Okunuş da meal de kapalıysa mushaf sayfası, biri açıksa ayet ayet görünüm
   const bicim = () => (d.okunus || d.mealli ? 'ayet' : 'sayfa');
@@ -197,7 +191,7 @@ export function kuranKur({ $, el, oku, yaz, ileti, bugun, ramazan, durum, sustur
     $('kucult').disabled = d.boy <= BOY[0]; $('buyut').disabled = d.boy >= BOY[1];
     for (const b of $('o-zemin').children) b.setAttribute('aria-pressed', b.dataset.d === d.zemin);
     for (const b of document.querySelectorAll('.goster button')) b.setAttribute('aria-pressed', b.dataset.d === 'mushaf' ? !d.okunus && !d.mealli : d[b.dataset.d]);
-    $('meal-sec').value = d.meal; $('tefsir-sec').value = d.tefsir;
+    $('meal-sec').value = d.meal;
   }
   const yerinde = f => { const a = d.son && acik === d.son[0] ? d.son[1] : 1; f(); yaz('kuran', d); gorunum(); if (acik) kaydir(a); };
   for (const [id, k] of [['kucult', -1], ['buyut', 1]]) $(id).onclick = () => yerinde(() => { d.boy = Math.min(BOY[1], Math.max(BOY[0], d.boy + k)); });
@@ -206,8 +200,6 @@ export function kuranKur({ $, el, oku, yaz, ileti, bugun, ramazan, durum, sustur
     if (b.dataset.d === 'mushaf') d.okunus = d.mealli = false; else d[b.dataset.d] = !d[b.dataset.d];
     if (acik) govdeYaz();
   });
-  const tefsirSec = () => TEFSIRLER.map(([id, ad, boy]) => el('option', { value: id, textContent: `${ad}, ${boy}` }));
-  $('tefsir-sec').replaceChildren(...tefsirSec()); $('tefsir-sec').onchange = e => { d.tefsir = e.target.value; yaz('kuran', d); };
   $('okuma-ayar').onclick = () => $('d-okuma').showModal();
   const sec = $('meal-sec');
   sec.replaceChildren(...MEALLER.map(m => el('option', { value: m[0], textContent: m[1] })));
@@ -332,21 +324,18 @@ export function kuranKur({ $, el, oku, yaz, ileti, bugun, ramazan, durum, sustur
   $('ayet-once').onclick = () => gec(-1); $('ayet-sonra').onclick = () => gec(1);
   $('ayet-dinle').onclick = () => (calan === ayetNo ? sus() : cal(ayetNo));
   $('ayet-tefsir-ac').onclick = () => {
-    const no = acik, n = ayetNo, s = liste[no - 1], govde = el('div'), sec = el('select', {}, ...tefsirSec());
-    sec.setAttribute('aria-label', T('Tefsir seç', 'Choose a tafsir')); sec.value = d.tefsir;
+    const no = acik, n = ayetNo, s = liste[no - 1], govde = el('div'), ayni = () => acik === no && ayetNo === n;
     $('ayet-tefsir-ac').hidden = true; $('ayet-tefsir').hidden = false;
-    $('ayet-tefsir').replaceChildren(el('div', { className: 'h' }, el('span', { textContent: T('Tefsir', 'Tafsir') }), sec), govde, el('p', { className: 'kaynak' }, T('Daha genişi: ', 'Read more: '),
-      EN ? el('a', { href: `https://quran.com/${no}:${n}/tafsirs/en-tafisr-ibn-kathir`, target: '_blank', rel: 'noopener', textContent: 'Quran.com' }) : el('a', { href: `https://kuran.diyanet.gov.tr/tefsir/${encodeURIComponent(s[0].replace(/ /g, '-'))}-suresi/${s[3] + n}/${n}-ayet-tefsiri`, target: '_blank', rel: 'noopener', textContent: 'Diyanet, Kur’an Yolu' })));
-    async function yukle() {
-      const t = d.tefsir; govde.replaceChildren(el('p', { textContent: T('Tefsir yükleniyor…', 'Loading tafsir…') }));
-      try {
-        const x = await sakla(`${TEFSIR}${t}/${no}/${n}.json`); if (t !== d.tefsir) return;
-        const l = (x.text || '').split(/\n+/).map(p => p.trim()).filter(Boolean);
-        govde.replaceChildren(...(l.length ? l : [T('Bu ayet için bu tefsirde açıklama yok.', 'This tafsir has no note on this verse.')]).map(p => el('p', { textContent: p })));
-      } catch { if (t === d.tefsir) { govde.replaceChildren(el('p', { textContent: T('Tefsir yüklenemedi. İnternetini kontrol edip yeniden dene.', 'Could not load the tafsir. Check your connection and try again.') })); $('ayet-tefsir-ac').hidden = false; } }
-    }
-    sec.onchange = () => { d.tefsir = sec.value; yaz('kuran', d); gorunum(); yukle(); };
-    yukle();
+    const genis = EN ? el('a', { href: `https://quran.com/${no}:${n}/tafsirs/en-tafisr-ibn-kathir`, target: '_blank', rel: 'noopener', textContent: 'Ibn Kathir, Quran.com' })
+      : el('a', { href: `https://kuran.diyanet.gov.tr/tefsir/${encodeURIComponent(s[0].replace(/ /g, '-'))}-suresi/${s[3] + n}/${n}-ayet-tefsiri`, target: '_blank', rel: 'noopener', textContent: 'Diyanet, Kur’an Yolu' });
+    $('ayet-tefsir').replaceChildren(el('b', { textContent: T('Tefsir', 'Tafsir') }), govde, el('p', { className: 'kaynak' }, ...(TEFSIR ? [`${TEFSIR[1]}, QuranEnc.com, sürüm ${TEFSIR[2]}. `] : []), T('Daha genişi: ', 'Read it at: '), genis));
+    if (!TEFSIR) return;
+    govde.replaceChildren(el('p', { textContent: T('Tefsir yükleniyor…', 'Loading tafsir…') }));
+    sakla(`${ACIK}${TEFSIR[0]}/${no}`).then(v => {
+      if (!ayni()) return;
+      const x = v.result.find(r => +r.aya === n), l = `${x?.translation || ''}\n${x?.footnotes || ''}`.split(/\n+/).map(p => p.trim()).filter(Boolean);
+      govde.replaceChildren(...(l.length ? l : [T('Bu ayet için bu tefsirde açıklama yok.', 'This tafsir has no note on this verse.')]).map(p => el('p', { textContent: p })));
+    }).catch(() => { if (ayni()) { govde.replaceChildren(el('p', { textContent: T('Tefsir yüklenemedi. İnternetini kontrol edip yeniden dene.', 'Could not load the tafsir. Check your connection and try again.') })); $('ayet-tefsir-ac').hidden = false; } });
   };
 
   /* Kıraat */

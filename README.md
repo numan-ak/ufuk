@@ -18,7 +18,7 @@ Namaz vakitlerini gökyüzünden okuyan web uygulaması. Ücretsiz, reklamsız, 
 * **Ezan dalgası:** Ezanın 81 ili doğudan batıya dolaşmasını canlı gösterir.
 * **İki dil:** Türkçe ve İngilizce. Dil tarayıcıdan seçilir, menüden değişir. Bildirimler, paylaşım kartları, meal, okunuş ve tefsir seçilen dilde gelir.
 * **Dünyanın her yeri:** Şehir arama ve on iki hesap yöntemi. İngilizcede o ülkede yaygın olan yöntem kendiliğinden seçilir.
-* **Kur'an:** Mushaf gibi kesintisiz sayfa ya da ayet ayet mealli okuma, gece ve kâğıt zemini. Arapça metin uygulamanın içinde. Ayetlerin altında okunuş ve meal ayrı ayrı açılır. Ayete dokununca okunuş, seçilen meal, seçilen tefsir ve kıraat gelir. Cüz listesi, gerçek sayfa numaraları, kaldığın yer.
+* **Kur'an:** Mushaf gibi kesintisiz sayfa ya da ayet ayet mealli okuma, gece ve kâğıt zemini. Arapça metin uygulamanın içinde. Ayetlerin altında okunuş ve meal ayrı ayrı açılır. Ayete dokununca okunuş, seçilen meal, tefsir ve kıraat gelir. Cüz listesi, gerçek sayfa numaraları, kaldığın yer.
 * **Zikir ve kıble:** Sayının çevresinde dönen halka tesbih, kendi zikrini ve hedefini ekleme ve silme, ekranı karartıp titreşimle çekme. Manyetik sapması düzeltilmiş pusula, pusula yoksa güneşe göre tarif.
 * **Namazı kaçırmama:** Vakit çıkmadan 30 dakika önce uyarır (süre değişir). "Kıldım" denen namaz için uyarmaz.
 * **Takip:** Son yedi günün namazları, kaza borcu, Ramazan imsakiyesi ve oruç işaretleme. Kılınan namazlar birer yıldızdır, biriktikçe gökada olur.
@@ -77,7 +77,7 @@ Namaz takibi, kaza borcu ve zikirler yalnızca cihazda durur. Yalnızca web sür
 | Mealler | [QuranEnc.com](https://quranenc.com), değiştirilmeden, istenince alınır |
 | Okunuş | Türkçe: Kuran Database, [quran-api](https://github.com/fawazahmed0/quran-api). İngilizce: Tanzil.net, quran-json |
 | Mushaf sayfaları, cüzler | [quran-meta](https://github.com/quran-center/quran-meta) (Hafs, 604 sayfa, MIT) |
-| Tefsir | [tafsir_api](https://github.com/spa5k/tafsir_api), istenince alınır. Türkçe: Muhtasar, webde ayrıca Sadi. İngilizce: Al-Mukhtasar, webde ayrıca Al-Jalalayn, Ibn Kathir, Maarif-ul-Quran |
+| Tefsir | Türkçe: Muhtasar, [QuranEnc](https://quranenc.com), sürüm 1.1.0, istenince alınır. İngilizcede bağlantı verilir |
 | Geniş tefsir | Diyanet Kur'an Yolu ve Quran.com sayfasına bağlantı |
 | Kıraat | Mişari Raşid el Afasi, [Islamic Network](https://alquran.cloud) |
 | Ezan | "Beautiful adhan", Adam-synagda, [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Beautiful_adhan.ogg) (CC0) |

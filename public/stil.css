@@ -735,3 +735,4 @@ dialog #ileti.acik{transform:translate(-50%,0)}
 /* Yatay telefon: durum penceresi kayar, düğmelerine ulaşılır */
 @media (max-height:520px){#d-durum{overflow-y:auto}#durum-zemin{flex-wrap:nowrap}}
 #zikir-ac>:first-child,#zikir-ad,#zikir-liste b{overflow-wrap:anywhere;min-width:0}
+#ayet-tefsir>b{display:block;margin-bottom:6px}
