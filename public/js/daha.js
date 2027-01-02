@@ -13,7 +13,9 @@ export const gununAyeti = (yer, n = 0) => AYETLER[(Math.floor((gunBasi(Date.now(
 
 export function dahaKur({ $, el, oku, yaz, al, ileti, kildiDegisti, ayetDurum, ayetAc }) {
   const takip = oku('takip', { gunler: {}, kaza: {}, oruc: {}, gecildi: '' });
-  takip.toplam ??= Object.values(takip.gunler).reduce((a, l) => a + l.length, 0); // günler iki ayda silinir, yıldızlar kalır
+  for (const k of ['gunler', 'kaza', 'oruc']) if (!takip[k] || typeof takip[k] !== 'object') takip[k] = {};
+  for (const k of ['gunler', 'oruc']) for (const g in takip[k]) if (!Array.isArray(takip[k][g])) delete takip[k][g]; // bozuk kayıt uygulamayı durdurmasın
+  if (!Number.isFinite(takip.toplam)) takip.toplam = Object.values(takip.gunler).reduce((a, l) => a + l.length, 0); // günler iki ayda silinir, yıldızlar kalır
   const kaydet = () => yaz('takip', takip);
   const bugun = () => gunAdi(namazAni(al().yer, Date.now()), al().yer.tz);
   const kilinan = (g = bugun()) => takip.gunler[g] || [];
@@ -61,7 +63,7 @@ export function dahaKur({ $, el, oku, yaz, al, ileti, kildiDegisti, ayetDurum, a
     if (goster) {
       const bitir = () => { takip.gecildi = dun; kaydet(); yazTakip(); };
       const kaza = el('button', { type: 'button', className: 'git', textContent: T('Kaza borcuna ekle', 'Add to missed prayers') });
-      kaza.onclick = () => { for (const [id] of eksik) takip.kaza[id] = (takip.kaza[id] || 0) + 1; bitir(); ileti(T('Kaza borcuna eklendi.', 'Added to missed prayers.')); };
+      kaza.onclick = () => { for (const [id] of eksik) takip.kaza[id] = Math.min(99999, (takip.kaza[id] || 0) + 1); bitir(); kazaYaz(); ileti(T('Kaza borcuna eklendi.', 'Added to missed prayers.')); };
       const kildi = el('button', { type: 'button', className: 'git', textContent: T('Kılmıştım', 'I did pray') });
       kildi.onclick = () => { for (const [id] of eksik) isaretle(id, true, dun); bitir(); };
       $('dun').replaceChildren(el('p', { textContent: T(`Dün işaretlemediklerin: ${eksik.map(e => e[1]).join(', ')}`, `Unmarked yesterday: ${eksik.map(e => e[1]).join(', ')}`) }), kaza, kildi);

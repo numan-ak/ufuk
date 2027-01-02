@@ -66,7 +66,7 @@ if (A) {
   // Kıraat ve huzur sesleri ekran kapanınca da sürsün: çalan ses varken telefon uygulamayı uyutmaz.
   const calan = new Set(), oynat = HTMLMediaElement.prototype.play;
   let sesSayac, sesVar = false;
-  const sesBak = () => { clearTimeout(sesSayac); sesSayac = setTimeout(() => { const v = calan.size > 0; if (v !== sesVar) { sesVar = v; A.arkada(v); } }, calan.size ? 300 : 4000); };
+  const sesBak = () => { clearTimeout(sesSayac); sesSayac = setTimeout(() => { const v = calan.size > 0; if (v !== sesVar) { sesVar = v; A.arkada(v); } }, calan.size ? 300 : document.hidden ? 30000 : 4000); }; // arkadayken yeniden başlatmak yasak olabilir: ayetler arasında beklenir
   HTMLMediaElement.prototype.play = function () {
     if (!this.ufukIzle) { this.ufukIzle = true; for (const o of ['pause', 'ended', 'error']) this.addEventListener(o, () => { calan.delete(this); sesBak(); }); this.addEventListener('playing', () => { calan.add(this); sesBak(); }); }
     return oynat.call(this);

@@ -9,6 +9,8 @@
 	<key>CFBundleDisplayName</key><string>Ufuk</string>
 	<key>CFBundleShortVersionString</key><string>$(MARKETING_VERSION)</string>
 	<key>CFBundleVersion</key><string>$(CURRENT_PROJECT_VERSION)</string>
+	<key>CFBundleDevelopmentRegion</key><string>en</string>
+	<key>CFBundleLocalizations</key><array><string>en</string><string>tr</string></array>
 	<key>UfukGrup</key><string>group.$(UFUK_KIMLIK)</string>
 	<key>NSExtension</key><dict><key>NSExtensionPointIdentifier</key><string>com.apple.widgetkit-extension</string></dict>
 </dict></plist>

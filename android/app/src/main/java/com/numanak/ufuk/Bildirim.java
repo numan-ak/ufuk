@@ -76,7 +76,7 @@ final class Bildirim {
     static void ver(Context c, JSONObject x, boolean cal) {
         kanallar(c);
         if (!izinli(c) || !yonetici(c).areNotificationsEnabled()) return; // durdurma düğmesi görünmeyecekse ezan da okunmaz
-        if (cal) {
+        if (cal && yonetici(c).getNotificationChannel("ezan").getImportance() != NotificationManager.IMPORTANCE_NONE) {
             // Servis çalmaya başlayana kadar telefon uyumasın
             c.getSystemService(PowerManager.class).newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, "ufuk:ezan").acquire(10_000);
             try { c.startForegroundService(new Intent(c, EzanServisi.class).putExtra("x", x.toString())); return; }

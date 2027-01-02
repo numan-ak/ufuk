@@ -27,7 +27,7 @@ import java.util.Set;
  * Plan satırı: an, b (başlık), m (metin), s (sekme), n ve g (namaz, gün), u (vakti çıkıyor uyarısı), v (vakit girdi), e (1 tekbir, 2 ezanın tamamı).
  */
 final class Alarmlar {
-    static final String VAKIT = "com.numanak.ufuk.VAKIT", DENEME = "com.numanak.ufuk.DENEME", SUS = "com.numanak.ufuk.SUS", KILDI = "com.numanak.ufuk.KILDI", TAZELE = "com.numanak.ufuk.TAZELE";
+    static final String VAKIT = "com.numanak.ufuk.VAKIT", DENEME = "com.numanak.ufuk.DENEME", SUS = "com.numanak.ufuk.SUS", SES_SUS = "com.numanak.ufuk.SES_SUS", KILDI = "com.numanak.ufuk.KILDI", TAZELE = "com.numanak.ufuk.TAZELE";
     private static final long GEC = 30 * 60_000L;
 
     private Alarmlar() { }

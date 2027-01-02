@@ -70,7 +70,9 @@ export function gunVakitleri(yer, ms) {
   }
   // Ümmü'l Kurâ takviminde ramazanda yatsı akşamdan iki saat sonradır.
   if (yontem.method === 'UmmAlQura' && hicri(ms, yer.tz).ay === 9) yontem.ishaInterval = 120;
-  const h = new PrayerTimes(k, new Date(p.year, p.month - 1, p.day), yontem);
+  let h = new PrayerTimes(k, new Date(p.year, p.month - 1, p.day), yontem);
+  // Tarih çizgisinin doğusundan +13 saat kullanan adalarda (Samoa, Tonga, Kiribati) hesap bir gün ileri düşer.
+  if (yer.lng < -150 && parcalar(h.dhuhr.getTime(), yer.tz).day !== p.day) h = new PrayerTimes(k, new Date(p.year, p.month - 1, p.day - 1), yontem);
   return VAKITLER.map(v => ({ ...v, an: h[v.kaynak].getTime() }));
 }
 

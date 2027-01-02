@@ -16,10 +16,12 @@ struct Bugun: Codable {
 
     /// Bildirimden ya da widget'tan "kıldım" denenler. Web tarafı açılınca alır, o zamana kadar widget buradan okur.
     static func isaretler() -> [[String: String]] { yer("isaret.json").flatMap { try? Data(contentsOf: $0) }.flatMap { try? JSONDecoder().decode([[String: String]].self, from: $0) } ?? [] }
-    static func isaretle(_ namaz: String, _ gun: String) {
+    /// Ortak klasöre yazılamazsa false döner, uygulama o zaman kendi deposunda saklar.
+    @discardableResult static func isaretle(_ namaz: String, _ gun: String) -> Bool {
         let x = ["namaz": namaz, "gun": gun]; var l = isaretler()
         if !l.contains(x) { l.append(x) }
-        if let d = yer("isaret.json") { try? JSONEncoder().encode(l).write(to: d, options: .atomic) }
+        guard let d = yer("isaret.json"), let v = try? JSONEncoder().encode(l) else { return false }
+        return (try? v.write(to: d, options: .atomic)) != nil
     }
     static func isaretSil() { if let d = yer("isaret.json") { try? FileManager.default.removeItem(at: d) } }
 
@@ -43,8 +45,8 @@ extension Vakitler {
 struct KildimIslem: LiveActivityIntent {
     static let title: LocalizedStringResource = "I prayed"
     static let isDiscoverable = false
-    /// Uygulama açılırken doldurur.
-    @MainActor static var uygula: ((String, String) -> Void)?
+    /// Uygulama açılırken doldurur. Son değer, bildirimler yeniden kurulunca çağrılır.
+    @MainActor static var uygula: ((String, String, @escaping () -> Void) -> Void)?
 
     @Parameter(title: "Prayer") var namaz: String
     @Parameter(title: "Day") var gun: String
@@ -53,7 +55,8 @@ struct KildimIslem: LiveActivityIntent {
 
     @MainActor func perform() async throws -> some IntentResult {
         Bugun.isaretle(namaz, gun)
-        Self.uygula?(namaz, gun)
+        // Beklenmezse sistem uygulamayı bildirimler yarı kurulmuşken uyutabilir.
+        if let u = Self.uygula { await withCheckedContinuation { c in u(namaz, gun) { c.resume() } } }
         WidgetCenter.shared.reloadTimelines(ofKind: "bugun")
         return .result()
     }
@@ -79,8 +82,12 @@ struct BugunZemini: View {
 }
 
 struct BugunGorunum: View {
+    @Environment(\.widgetRenderingMode) private var kip
     let v: Vakitler, b: Bugun, an: Date, genis: Bool
     private let altin = Color(0xffd58f)
+    /// Renkli ve saydam ana ekranda sistem bütün renkleri tek renge çevirir: dolu düğmenin yazısı görünmez olur.
+    private var dugmeYazi: Color { kip == .fullColor ? Color(0x2a1d05) : Color.white }
+    private var dugmeZemin: Color { kip == .fullColor ? altin : Color.white.opacity(0.22) }
     var body: some View {
         let g = v.takipGunu(an), k = b.kilinanlar(g), simdi = v.sonNamaz(an)
         HStack(spacing: 14) {
@@ -112,7 +119,7 @@ struct BugunGorunum: View {
                         Button(intent: KildimIslem(namaz: n, gun: g)) {
                             Text(b.dugme[n] ?? "").font(.system(size: 13.5, weight: .semibold)).frame(maxWidth: .infinity, minHeight: 34)
                         }
-                        .buttonStyle(.plain).foregroundStyle(Color(0x2a1d05)).background(altin, in: Capsule())
+                        .buttonStyle(.plain).foregroundStyle(dugmeYazi).background(dugmeZemin, in: Capsule())
                     }
                 }
             }.frame(maxWidth: .infinity)

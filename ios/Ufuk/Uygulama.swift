@@ -6,7 +6,7 @@ import UIKit
 
     func application(_ u: UIApplication, didFinishLaunchingWithOptions s: [UIApplication.LaunchOptionsKey: Any]? = nil) -> Bool {
         Bildirimler.tek.basla()
-        KildimIslem.uygula = { Bildirimler.tek.kildi($0, $1) }
+        KildimIslem.uygula = { Bildirimler.tek.kildi($0, $1, $2) }
         // Uygulama açılmasa da arada bir çalışır, bildirim kuyruğunu saklanan 60 günlük plandan tazeler.
         BGTaskScheduler.shared.register(forTaskWithIdentifier: Self.gorev, using: .main) { g in
             Self.gorevKur()
@@ -46,6 +46,8 @@ final class Sahne: UIResponder, UIWindowSceneDelegate {
     private func adres(_ l: Set<UIOpenURLContext>) { if l.contains(where: { $0.url.absoluteString == "ufuk://sunnet" }) { Bildirimler.tek.sekmeyeGit("sunnet") } }
     func scene(_ s: UIScene, openURLContexts l: Set<UIOpenURLContext>) { adres(l) }
     func windowScene(_ s: UIWindowScene, performActionFor k: UIApplicationShortcutItem, completionHandler c: @escaping (Bool) -> Void) { Bildirimler.tek.sekmeyeGit(k.type); c(true) }
+    /// Sistem pencereyi bırakırsa sayfa da bırakılır, yenisi açılınca iki sayfa birden çalışmaz.
+    func sceneDidDisconnect(_ s: UIScene) { ekran?.birak(); ekran = nil; window = nil }
     func sceneDidBecomeActive(_ s: UIScene) { CanliSayim.tazele(baslat: true) }
     func sceneDidEnterBackground(_ s: UIScene) { Uygulama.gorevKur() }
     func sceneWillEnterForeground(_ s: UIScene) { Bildirimler.tek.izinTazele { [weak self] in self?.ekran?.js("document.dispatchEvent(new Event('visibilitychange'))") } }

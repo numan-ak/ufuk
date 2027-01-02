@@ -1,7 +1,7 @@
 import { YEREL, T } from './dil.js';
 import { A } from './android.js';
 import { cal, tonAc, tonAcik } from './ton.js';
-import { gunes, kible, kibleSaati, farkAci, saat } from './vakit.js';
+import { gunes, kible, kibleSaati, farkAci, saat, GUN } from './vakit.js';
 
 const NS = 'http://www.w3.org/2000/svg', R = Math.PI / 180;
 /**
@@ -101,12 +101,14 @@ export function kibleKur({ al, isik, oku, yaz }) {
     addEventListener('deviceorientationabsolute', olay);
     addEventListener('deviceorientation', olay);
   }
+  /** Başka sekmedeyken sensör boşuna çalışıp pil yemesin. */
+  function dinleme() { dinliyor = false; for (const o of ['deviceorientationabsolute', 'deviceorientation']) removeEventListener(o, olay); }
   let soruldu = false;
   $('pusula-ac').onclick = async () => {
     sesAc(); soruldu = true;
     try {
       if (await DeviceOrientationEvent.requestPermission() === 'granted') {
-        removeEventListener('deviceorientation', olay); addEventListener('deviceorientation', olay); $('pusula-ac').hidden = true; ciz();
+        $('pusula-ac').hidden = true; if (acik) { dinleme(); dinle(); ciz(); }
       }
       else $('kible-alt').textContent = T('Pusula izni verilmedi. Aşağıdaki güneş tarifini kullanabilirsin.', 'Compass permission was not given. You can use the sun directions below.');
     } catch { /* Dokunuş olmadan sorulamadı: düğme kalır */ }
@@ -170,10 +172,12 @@ export function kibleKur({ al, isik, oku, yaz }) {
     isik(hizali ? 1 : 0);
   }
   function saatYaz() {
-    const { yer, simdi } = al(), s = kibleSaati(yer, simdi);
+    const { yer, simdi } = al(); let s = kibleSaati(yer, simdi);
+    // O an geçtiyse yarınki söylenir.
+    const yarin = s?.an < simdi && kibleSaati(yer, simdi + GUN); if (yarin) s = yarin;
     $('kible-saat').textContent = !s ? '' : s.ters
-      ? T(`Saat ${saat(s.an, yer.tz)} olduğunda güneş tam arkanda kalırken kıbleye bakmış olursun.`, `At ${saat(s.an, yer.tz)}, with the sun right behind you, you are facing the qibla.`)
-      : T(`Bugün saat ${saat(s.an, yer.tz)} olduğunda güneş tam kıble yönünde. O an güneşe dönmen yeter.`, `Today at ${saat(s.an, yer.tz)} the sun is exactly in the direction of the qibla. Just face the sun at that moment.`);
+      ? T(`${yarin ? 'Yarın saat' : 'Saat'} ${saat(s.an, yer.tz)} olduğunda güneş tam arkanda kalırken kıbleye bakmış olursun.`, `${yarin ? 'Tomorrow at' : 'At'} ${saat(s.an, yer.tz)}, with the sun right behind you, you are facing the qibla.`)
+      : T(`${yarin ? 'Yarın' : 'Bugün'} saat ${saat(s.an, yer.tz)} olduğunda güneş tam kıble yönünde. O an güneşe dönmen yeter.`, `${yarin ? 'Tomorrow' : 'Today'} at ${saat(s.an, yer.tz)} the sun is exactly in the direction of the qibla. Just face the sun at that moment.`);
   }
   return {
     ac() {
@@ -184,7 +188,7 @@ export function kibleKur({ al, isik, oku, yaz }) {
       dinle();
       ciz(); saatYaz();
     },
-    kapat() { acik = false; clearTimeout(tikSayac); tikSayac = null; hizali = false; isik(0); },
+    kapat() { acik = false; dinleme(); clearTimeout(tikSayac); tikSayac = null; hizali = false; isik(0); },
     yenile() { if (acik) { sapmaBul(al().yer); ciz(); saatYaz(); } }
   };
 }

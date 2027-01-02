@@ -253,21 +253,24 @@ export function sahneKur(tuval, { sakin: sakinIstek }) {
     }
   }
 
-  let son = 0, calisiyor = false, birDaha = false;
+  let calisiyor = false, birDaha = false, uyku = 0;
+  // Yıldızlar ve su yalnızca vakit ekranında kıpırdar. Öteki bölümlerde gök durur, pil harcamaz.
+  const durgun = () => sakinIstek || !!TEMA[s.tema] || s.koyuHedef === 1;
   function kare(t) {
     calisiyor = false;
     if (document.hidden) return;
     const f1 = s.ufukHedef - s.ufuk, f2 = s.egriHedef - s.egri, f3 = s.isikHedef - s.isik, f4 = s.koyuHedef - s.koyu;
     const oynuyor = Math.abs(f1) > .5 || Math.abs(f2) > .01 || Math.abs(f3) > .01 || Math.abs(f4) > .01;
-    if (oynuyor || birDaha || t - son > 66) {
-      birDaha = false; son = t;
+    if (oynuyor || birDaha) {
+      birDaha = false;
       const k = sakinIstek ? 1 : .14;
       s.ufuk += f1 * k; s.egri += f2 * k; s.isik += f3 * k; s.koyu += f4 * k;
       ciz(t);
     }
-    if (!(sakinIstek || TEMA[s.tema]) || oynuyor) basla();
+    // Kıpırtı saniyede 15 kare: arada ekran tazelenmesi istenmez, telefon uyuyabilir.
+    if (oynuyor) basla(); else if (!durgun()) uyku = setTimeout(() => { birDaha = true; basla(); }, 52);
   }
-  function basla() { if (!calisiyor) { calisiyor = true; requestAnimationFrame(kare); } }
+  function basla() { clearTimeout(uyku); if (!calisiyor) { calisiyor = true; requestAnimationFrame(kare); } }
   addEventListener('resize', () => { boyut(); birDaha = true; basla(); });
   document.addEventListener('visibilitychange', () => { birDaha = true; basla(); });
   boyut();

@@ -57,6 +57,10 @@ public class AnaEkran extends Activity {
     private static final String SITE = "numanak.com", YOL = "/ufuk/", ADRES = "https://" + SITE + YOL;
     private static final int IZIN_BILDIRIM = 1, IZIN_KONUM = 2, DOSYA_SEC = 3, DOSYA_YAZ = 4;
 
+    /** Bildirimdeki "Durdur" için: ekran kilitliyken de, uygulamayı öne getirmeden susturur. */
+    @SuppressLint("StaticFieldLeak") private static AnaEkran acik; // onDestroy bırakır
+    static void sesSus() { if (acik != null) acik.js("window.ufukSus && ufukSus()"); }
+
     private WebView web;
     private boolean sayfaHazir;
     private int ust, alt;
@@ -66,6 +70,7 @@ public class AnaEkran extends Activity {
 
     @Override protected void onCreate(Bundle b) {
         super.onCreate(b);
+        acik = this;
         WindowCompat.setDecorFitsSystemWindows(getWindow(), false);
         if (Build.VERSION.SDK_INT >= 29) getWindow().setNavigationBarContrastEnforced(false);
         cubuk(false);
@@ -107,13 +112,12 @@ public class AnaEkran extends Activity {
 
     @Override protected void onNewIntent(Intent i) {
         super.onNewIntent(i);
-        if (i.getBooleanExtra("sus", false)) { js("window.ufukSus && ufukSus()"); return; }
         String sekme = i.getStringExtra("sekme");
         if (sekme != null && sayfaHazir) js("window.ufukGit && ufukGit('" + sekme.replaceAll("[^a-z]", "") + "'," + i.getBooleanExtra("ezan", false) + ")");
     }
 
     @Override protected void onDestroy() {
-        arkada(false);
+        if (acik == this) { acik = null; arkada(false); }
         if (web != null) { ((ViewGroup) web.getParent()).removeView(web); web.destroy(); web = null; }
         super.onDestroy();
     }
@@ -129,9 +133,8 @@ public class AnaEkran extends Activity {
     void ekranAcik(boolean acik) { if (acik) getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON); else getWindow().clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON); }
 
     void arkada(boolean ses) {
-        Intent i = new Intent(this, SesServisi.class);
-        if (!ses) { stopService(i); return; }
-        try { startForegroundService(i); } catch (IllegalStateException e) { Log.w("Ufuk", "arka plan sesi", e); }
+        if (!ses) { SesServisi.kapat(this); return; }
+        try { SesServisi.ac(this); } catch (IllegalStateException e) { Log.w("Ufuk", "arka plan sesi", e); }
     }
 
     private void geri() {

@@ -20,7 +20,8 @@ function vakitBildirimleri(yer, tercih, ms) {
   const liste = [], secili = tercih.vakit || [], once = tercih.once || 0;
   const en = tercih.dil === 'en', AD = ADLAR[en ? 'en' : 'tr'], vakitli = new Set(NAMAZ.map(x => x[0]));
   const ramazan = hicri(ms, yer.tz).ay === 9, gun = gunAdi(ms, yer.tz);
-  for (const v of gunVakitleri(yer, ms)) {
+  const vakitler = gunVakitleri(yer, ms);
+  for (const v of vakitler) {
     const s = saat(v.an, yer.tz), iftar = ramazan && v.id === 'aksam';
     if (secili.includes(v.id) && vakitli.has(v.id)) {
       liste.push({
@@ -31,11 +32,13 @@ function vakitBildirimleri(yer, tercih, ms) {
       });
     }
     if (once && v.id !== 'imsak') {
-      const o = ONCEKI[v.id];
+      // Vakit seçilen süreden kısaysa (ekvatorda ve kuzeyde akşam, kuzeyde sabah) uyarı o vakit girmeden gitmesin: yarısında verilir.
+      const o = ONCEKI[v.id], sure = o ? (v.an - vakitler.find(x => x.id === o).an) / 60000 : Infinity, kala = once + 10 <= sure ? once : Math.min(once, Math.floor(sure / 10) * 5);
+      if (kala <= 0) continue;
       liste.push({
-        an: v.an - once * 60000, id: 'vakit', sekme: 'vakit', uyari: true, ...(o && { namaz: o, gun }),
-        ...(en ? { baslik: `${once} minutes to ${iftar ? 'iftar' : v.id === 'gunes' ? 'sunrise' : AD[v.id]}`, metin: o ? `If you have not prayed ${AD[o]}, its time ends at ${s}.` : `Dhuhr begins at ${s}.` } : {
-        baslik: v.id === 'gunes' ? `Güneşin doğmasına ${once} dakika` : `${iftar ? 'İftara' : v.yonelme} ${once} dakika`,
+        an: v.an - kala * 60000, id: 'vakit', sekme: 'vakit', uyari: true, ...(o && { namaz: o, gun }),
+        ...(en ? { baslik: `${kala} minutes to ${iftar ? 'iftar' : v.id === 'gunes' ? 'sunrise' : AD[v.id]}`, metin: o ? `If you have not prayed ${AD[o]}, its time ends at ${s}.` : `Dhuhr begins at ${s}.` } : {
+        baslik: v.id === 'gunes' ? `Güneşin doğmasına ${kala} dakika` : `${iftar ? 'İftara' : v.yonelme} ${kala} dakika`,
         metin: o ? `${AD[o]} namazını kılmadıysan vakti ${s} itibarıyla çıkıyor.` : `Öğle vakti ${s}.` })
       });
     }

@@ -19,7 +19,7 @@ export function zikirKur({ oku, yaz, ileti, sakin }) {
   const d = oku('zikir', { takim: 'namaz', sayilar: {}, ses: false, ozeller: [], gun: '', bugun: 0 });
   // Eskiden tek bir özel zikir tutuluyordu: varsa listeye geçer, sayısı korunur.
   if (d.ozel) { if (d.ozel.ad !== 'Kendi zikrim' || d.ozel.hedef) { d.ozeller.push({ id: 'o1', ad: d.ozel.ad, hedef: d.ozel.hedef }); d.sayilar.o1 = d.sayilar.serbest || 0; delete d.sayilar.serbest; if (d.takim === 'serbest') d.takim = 'o1'; } delete d.ozel; yaz('zikir', d); }
-  let gecmis = null, kilit = null, acik = false, parla = 0;
+  let gecmis = null, kilit = null, kilitNo = 0, acik = false, parla = 0;
   const SERBEST = T('Serbest sayaç', 'Free counter');
   const hepsi = () => [...TAKIM, ...d.ozeller.map(o => ({ id: o.id, ad: o.ad, ozel: true, adim: [['', o.ad, o.hedef, '']] })), { id: 'serbest', ad: SERBEST, adim: [['', SERBEST, 0, '']] }];
   const takim = () => hepsi().find(t => t.id === d.takim) || TAKIM[0];
@@ -59,16 +59,15 @@ export function zikirKur({ oku, yaz, ileti, sakin }) {
   }
   function cek() {
     const t = takim(), top = toplam(t);
-    if (top && n() >= top) { d.sayilar[d.takim] = 0; hemen(); }
+    if (top && n() >= top) { gecmis = n(); d.sayilar[d.takim] = 0; hemen(); } // fazladan bir dokunuşsa Geri al ile döner
     else {
       const once = durum();
       d.sayilar[d.takim] = n() + 1;
       if (d.gun !== gunNo()) { d.gun = gunNo(); d.bugun = 0; }
       d.bugun++;
       const sonra = durum(), buyuk = sonra.bitti || once.adim !== sonra.adim;
-      tik(buyuk); parla = buyuk ? 1 : .35; kay();
+      tik(buyuk); parla = buyuk ? 1 : .35; kay(); gecmis = null;
     }
-    gecmis = null;
     yaz('zikir', d); goster();
   }
   function dugmeBagla(dugme, izin = () => true) {
@@ -127,7 +126,10 @@ export function zikirKur({ oku, yaz, ileti, sakin }) {
     e.preventDefault();
     const ad = $('ozel-ad').value.trim().slice(0, 60), hedef = Math.min(9999, Math.max(0, Math.round(+$('ozel-hedef').value) || 0));
     if (!ad) { $('ozel-ad').focus(); ileti(T('Önce zikrin adını yaz.', 'Write the name of the dhikr first.')); return; }
-    const id = 'o' + Date.now(); d.ozeller = [...d.ozeller, { id, ad, hedef }].slice(-40); sec(id); $('d-zikir').close();
+    // Aynı ad ve hedefle yeniden eklenirse eskisi açılır, sayısı kaybolmaz.
+    const ayni = d.ozeller.find(o => o.ad === ad && o.hedef === hedef), id = ayni?.id || 'o' + Date.now();
+    if (!ayni && d.ozeller.length >= 40) { ileti(T('En fazla 40 zikir ekleyebilirsin. Önce birini sil.', 'You can add up to 40 dhikr. Delete one first.')); return; }
+    if (!ayni) d.ozeller = [...d.ozeller, { id, ad, hedef }]; sec(id); $('d-zikir').close();
   };
 
   /* Tesbih: ipte dizili taneler, altta imame ve püskül. Çekilen tane boşluğu geçip ötekilerin yanına kayar. */
@@ -225,11 +227,17 @@ export function zikirKur({ oku, yaz, ileti, sakin }) {
   function hemen() { konum = hedefKonum(); hiz = 0; parla = 0; ciz(); }
   new ResizeObserver(boyut).observe(tuval);
 
-  const uyanik = async () => { try { if (acik && !document.hidden) kilit = await navigator.wakeLock?.request('screen'); } catch { /* desteklenmiyor */ } };
-  document.addEventListener('visibilitychange', uyanik);
+  // Kilit gelmeden sayfadan çıkılırsa geri verilir, yoksa ekran hep açık kalır.
+  const birak = () => { kilitNo++; kilit?.release().catch(() => {}); kilit = null; };
+  const uyanik = async () => {
+    if (!acik || document.hidden) return;
+    birak(); const bu = kilitNo;
+    try { const k = await navigator.wakeLock?.request('screen'); if (bu === kilitNo) kilit = k; else k?.release().catch(() => {}); } catch { /* desteklenmiyor */ }
+  };
+  document.addEventListener('visibilitychange', () => { if (document.hidden) { kilitNo++; kilit = null; } else uyanik(); }); // arkaya geçince kilidi telefon kendisi bırakır
   goster();
   return {
     ac(id) { acik = true; if (id) sec(id); goster(); boyut(); hemen(); uyanik(); },
-    kapat() { acik = false; kapa(); kilit?.release().catch(() => {}); kilit = null; }
+    kapat() { acik = false; kapa(); birak(); }
   };
 }

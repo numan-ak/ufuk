@@ -65,6 +65,7 @@ export function agacCiz(t, n, bugun, yeni = 1) {
 
 /** Her namaz bir yıldız. Gökada merkezden dışa doğru dolar. Son beş vakit tek çizgiyle bağlanır. */
 export function gokadaCiz(t, n, bugun) {
+  n = Math.min(n, 4000); // gökada dolduktan sonra büyümez, son kılınanlar hep kenarında parlar
   const a = hazirla(t); if (!a) return;
   const { c, W, H } = a, r = rasgele(77), M = W / 2, O = H / 2, R = Math.min(W * .47, H * .98), cok = Math.max(220, Math.min(1825, n * 2.2), n); // az yıldızken yakından bakılır, çoğaldıkça uzaklaşılır
   let g = c.createLinearGradient(0, 0, 0, H); g.addColorStop(0, '#060a20'); g.addColorStop(.6, '#10173e'); g.addColorStop(1, '#0a1030'); c.fillStyle = g; c.fillRect(0, 0, W, H);
@@ -76,8 +77,8 @@ export function gokadaCiz(t, n, bugun) {
     c.save(); c.translate(M, O); c.rotate(-.32); c.scale(1, .46); c.fillStyle = g; c.beginPath(); c.arc(0, 0, q, 0, 7); c.fill(); c.restore();
   }
   const s = rasgele(1453), RENK = ['#fff', '#ffe7bf', '#cfd8ff', '#ffd9a0'];
-  const yer = []; const gor = Math.min(n, 4000);
-  for (let i = 0; i < gor; i++) {
+  const yer = [];
+  for (let i = 0; i < n; i++) {
     const q = Math.sqrt((i + 1) / cok), kol = i % 3, sap = (s() + s() + s() - 1.5) * (.5 - .2 * q), aci = kol * Math.PI * 2 / 3 + q * 4.6 + sap, m = R * (q + .025) * (1 + (s() - .5) * .14), x = Math.cos(aci) * m, y = Math.sin(aci) * m * .46;
     const X = M + x * Math.cos(-.32) - y * Math.sin(-.32), Y = O + x * Math.sin(-.32) + y * Math.cos(-.32), b = .55 + s() ** 4 * 1.25; yer.push([X, Y]);
     const son = i >= n - bugun;

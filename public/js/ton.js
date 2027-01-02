@@ -45,7 +45,10 @@ function oda(x, hiz, guc, kanal) {
   for (let i = 0; i < n; i++) x[i] += guc * top[i];
 }
 
-let ctx = null, cikis = null; const hazir = {};
+let ctx = null, cikis = null, uyku = null; const hazir = {};
+// Uygulama arkadayken açık kalan ses yolu telefonu uyutmaz, pil yer. Son sesin bitmesi beklenip kapatılır, dönünce açılır.
+function uyut() { clearTimeout(uyku); if (ctx && document.hidden) uyku = setTimeout(() => { if (document.hidden) ctx.suspend().catch(() => {}); }, 8000); else if (ctx && ctx.state !== 'running') ctx.resume().catch(() => {}); }
+if (typeof document !== 'undefined') document.addEventListener('visibilitychange', uyut);
 // Üst üste binen notalar hoparlörü bozmasın: bütün sesler ortak bir sınırlayıcıdan geçer.
 function cikisKur() {
   const s = ctx.createDynamicsCompressor(), k = ctx.createGain();
@@ -66,7 +69,7 @@ async function kayitAl() {
   } catch { istendi = false; /* ağ yok: sonraki dokunuşta yeniden bakılır */ }
 }
 /** Tarayıcı sesi ancak bir dokunuşla açar: dokunuş işleyicisinden çağrılır. */
-export function tonAc() { try { ctx ||= new (window.AudioContext || window.webkitAudioContext)(); if (ctx.state !== 'running') ctx.resume(); kayitAl(); } catch { /* ses yok */ } return ctx; }
+export function tonAc() { try { ctx ||= new (window.AudioContext || window.webkitAudioContext)(); if (ctx.state !== 'running') ctx.resume(); if (document.hidden) uyut(); kayitAl(); } catch { /* ses yok */ } return ctx; }
 export const tonAcik = () => ctx?.state === 'running';
 /** perde: 1 özgün ses, yon: -1 sol 1 sağ, bekle: saniye. Sesi erken kesmek için bir işlev döner. */
 export function cal(ad, { guc = 1, perde = 1, yon = 0, bekle = 0 } = {}) {

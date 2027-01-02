@@ -107,12 +107,21 @@ final class Ekran: UIViewController, WKUIDelegate, WKNavigationDelegate, WKScrip
     }
     func webView(_ w: WKWebView, didFinish n: WKNavigation!) {
         hazir = true
+        cubukBoyu(true) // yenilenen sayfa çubuğun boyunu bilmez
         if let b = bekleyen { bekleyen = nil; git(b.0, ezan: b.1, deneme: b.2) }
     }
 
     // MARK: Köprü
 
+    /// Köprü bu ekranı tutar, çözülmezse ekran ve sayfa bellekte kalır.
+    func birak() {
+        konumcu.stopUpdatingHeading()
+        web?.stopLoading()
+        web?.configuration.userContentController.removeScriptMessageHandler(forName: "ufuk")
+    }
+
     func webView(_ w: WKWebView, runJavaScriptTextInputPanelWithPrompt p: String, defaultText: String?, initiatedByFrame f: WKFrameInfo, completionHandler c: @escaping (String?) -> Void) {
+        guard f.isMainFrame else { return c(nil) }
         switch p {
         case "ufuk:izin": c(dizi(Bildirimler.tek.izin))
         case "ufuk:dene": Bildirimler.tek.dene(); c("true")
@@ -126,7 +135,7 @@ final class Ekran: UIViewController, WKUIDelegate, WKNavigationDelegate, WKScrip
     }
 
     func userContentController(_ u: WKUserContentController, didReceive m: WKScriptMessage) {
-        guard let a = m.body as? [Any], let k = a.first as? String else { return }
+        guard m.frameInfo.isMainFrame, let a = m.body as? [Any], let k = a.first as? String else { return }
         let s = { (i: Int) in a.count > i ? a[i] as? String ?? "" : "" }, b = { (i: Int) in a.count > i ? a[i] as? Bool ?? false : false }
         switch k {
         case "kur": Bildirimler.tek.kur(s(1))
@@ -208,5 +217,9 @@ final class Ekran: UIViewController, WKUIDelegate, WKNavigationDelegate, WKScrip
         if let u = n.request.url, ["http", "https"].contains(u.scheme) { UIApplication.shared.open(u) }
         return nil
     }
-    func webViewWebContentProcessDidTerminate(_ w: WKWebView) { hazir = false; w.reload() }
+    func webViewWebContentProcessDidTerminate(_ w: WKWebView) {
+        hazir = false
+        UIApplication.shared.isIdleTimerDisabled = false // ekranı açık tutan sayfa artık yok
+        if w.url == nil { w.load(URLRequest(url: URL(string: Dosyalar.adres)!)) } else { w.reload() }
+    }
 }

@@ -34,14 +34,14 @@ export function dalgaCumlesi(simdi, yer) {
   return { w, suruyor: true, okunan, il: ILLER[sonuncu]?.ad, kalan: benim - simdi };
 }
 
-export function dalgaKur({ $, al, sakin, oku, yaz }) {
+export function dalgaKur({ $, al, sakin, oku, yaz, sustur = () => {} }) {
   const t = $('dalga-tuval'), c = t.getContext('2d');
   let kare = null, bekle = null, oyun = null, W = 0, H = 0, bos = '255,255,255', vurgu = '#f2b861', yazi = '#fff';
   // Ses: uzaktan dört müezzin, doğudan (sağ) batıya (sol) art arda tekbir getirir. Kayıt ses/dalga.mp3, canlandırma onunla aynı sürer.
   const ayar = oku('dalga', { ses: true }), SURE = 18000, ses = new Audio(); ses.preload = 'none'; ses.src = 'ses/dalga.mp3';
   let kis = null;
   const sesYaz = () => { $('dalga-ses').textContent = ayar.ses ? T('Ses açık', 'Sound on') : T('Ses kapalı', 'Sound off'); $('dalga-ses').setAttribute('aria-pressed', ayar.ses); };
-  const cal = () => { clearInterval(kis); ses.volume = 1; ses.currentTime = 0; ses.play().catch(() => { /* ses yok, harita yine oynar */ }); };
+  const cal = () => { sustur(); clearInterval(kis); ses.volume = 1; ses.currentTime = 0; ses.play().catch(() => { /* ses yok, harita yine oynar */ }); };
   // Ezan birden kesilmez, kısılarak susar. iPhone sesin kısılmasına izin vermez, orada yarım saniye sonra durur.
   const sus = () => { if (ses.paused) return; clearInterval(kis); let n = 12; kis = setInterval(() => { if (--n > 0) ses.volume = n / 12; else { clearInterval(kis); ses.pause(); } }, 40); };
   const x = lng => (lng - 25.6) / (45.2 - 25.6), y = lat => (42.4 - lat) / (42.4 - 35.7);
@@ -87,5 +87,5 @@ export function dalgaKur({ $, al, sakin, oku, yaz }) {
   $('dalga-ses').onclick = () => { ayar.ses = !ayar.ses; yaz('dalga', ayar); sesYaz(); if (!ayar.ses) sus(); };
   $('d-dalga').addEventListener('close', sus); sesYaz();
   addEventListener('resize', () => { if ($('d-dalga').open) { boyut(); basla(); } });
-  return { ac() { $('d-dalga').showModal(); if (ayar.ses && !sakin) ses.load(); $('dalga-oynat').disabled = false; oyun = null; boyut(); basla(); } };
+  return { sus, ac() { $('d-dalga').showModal(); if (ayar.ses && !sakin) ses.load(); $('dalga-oynat').disabled = false; oyun = null; boyut(); basla(); } };
 }

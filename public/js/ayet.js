@@ -28,7 +28,7 @@ export const AYETLER = [
   "bolum": false
  },
  {
-  "sure": "Ra'd",
+  "sure": "Ra’d",
   "yer": "13/28",
   "no": 28,
   "ar": "أَلَا بِذِكۡرِ ٱللَّهِ تَطۡمَئِنُّ ٱلۡقُلُوبُ",
@@ -91,7 +91,7 @@ export const AYETLER = [
   "bolum": false
  },
  {
-  "sure": "Mü'minûn",
+  "sure": "Mü’minûn",
   "yer": "23/118",
   "no": 118,
   "ar": "رَّبِّ ٱغۡفِرۡ وَٱرۡحَمۡ وَأَنتَ خَيۡرُ ٱلرَّـٰحِمِينَ",
@@ -208,7 +208,7 @@ export const AYETLER = [
   "bolum": true
  },
  {
-  "sure": "Mü'min",
+  "sure": "Mü’min",
   "yer": "40/60",
   "no": 60,
   "ar": "ٱدۡعُونِيٓ أَسۡتَجِبۡ لَكُمۡۚ",

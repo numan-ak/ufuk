@@ -11,12 +11,12 @@ const kimlik = s => s.id || 'h-' + (s.tr || s.ad);
 
 /** O günün (imsaktan imsağa) penceresi olan sünnetleri, başlangıç sırasıyla. */
 export function gununAkisi(yer, simdi) {
-  const orta = gunBasi(namazAni(yer, simdi), yer.tz) + GUN / 2, g = [-2, -1, 0, 1, 2].map(k => gunBilgisi(yer, orta + k * GUN));
-  const bas = g[2].v.imsak, son = g[3].v.imsak, l = [];
+  const orta = gunBasi(namazAni(yer, simdi), yer.tz) + GUN / 2, g = k => gunBilgisi(yer, orta + k * GUN);
+  const bas = g(0).v.imsak, son = g(1).v.imsak, l = [];
   for (const s of SUNNETLER) {
-    for (const k of [1, 2, 3]) {
-      if (s.gun && !s.gun(g[k], g[k + 1])) continue;
-      const [a, b] = s.pencere(g[k], g[k - 1], g[k + 1]);
+    for (let k = -(s.uzun || 1); k <= 1; k++) { // şevval ve aydınlık günler günler önce başlamış olabilir
+      if (s.gun && !s.gun(g(k), g(k + 1))) continue;
+      const [a, b] = s.pencere(g(k), g(k - 1), g(k + 1));
       if (b > bas && a < son) { l.push({ s, bas: Math.max(a, bas), bitis: b, dunden: a < bas }); break; }
     }
   }
@@ -25,7 +25,9 @@ export function gununAkisi(yer, simdi) {
 
 export function sunnetKur({ $, el, oku, yaz, al, git, durum: durumYap, hatirlatici, hatirlaticiAcik, degisti }) {
   const d = oku('sunnet', { gunler: {} });
-  d.toplam ??= Object.values(d.gunler).reduce((a, l) => a + l.length, 0); // günler otuz günde silinir, ağaç küçülmesin
+  if (!d.gunler || typeof d.gunler !== 'object') d.gunler = {};
+  for (const g in d.gunler) if (!Array.isArray(d.gunler[g])) delete d.gunler[g]; // bozuk kayıt uygulamayı durdurmasın
+  if (!Number.isFinite(d.toplam)) d.toplam = Object.values(d.gunler).reduce((a, l) => a + l.length, 0); // günler otuz günde silinir, ağaç küçülmesin
   let acikSatir = '', buyuyen = null;
   const bugun = () => gunAdi(namazAni(al().yer, Date.now()), al().yer.tz);
   const yapilan = () => d.gunler[bugun()] || [];

@@ -14,19 +14,20 @@ Namaz vakitlerini gökyüzünden okuyan web uygulaması. Ücretsiz, reklamsız, 
 
 ## Neler var
 
-* **Vakit:** Güneşin o günkü yolu denizin üstünde doğuştan batışa çizilir, gökyüzü gerçek güneş yüksekliğine göre renk değiştirir, güneş sürüklenerek gün gezilir. "Takip" açılınca vakitler sade bir listede, kıldım ve bildirim düğmeleriyle görünür. Kandil, Ramazan ve bayram gecelerinde gökyüzüne mahya asılır.
+* **Vakit:** Güneşin o günkü yolu denizin üstünde doğuştan batışa çizilir, gökyüzü gerçek güneş yüksekliğine göre renk değiştirir, güneş sürüklenerek gün gezilir. Altı vakit hep görünür, kılınan vakte dokununca yıldızı yanar. "Namaz takibi ve bildirimler" açılınca vakitler sade bir listede, kıldım ve bildirim düğmeleriyle görünür. Dört tema: Gökyüzü, Kandil, Ebru, Çini. Kandil, Ramazan ve bayram gecelerinde gökyüzüne mahya asılır.
 * **Ezan dalgası:** Ezanın 81 ili doğudan batıya dolaşmasını canlı gösterir.
 * **İki dil:** Türkçe ve İngilizce. Dil tarayıcıdan seçilir, menüden değişir. Bildirimler, paylaşım kartları, meal, okunuş ve tefsir seçilen dilde gelir.
 * **Dünyanın her yeri:** Şehir arama ve on iki hesap yöntemi. İngilizcede o ülkede yaygın olan yöntem kendiliğinden seçilir.
 * **Kur'an:** Mushaf gibi kesintisiz sayfa ya da ayet ayet mealli okuma, gece ve kâğıt zemini. Arapça metin uygulamanın içinde. Ayetlerin altında okunuş ve meal ayrı ayrı açılır. Ayete dokununca okunuş, seçilen meal, seçilen tefsir ve kıraat gelir. Cüz listesi, gerçek sayfa numaraları, kaldığın yer.
-* **Zikir ve kıble:** Sayının çevresinde dönen halka tesbih, kendi zikrini ve hedefini ekleme, ekranı karartıp titreşimle çekme. Manyetik sapması düzeltilmiş pusula, pusula yoksa güneşe göre tarif.
+* **Zikir ve kıble:** Sayının çevresinde dönen halka tesbih, kendi zikrini ve hedefini ekleme ve silme, ekranı karartıp titreşimle çekme. Manyetik sapması düzeltilmiş pusula, pusula yoksa güneşe göre tarif.
 * **Namazı kaçırmama:** Vakit çıkmadan 30 dakika önce uyarır (süre değişir). "Kıldım" denen namaz için uyarmaz.
-* **Takip:** Son yedi günün namazları, kaza borcu, Ramazan imsakiyesi ve oruç işaretleme.
-* **Sünnet:** Günün akışına göre 18 sünnet ve her an yapılabilen 8 sünnet, hadis kaynağıyla ve hatırlatıcısıyla. Yapılan her sünnet zeytin dalında bir yaprak açar, kayıt yalnızca cihazda durur.
+* **Takip:** Son yedi günün namazları, kaza borcu, Ramazan imsakiyesi ve oruç işaretleme. Kılınan namazlar birer yıldızdır, biriktikçe gökada olur.
+* **Widget'lar (telefon uygulamaları):** Sıradaki vakit ve kalan süre, günün altı vakti, bir de Bugün: kıldığın namazlar, günün sünneti ve ağacın. iPhone'da kilit ekranı widget'ı ve canlı geri sayım da var.
+* **Sünnet:** Günün akışına göre 18 sünnet ve her an yapılabilen 8 sünnet, hadis kaynağıyla ve hatırlatıcısıyla. Yapılan her sünnet bir yapraktır, tohumdan asırlık zeytine büyüyen ağaç yalnızca cihazda durur.
 * **Hatim:** Süre seçilir, günlük sayfa hedefi hesaplanır, kaçırılan gün kalan günlere dağılır. Sayfa sonundaki düğmeyle işaretlenir.
 * **Mealde arama ve kayıtlı ayetler:** Meal ilk aramada bir kez iner, sonra internetsiz de aranır.
 * **Cuma:** Vakit, cuma sünnetleri, hatırlatıcıları, Kehf suresi ve salavat tek yerde.
-* **Durum hazırla:** Ayet, sünnet, cuma, kandil ve bayram için paylaşılabilir görsel. Cihazda çizilir, ayet hiçbir zaman kesilmez. Bağlantı olarak gönderilince WhatsApp'ta resimli kart çıkar, dokunan aynı ayeti ya da günü açar (`sayfalar.mjs`).
+* **Durum hazırla:** Ayet, sünnet, cuma, kandil ve bayram için paylaşılabilir görsel, hazır resimlerle ya da kendi fotoğrafınla. Cihazda çizilir, ayet hiçbir zaman kesilmez. Bağlantı olarak gönderilince WhatsApp'ta resimli kart çıkar, dokunan aynı ayeti ya da günü açar (`sayfalar.mjs`).
 * **Karşılama:** Tarayıcıda ilk açana cihazına göre kurulum yolunu gösterir: iPhone ve Android'de ana ekran, Mac'te Dock, Windows'ta tek tıkla yükleme.
 * **Yedek:** Kayıtlar cihazda durur, Menü'den dosyaya yedeklenip başka telefonda geri yüklenir.
 * **Yakındaki camiler, 30 günlük takvim, dini günler, sade koyu görünüm, büyük yazı, gece kendiliğinden kısılan düğmeler.**
@@ -40,7 +41,7 @@ Windows'ta `start.bat` dosyasına çift tıkla. Ya da `npm install` ve `npm star
 Aynı web dosyaları telefon uygulamasının içine konur, internetsiz de açılır.
 
 * **Android (`android/`):** Android Studio ile aç. Uygulama kapalıyken de ezanın tamamı okunur.
-* **iPhone (`ios/`):** Mac'te Xcode 26 ile `ios/Ufuk.xcodeproj` dosyasını aç, Ufuk ve UfukWidget hedeflerinin Signing & Capabilities bölümünde kendi ekibini seç, telefonu bağla ve çalıştır. iOS bildirim sesini 30 saniyeyle sınırladığı için ezanın başı okunur, bildirime dokununca tamamı çalar. iOS 26'da istenirse alarm özelliğiyle sessizde de okunur. Ana ekran ve kilit ekranı widget'ı vardır.
+* **iPhone (`ios/`):** Mac'te Xcode 26 ile `ios/Ufuk.xcodeproj` dosyasını aç, Ufuk ve UfukWidget hedeflerinin Signing & Capabilities bölümünde kendi ekibini seç, telefonu bağla ve çalıştır. iOS bildirim sesini 30 saniyeyle sınırladığı için ezanın başı okunur, bildirime dokununca tamamı çalar. iOS 26'da istenirse alarm özelliğiyle sessizde de okunur.
 
 Sürüm numarası değişince `ios/Ufuk.xcodeproj/project.pbxproj` içindeki `MARKETING_VERSION` da değişir, `npm test` bunu denetler.
 
@@ -66,23 +67,27 @@ Diyanet yöntemi cihazda hesaplanır. İstanbul için resmî takvimin 15 günün
 
 ## Kişisel veri
 
-Namaz takibi, kaza borcu ve zikirler yalnızca cihazda durur. Bildirim açılırsa sunucuda bildirim adresi, yaklaşık 1 km hassasiyetle konum, seçimler ve o gün kılındı diye işaretlenen vakitler tutulur, kapatınca silinir. Cami araması konumu OpenStreetMap sunucusuna gönderir.
+Namaz takibi, kaza borcu ve zikirler yalnızca cihazda durur. Yalnızca web sürümünde, bildirim açılırsa sunucuda bildirim adresi ve anahtarları, yaklaşık 1 km hassasiyetle konum, saat dilimi, seçimler ve o gün kılındı diye işaretlenen vakitler tutulur, kapatınca silinir. Cami araması konumu OpenStreetMap sunucusuna gönderir. Tamamı: [gizlilik politikası](https://numanak.com/ufuk/gizlilik.html).
 
 ## Kaynaklar
 
-* Mushaf sayfa sınırları ve cüz başlangıçları: quran-meta paketi (Hafs, 604 sayfa).
 | Ne | Kaynak |
 |---|---|
 | Kur'an metni | The Noble Quran Encyclopedia, [quran-json](https://github.com/risan/quran-json) (CC BY 4.0). Açık tenvin işaretleri Unicode karşılıklarına çevrildi |
 | Mealler | [QuranEnc.com](https://quranenc.com), değiştirilmeden, istenince alınır |
-| Kısa tefsir | Muhtasar tefsir, [tafsir_api](https://github.com/spa5k/tafsir_api), istenince alınır |
-| Geniş tefsir | Diyanet Kur'an Yolu sayfasına bağlantı |
+| Okunuş | Türkçe: Kuran Database, [quran-api](https://github.com/fawazahmed0/quran-api). İngilizce: Tanzil.net, quran-json |
+| Mushaf sayfaları, cüzler | [quran-meta](https://github.com/quran-center/quran-meta) (Hafs, 604 sayfa, MIT) |
+| Tefsir | [tafsir_api](https://github.com/spa5k/tafsir_api), istenince alınır. Türkçe: Muhtasar, webde ayrıca Sadi. İngilizce: Al-Mukhtasar, webde ayrıca Al-Jalalayn, Ibn Kathir, Maarif-ul-Quran |
+| Geniş tefsir | Diyanet Kur'an Yolu ve Quran.com sayfasına bağlantı |
 | Kıraat | Mişari Raşid el Afasi, [Islamic Network](https://alquran.cloud) |
-| Camiler | © OpenStreetMap katkıda bulunanlar |
+| Ezan | "Beautiful adhan", Adam-synagda, [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Beautiful_adhan.ogg) (CC0) |
+| Huzur sesleri, durum görselleri | Ufuk için bilgisayarda üretildi |
+| Camiler | © [OpenStreetMap](https://www.openstreetmap.org/copyright) katkıda bulunanlar (ODbL) |
+| Şehir arama | [Open-Meteo](https://open-meteo.com), GeoNames (CC BY 4.0), yalnızca ticari olmayan kullanım |
 | Kod | adhan (MIT), geomagnetism (Apache 2.0), web-push (MPL 2.0) |
 | Yazı tipleri | Familjen Grotesk, Amiri, Amiri Quran (SIL OFL 1.1) |
 
-Uygulama kodu MIT lisanslıdır.
+Uygulama kodu MIT lisanslıdır. Yazı tipi ve kitaplıkların lisans metinleri: `public/lisanslar.txt`.
 
 ## Yazar
 

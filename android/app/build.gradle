@@ -20,6 +20,8 @@ android {
     buildTypes { debug { signingConfig signingConfigs.deneme } }
     buildFeatures { buildConfig true }
     compileOptions { sourceCompatibility JavaVersion.VERSION_17; targetCompatibility JavaVersion.VERSION_17 }
+    // Uygulamanın dili telefonunkinden farklı olabilir: mağaza yalnızca telefonun dilini indirirse bildirimler öbür dilde çıkar.
+    bundle { language { enableSplit = false } }
     androidResources { noCompress 'mp3' }
     lint { abortOnError true; disable 'SetJavaScriptEnabled' }
 }

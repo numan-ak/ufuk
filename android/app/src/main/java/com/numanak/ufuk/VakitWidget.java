@@ -8,6 +8,7 @@ import android.content.ComponentName;
 import android.content.Context;
 import android.content.Intent;
 import android.content.res.Configuration;
+import android.graphics.Paint;
 import android.graphics.Typeface;
 import android.os.Bundle;
 import android.os.SystemClock;
@@ -103,7 +104,7 @@ abstract class VakitWidget extends AppWidgetProvider {
                 int en = o.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_WIDTH), boy = o.getInt(AppWidgetManager.OPTION_APPWIDGET_MAX_HEIGHT);
                 if (en <= 0) en = 338;
                 if (boy <= 0) boy = 160;
-                RemoteViews g = i < 0 || b == null ? bos(c, v) : gunluk(c, v, b, en >= 240);
+                RemoteViews g = i < 0 || b == null ? bos(c, v) : gunluk(c, v, b, en);
                 float d = c.getResources().getDisplayMetrics().density;
                 g.setImageViewBitmap(R.id.gok, Manzara.gece(Math.min(en, 480), Math.min(boy, 480), Math.min(2, d), c.getResources().getDimension(R.dimen.widget_kose) / d));
                 y.updateAppWidget(n, g);
@@ -160,7 +161,8 @@ abstract class VakitWidget extends AppWidgetProvider {
     }
 
     /** "Bugün": beş yıldız, girmiş son namaz için düğme, genişse günün sünneti ve ağaç */
-    private static RemoteViews gunluk(Context c, Vakitler v, Bugun b, boolean genis) {
+    private static RemoteViews gunluk(Context c, Vakitler v, Bugun b, int en) {
+        boolean genis = en >= 240;
         long an = System.currentTimeMillis() + 1000;
         String gun = v.takipGunu(an), simdi = v.sonNamaz(an);
         Set<String> k = b.kilinan(c, gun);
@@ -175,6 +177,7 @@ abstract class VakitWidget extends AppWidgetProvider {
             g.setContentDescription(YILDIZ[n], evet ? b.metin("bitti", id) : b.metin("ad", id));
             if (genis) { g.setTextViewText(AD[n], b.metin("ad", id)); g.setTextColor(AD[n], bu ? BEYAZ : GECMIS); }
         }
+        if (genis) adlariEsitle(c, g, b, en);
         boolean dugme = simdi != null && !k.contains(simdi);
         g.setViewVisibility(R.id.kildim, dugme ? View.VISIBLE : View.GONE);
         g.setViewVisibility(R.id.bitti, dugme ? View.GONE : View.VISIBLE);
@@ -189,6 +192,15 @@ abstract class VakitWidget extends AppWidgetProvider {
             g.setOnClickPendingIntent(R.id.sunnet, Bildirim.ac(c, "sunnet", false));
         }
         return g;
+    }
+
+    /** Yazı kutusuna göre küçüldüğünden uzun ad ufak, kısa ad iri kalır. Kısa adların yanına pay verilir, beşi aynı boyda çıkar. */
+    private static void adlariEsitle(Context c, RemoteViews g, Bugun b, int en) {
+        Paint p = new Paint();
+        float[] w = new float[YILDIZ.length];
+        float uzun = 1, sutun = (en - 42) * .12f * c.getResources().getDisplayMetrics().density; // kenar payları çıkınca sol yarının (%60) beşte biri
+        for (int n = 0; n < w.length; n++) uzun = Math.max(uzun, w[n] = p.measureText(b.metin("ad", Bugun.SIRA.get(n))));
+        for (int n = 0; n < w.length; n++) { int pay = (int) (sutun * (1 - w[n] / uzun) / 2); g.setViewPadding(AD[n], pay, 0, pay, 0); }
     }
 
     private static void satir(RemoteViews g, int id, String metin, boolean siradaki, boolean gecmis) {

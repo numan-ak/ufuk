@@ -112,7 +112,7 @@ sh('input keyevent 223'); sh('dumpsys deviceidle force-idle'); await bekle(24000
 bak('uykudayken ezan başladı', servis()); bak('ses gerçekten çalıyor', calan(), sh('dumpsys audio').split('\n').filter(x => x.includes('AudioPlaybackConfiguration')).join(' | '));
 sh('dumpsys deviceidle unforce'); sh('input keyevent 224'); sh('wm dismiss-keyguard'); await bekle(1000); resim('5-ezan-kilit'); sh('cmd statusbar expand-notifications'); await bekle(1500); resim('6-ezan-bildirim');
 let b = bildirim(); bak('bildirimde Durdur ve Kıldım', b.some(x => x.includes('Durdur') && x.includes('Kıldım')), b.length);
-bak('Kıldım düğmesine basıldı', dugme('Kıldım')); await bekle(2000); bak('ezan sustu', !servis() && !calan());
+bak('Kıldım düğmesine basıldı', dugme('Kıldım')); await bekle(2000); bak('ezan sustu', !servis() && !calan()); bak('kılınınca bildirim de kalktı', !bildirim().some(x => x.includes('Akşam vakti girdi')));
 const p2 = JSON.parse(sh(`run-as ${PK} cat /data/user_de/0/${PK}/files/plan.json`)).liste; bak('kılınan namazın uyarısı düştü', !p2.some(x => x.u) && p2.length === 2, p2.length);
 sh('cmd statusbar collapse'); await ac(); bak('kıldım uygulamaya geçti', await js("(JSON.parse(localStorage['ufuk.takip']).gunler['2026-12-26']||[]).includes('aksam')"));
 // 2. Sessizde yalnızca bildirim

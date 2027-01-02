@@ -104,12 +104,12 @@ function listeUygula() {
 $('liste-ac').onclick = () => { listeDurum = !listeDurum; listeUygula(); vakitYaz(); yerles(); };
 
 /** Satırlardaki zil, kıldım ve "şu anki vakit" durumu. */
-let satirSimdi = '';
+let satirSimdi = '', satirDk = 0;
 function satirDurum() {
   const simdi = Date.now(), l = daha.kilinan(), su = [...bugun.v].reverse().find(v => v.an <= simdi)?.id;
   for (const li of $('ozet').children) {
     const id = li.dataset.id, v = bugun.v.find(x => x.id === id), ad = NAMAZ.find(n => n[0] === id)?.[1], girdi = ad && v.an <= simdi, evet = l.includes(id), b = li.firstChild;
-    li.toggleAttribute('data-simdi', id === su); li.toggleAttribute('data-girdi', !!girdi); li.toggleAttribute('data-kilindi', !!ad && evet);
+    li.toggleAttribute('data-simdi', id === su); li.toggleAttribute('data-girdi', !!girdi); li.toggleAttribute('data-kilindi', !!ad && evet); id === su ? li.setAttribute('aria-current', 'time') : li.removeAttribute('aria-current');
     girdi ? b.setAttribute('aria-pressed', evet) : b.removeAttribute('aria-pressed');
     b.setAttribute('aria-label', girdi ? T(`${ad} namazını kıldım, ${saat(v.an, yer.tz)}`, `I prayed ${ad}, ${saat(v.an, yer.tz)}`) : `${v.ad} ${saat(v.an, yer.tz)}`);
   }
@@ -121,8 +121,12 @@ function satirDurum() {
     zil.querySelector('use').setAttribute('href', acik ? '#i-zil' : '#i-zilsiz');
     kil.disabled = v.an > simdi; kil.setAttribute('aria-pressed', l.includes(id));
   }
-  if (satirSimdi !== su) { satirSimdi = su; if (sekme === 'vakit') yerles(); }
+  satirDk = Math.floor(simdi / 60000);
+  if (satirSimdi !== su) { satirSimdi = su; sekmeTazele(); }
 }
+
+/** Vakit ya da gün değişince açık duran bölüm eski kalmasın. */
+function sekmeTazele() { if (sekme === 'vakit') yerles(); else if (sekme === 'sunnet') sunnet.ac(); else if (sekme === 'daha') menuYaz(); }
 
 /* Günün göğü: listenin zemini, her satırın saatindeki güneş yüksekliğinden boyanır. */
 const GOK = [[-24, 13, 20, 54], [-17, 20, 28, 74], [-10, 44, 42, 102], [-5, 104, 56, 108], [-1, 160, 68, 62], [3, 164, 88, 46], [10, 58, 104, 142], [25, 30, 96, 150], [50, 22, 84, 142]];
@@ -169,9 +173,10 @@ function kalanYaz(t) {
   const k = $('kalan'); if (k.dataset.t === t) return; k.dataset.t = t;
   k.replaceChildren(...t.split(/(\D+)/).filter(Boolean).map(p => (/[a-z]/.test(p) ? el('small', { textContent: p }) : p)));
 }
-function vakitYaz() {
+/** saatli: saniyede iki kez gelen çağrı. Vakitler tam dakikada girer, satırlara dakikada bir bakmak yeter. */
+function vakitYaz(saatli) {
   const simdi = Date.now();
-  if (simdi >= bugun.yarin[0].an || simdi < bugun.v[0].an || gunBasi(simdi, yer.tz) !== bugun.gun) { gunuKur(); yerles(); }
+  if (simdi >= bugun.yarin[0].an || simdi < bugun.v[0].an || gunBasi(simdi, yer.tz) !== bugun.gun) { gunuKur(); yerles(); sekmeTazele(); notYaz(); }
   const ramazan = bugun.h.ay === 9;
   let suanki = [...bugun.v].reverse().find(v => v.an <= simdi)?.id || 'yatsi';
   if (bakis != null) {
@@ -197,7 +202,7 @@ function vakitYaz() {
   }
   const sn = bugun.v.find(v => v.an > simdi) || bugun.yarin[0];
   $('mini').textContent = `${ramazan && sn.id === 'aksam' ? T('İftara', 'Iftar in') : EN ? `${sn.ad} in` : sn.yonelme} ${sureYaz(sn.an - simdi).replace(' saat', ' sa').replace(' dakika', ' dk')}`;
-  if (bakis == null) satirDurum();
+  if (bakis == null && (saatli !== true || satirDk !== Math.floor(simdi / 60000))) satirDurum();
   document.documentElement.toggleAttribute('data-gece', gunes(simdi, yer.lat, yer.lng).yukseklik < -4);
   for (const li of [...$('vakitler').children, ...$('ozet').children]) li.toggleAttribute('data-secili', li.dataset.id === suanki);
   gunesYaz();
@@ -338,6 +343,11 @@ function yerles() {
 }
 
 /* Sekmeler */
+function menuYaz() {
+  daha.ac(); const c = cumaBul(); $('cuma-ozet').textContent = c.i === 7 ? T('7 gün sonra', 'in 7 days') : cumaNe(c.i);
+  const g = gelecekGunler(Date.now(), yer.tz)[0]; $('takvim-ozet').textContent = g ? (g.kalan ? T(`${g.ad} ${g.kalan} gün sonra`, `${gunAd(g.ad)} in ${cogul(g.kalan, 'day')}`) : T(`Bugün ${g.ad}`, `Today: ${gunAd(g.ad)}`)) : T('30 günlük vakitler', 'Times for 30 days');
+  hatirlatOzet(); dalgaOzet();
+}
 const kurulum = kurKur({ $, el, oku, yaz, ileti });
 let ilkBekle = false; // Paylaşılan bağlantıyla gelen yeni kişi önce o içeriği görür, karşılama ana ekrana geçince çıkar.
 const SEKMELER = ['vakit', 'kuran', 'zikir', 'kible', 'daha', 'sunnet'];
@@ -360,7 +370,7 @@ function git(ad, ek) {
   if (ad === 'zikir') zikir.ac(ek);
   if (ad === 'sunnet') sunnet.ac();
   if (ad === 'kuran') kuran.ac();
-  if (ad === 'daha') { daha.ac(); const c = cumaBul(); $('cuma-ozet').textContent = c.i === 7 ? T('7 gün sonra', 'in 7 days') : cumaNe(c.i); const g = gelecekGunler(Date.now(), yer.tz)[0]; $('takvim-ozet').textContent = g ? (g.kalan ? T(`${g.ad} ${g.kalan} gün sonra`, `${gunAd(g.ad)} in ${cogul(g.kalan, 'day')}`) : T(`Bugün ${g.ad}`, `Today: ${gunAd(g.ad)}`)) : T('30 günlük vakitler', 'Times for 30 days'); hatirlatOzet(); dalgaOzet(); }
+  if (ad === 'daha') menuYaz();
   yerles();
   if (ad === 'vakit' && ilkBekle) { ilkBekle = false; kurulum.karsila(ilkAcilis); }
 }
@@ -459,7 +469,7 @@ function widgetaVer() {
 function yerDegisti() {
   widgetaVer();
   bakis = null; clearTimeout(bakisSon); cancelAnimationFrame(kayma);
-  gunuKur(); vakitYaz(); notYaz(); kible.yenile(); if (sekme === 'sunnet') sunnet.ac(); if (sekme === 'daha') daha.ac(); yerles(); esitle(); kur();
+  gunuKur(); vakitYaz(); notYaz(); kible.yenile(); if (sekme === 'sunnet') sunnet.ac(); if (sekme === 'daha') menuYaz(); yerles(); esitle(); kur();
 }
 $('yer').onclick = () => { $('il-ara').value = ''; $('konum-durum').textContent = ''; illeriYaz(); yontemYaz(); if (yer.oto) $('konum-durum').textContent = T('Konumun kendiliğinden güncelleniyor. Listeden bir yer seçersen sabit kalır.', 'Your location updates by itself. If you choose a place from the list, it stays fixed.'); $('d-yer').showModal(); };
 $('il-ara').oninput = () => { illeriYaz(); disAra(); };
@@ -662,7 +672,7 @@ async function sesCal(namaz) {
   if (gorunum.boy === 'tini') { can(); return false; }
   const url = sesAdres.ezan || await sesAl('ezan');
   if (!url) { can(); return false; }
-  A?.sus(); ortam.sus(); kuran.sus(); mod = 'ezan'; okunan = NAMAZ.find(n => n[0] === namaz)?.[1] || ''; yalnizTekbir = namaz === 'imsak' || gorunum.boy === 'tekbir';
+  A?.sus(); ortam.sus(); kuran.sus(); dalgaPencere.sus(); mod = 'ezan'; okunan = NAMAZ.find(n => n[0] === namaz)?.[1] || ''; yalnizTekbir = namaz === 'imsak' || gorunum.boy === 'tekbir';
   ses.loop = false; if (ses.src !== url) ses.src = url;
   ses.currentTime = 0; medyaYaz(); await ses.play();
   return true;
@@ -755,7 +765,7 @@ for (const [id, ad, sonra] of [['h-ekran', 'ekran', ekranTut]]) $(id).onchange =
 
 /* Kur'an, ezan dalgası, mahya */
 const kuran = kuranKur({
-  $, el, oku, yaz, ileti, durum: x => durum.ac(x), bugun: () => gunAdi(Date.now(), yer.tz),
+  $, el, oku, yaz, ileti, durum: x => durum.ac(x), bugun: () => gunAdi(Date.now(), yer.tz), sustur() { if (ezanOkunuyor()) ezanBitti(); A?.sus(); },
   // Hatim için: Ramazan'a ya da Ramazan'daysak bayrama kalan gün
   ramazan() {
     const orta = gunBasi(Date.now(), yer.tz) + GUN / 2, icinde = hicri(orta, yer.tz).ay === 9; let n = 1;
@@ -763,7 +773,8 @@ const kuran = kuranKur({
     return { gun: n, ad: icinde ? T('Ramazan bitene kadar', 'Until Ramadan ends') : T('Ramazan’a kadar', 'Until Ramadan') };
   }
 });
-const dalgaPencere = dalgaKur({ $, sakin, oku, yaz, al: () => ({ yer }) });
+const dalgaPencere = dalgaKur({ $, sakin, oku, yaz, al: () => ({ yer }), sustur() { ortam.sus(); if (ezanOkunuyor()) ezanBitti(); A?.sus(); } });
+$('d-kaza').addEventListener('close', notYaz);
 /* Cuma */
 function cumaBul() {
   const orta = gunBasi(Date.now(), yer.tz) + GUN / 2;
@@ -895,16 +906,16 @@ else if (ilkSekme !== 'vakit') ilkBekle = true;
 addEventListener('resize', yerles);
 new ResizeObserver(() => { if (sekme === 'vakit') yerles(); }).observe($('gok'));
 document.fonts.ready.then(yerles);
-setInterval(() => { if (!document.hidden && bakis == null) vakitYaz(); }, 500);
+setInterval(() => { if (!document.hidden && bakis == null) vakitYaz(true); }, 500);
 if (gorunum.ekran) ekranTut();
 daha.bekleyenler().then(() => { vakitYaz(); kur(); ezanBak(ezanla); });
 if (gorunum.ezanlar.length && yer) setTimeout(() => sesAl('ezan'), 8000);
 // Sunucuya yalnızca hatırlatıcılar açılınca bakılır.
 const sunucuBak = () => fetch(TABAN + 'api/anahtar').then(r => { sunucuVar = r.ok; }, () => { sunucuVar = false; });
-setInterval(() => { if (document.hidden) return; notYaz(); kible.yenile(); if (sekme === 'vakit') seritYaz(); if (sakin || gorunum.arka !== 'gok') sahne.yenile(); }, 30000);
+setInterval(() => { if (document.hidden) return; notYaz(); kible.yenile(); if (sekme === 'vakit') seritYaz(); sahne.yenile(); }, 30000);
 // Aynı uygulama iki sekmede açıksa arkadaki, öndekinin yazdığını ezmesin.
 addEventListener('storage', e => { if (!A && document.hidden && !document.querySelector('.calan') && /^ufuk\.(takip|zikir|sunnet|kuran)$/.test(e.key || '')) location.reload(); });
-document.addEventListener('visibilitychange', () => { if (!document.hidden) { vakitYaz(); notYaz(); if (sekme === 'sunnet') sunnet.ac(); if (sekme === 'daha') daha.ac(); daha.bekleyenler().then(vakitYaz); kur(); ezanBak(); konumTazele(); if (A) { telefonBak(); widgetaVer(); if ($('d-hatirlat').open) bildirimDurumu(); } } });
+document.addEventListener('visibilitychange', () => { if (!document.hidden) { vakitYaz(); notYaz(); if (sekme === 'sunnet') sunnet.ac(); if (sekme === 'daha') menuYaz(); daha.bekleyenler().then(vakitYaz); kur(); ezanBak(); konumTazele(); if (A) { telefonBak(); widgetaVer(); if ($('d-hatirlat').open) bildirimDurumu(); } } });
 /* Android: izin telefon ayarlarından değişmiş olabilir, plan her dönüşte uzar. */
 function telefonBak() {
   abonelikVar = !!oku('alarm', {}).acik && izin() === 'granted';

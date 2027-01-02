@@ -13,23 +13,23 @@
             <LinearLayout android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="48" android:paddingVertical="5dp">
                 <LinearLayout android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:orientation="vertical">
                     <ImageView android:id="@+id/y0" android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="60" android:scaleType="fitCenter" android:src="@drawable/yildiz_dolu" android:contentDescription="@null" />
-                    <TextView android:id="@+id/ad0" style="@style/WidgetAd" android:layout_weight="40" android:autoSizeMaxTextSize="12sp" android:text="@string/widget_ornek_0" />
+                    <TextView android:id="@+id/ad0" style="@style/WidgetAd" android:layout_weight="40" android:gravity="top|center_horizontal" android:autoSizeMaxTextSize="12sp" android:text="@string/widget_ornek_0" />
                 </LinearLayout>
                 <LinearLayout android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:orientation="vertical">
                     <ImageView android:id="@+id/y1" android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="60" android:scaleType="fitCenter" android:src="@drawable/yildiz_dolu" android:contentDescription="@null" />
-                    <TextView android:id="@+id/ad1" style="@style/WidgetAd" android:layout_weight="40" android:autoSizeMaxTextSize="12sp" android:text="@string/widget_ornek_2" />
+                    <TextView android:id="@+id/ad1" style="@style/WidgetAd" android:layout_weight="40" android:gravity="top|center_horizontal" android:autoSizeMaxTextSize="12sp" android:text="@string/widget_ornek_2" />
                 </LinearLayout>
                 <LinearLayout android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:orientation="vertical">
                     <ImageView android:id="@+id/y2" android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="60" android:scaleType="fitCenter" android:src="@drawable/yildiz_bos" android:contentDescription="@null" />
-                    <TextView android:id="@+id/ad2" style="@style/WidgetAd" android:layout_weight="40" android:autoSizeMaxTextSize="12sp" android:text="@string/widget_ornek_3" />
+                    <TextView android:id="@+id/ad2" style="@style/WidgetAd" android:layout_weight="40" android:gravity="top|center_horizontal" android:autoSizeMaxTextSize="12sp" android:text="@string/widget_ornek_3" />
                 </LinearLayout>
                 <LinearLayout android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:orientation="vertical">
                     <ImageView android:id="@+id/y3" android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="60" android:scaleType="fitCenter" android:src="@drawable/yildiz_bos" android:contentDescription="@null" />
-                    <TextView android:id="@+id/ad3" style="@style/WidgetAd" android:layout_weight="40" android:autoSizeMaxTextSize="12sp" android:text="@string/widget_ornek_4" />
+                    <TextView android:id="@+id/ad3" style="@style/WidgetAd" android:layout_weight="40" android:gravity="top|center_horizontal" android:autoSizeMaxTextSize="12sp" android:text="@string/widget_ornek_4" />
                 </LinearLayout>
                 <LinearLayout android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:orientation="vertical">
                     <ImageView android:id="@+id/y4" android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="60" android:scaleType="fitCenter" android:src="@drawable/yildiz_bos" android:contentDescription="@null" />
-                    <TextView android:id="@+id/ad4" style="@style/WidgetAd" android:layout_weight="40" android:autoSizeMaxTextSize="12sp" android:text="@string/widget_ornek_5" />
+                    <TextView android:id="@+id/ad4" style="@style/WidgetAd" android:layout_weight="40" android:gravity="top|center_horizontal" android:autoSizeMaxTextSize="12sp" android:text="@string/widget_ornek_5" />
                 </LinearLayout>
             </LinearLayout>
             <FrameLayout android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="30">

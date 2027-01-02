@@ -168,7 +168,7 @@
     <div class="kaydir">
       <div class="izgara">
         <button type="button" id="ac-kaza"><svg class="ik" aria-hidden="true"><use href="#i-tik"/></svg><b>Namaz takibi</b><span id="kaza-ozet" hidden></span></button>
-        <button type="button" id="ac-hatirlat"><svg class="ik" aria-hidden="true"><use href="#i-zil"/></svg><b>Hatırlatıcı</b><span id="hatirlat-ozet"></span></button>
+        <button type="button" id="ac-hatirlat"><svg class="ik" aria-hidden="true"><use href="#i-zil"/></svg><b>Hatırlatıcılar</b><span id="hatirlat-ozet"></span></button>
         <button type="button" id="ac-takvim"><svg class="ik" aria-hidden="true"><use href="#i-takvim"/></svg><b>Takvim</b><span id="takvim-ozet" hidden></span></button>
         <button type="button" id="ac-cuma"><svg class="ik" aria-hidden="true"><use href="#i-cuma"/></svg><b>Cuma</b><span id="cuma-ozet"></span></button>
         <button type="button" id="ac-ramazan"><svg class="ik" aria-hidden="true"><use href="#i-ay"/></svg><b>Ramazan</b><span id="ramazan-ozet"></span></button>
@@ -333,7 +333,7 @@
   <p id="cami-durum" role="status"></p>
   <button id="cami-bul" class="dugme" type="button">Yakınımda ara</button>
   <ul id="cami-liste"></ul>
-  <p class="kucuk">Cami bilgisi: © OpenStreetMap katkıda bulunanlar</p>
+  <p class="kucuk">Konumun yalnızca bu arama için OpenStreetMap’e gönderilir. Cami bilgisi: © OpenStreetMap katkıda bulunanlar</p>
 </dialog>
 
 <div id="ileti" role="status"></div>
@@ -396,21 +396,22 @@
   <details><summary>Gizlilik</summary>
   <ul class="madde">
     <li>Hesap açılmaz, reklam ve izleme kodu yoktur. Takip, kaza, zikir ve sünnet kayıtların cihazından çıkmaz.</li>
-    <li data-telefon hidden>Konumun yalnızca telefonunda durur. Bildirimleri telefonun kendi alarmı verir, sunucuya hiçbir şey gönderilmez.</li>
+    <li data-telefon hidden>Konumun telefonunda durur, yalnızca cami ararken dışarı gönderilir. Bildirimleri telefonun kendi alarmı verir, bunun için sunucuya bir şey gönderilmez.</li>
     <li data-web>Bildirimleri açarsan bildirim adresin, yaklaşık konumun (1 km), saat dilimin, seçimlerin ve o gün kıldım dediğin vakitler Cloudflare’deki sunucuda tutulur. Bildirimleri kapatınca silinir.</li>
     <li>Cami ararken konumun OpenStreetMap’in arama sunucusuna, şehir ararken yazdığın ad Open-Meteo’ya gider. Meal QuranEnc’ten, okunuş ve tefsir jsDelivr’dan, kıraat Islamic Network’ten indirilir. Bu siteler internet adresini görür.</li>
     <li data-web>Sayfa GitHub Pages’te durur, GitHub ziyaretlerin teknik kaydını tutabilir.</li>
   </ul>
   </details>
   <details><summary>Kaynaklar</summary>
-  <p>Kur’an metni: The Noble Quran Encyclopedia. Mealler: QuranEnc.com. Okunuş: quran-api, Kuran Database. Tefsirler: Muhtasar ve Sadi, tafsir_api. Kıraat: Mişari Raşid el Afasi. Ezan: Adam-synagda, Wikimedia Commons, CC0. Durum görselleri ve huzur sesleri Ufuk için bilgisayarda üretildi. Haritadaki camiler: © OpenStreetMap katkıda bulunanlar.</p>
+  <p>Kur’an metni: The Noble Quran Encyclopedia, quran-json, CC BY 4.0. Mealler: QuranEnc.com. Okunuş: quran-api, Kuran Database. Tefsir: tafsir_api. Kıraat: Mişari Raşid el Afasi, Islamic Network. Ezan: Adam-synagda, Wikimedia Commons, CC0. Durum görselleri ve huzur sesleri Ufuk için bilgisayarda üretildi. Camiler: © OpenStreetMap katkıda bulunanlar. Şehir arama: Open-Meteo, GeoNames. Yazı tipleri: Familjen Grotesk, Amiri.</p>
   </details>
   </div>
   <div class="satirlar">
     <a id="gizlilik" href="https://numanak.com/ufuk/gizlilik.html" target="_blank" rel="noopener"><svg class="ik" aria-hidden="true"><use href="#i-bilgi"/></svg><span>Gizlilik politikası</span></a>
     <a href="https://github.com/numan-ak/ufuk/issues" target="_blank" rel="noopener"><svg class="ik" aria-hidden="true"><use href="#i-bilgi"/></svg><span>Hata bildir ya da öneri yaz</span></a>
+    <a href="https://numanak.com/ufuk/lisanslar.txt" target="_blank" rel="noopener"><svg class="ik" aria-hidden="true"><use href="#i-bilgi"/></svg><span>Lisanslar</span></a>
   </div>
-  <p class="kucuk">Sürüm <span id="surum">3.17.0</span> <a href="https://github.com/numan-ak/ufuk" target="_blank" rel="noopener">Kaynak kodu</a></p>
+  <p class="kucuk">Sürüm <span id="surum">3.18.0</span> <a href="https://github.com/numan-ak/ufuk" target="_blank" rel="noopener">Kaynak kodu</a></p>
 </dialog>
 
 <dialog id="d-zikir" aria-labelledby="d-zikir-b">

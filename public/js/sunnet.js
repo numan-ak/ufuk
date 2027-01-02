@@ -5,8 +5,15 @@ import { gunVakitleri, hicri, parcalar, gunBasi, saat, GUN } from './vakit.js';
 
 const DK = 60000;
 
-/** Bir günün bütün verileri. ms o günün herhangi bir anı olabilir. */
+/** Bir günün bütün verileri. ms o günün herhangi bir anı olabilir. Sonuç saklanır, değiştirilmez: 60 günlük plan her günü üç kez sorar. */
+const bellek = new Map();
 export function gunBilgisi(yer, ms) {
+  const k = [yer.lat, yer.lng, yer.tz, yer.yontem, !!yer.hanefi, gunBasi(ms, yer.tz)].join();
+  let g = bellek.get(k);
+  if (!g) { if (bellek.size > 150) bellek.clear(); bellek.set(k, g = gunHesapla(yer, ms)); }
+  return g;
+}
+function gunHesapla(yer, ms) {
   const v = Object.fromEntries(gunVakitleri(yer, ms).map(x => [x.id, x.an]));
   const p = parcalar(ms, yer.tz);
   return {
@@ -24,6 +31,7 @@ const nafile = g => !ramazan(g) && !orucYasak(g);
   gun(g, yarin): bugün geçerli mi (yazılmazsa her gün)
   pencere(g, once, yarin): [başlangıç, bitiş]
   hatirlat(g, once, yarin): bildirim anı
+  uzun: pencere kaç gün önce açılmış olabilir (yazılmazsa 1)
   Oruçlar bir gün önceden, akşam namazından sonra hatırlatılır.
 */
 const aksamdan = g => g.v.aksam + 60 * DK;
@@ -70,7 +78,7 @@ export const SUNNETLER = [
     id: 'uyku', grup: 'gunluk', ad: 'Uyumadan önce', bildirim: 'Uyumadan önce',
     ne: 'Abdest alıp sağ yana yatmak. İhlâs, Felak ve Nâs surelerini okuyup avuçlara üfleyerek bedene sürmek.',
     kaynak: 'Buhârî, Vudû, 75; Fezâilü’l Kur’ân, 14',
-    pencere: (g, o, y) => [Math.max(g.v.yatsi + 45 * DK, g.bas + 22 * 60 * DK), y.bas + 60 * DK],
+    pencere: (g, o, y) => [Math.max(g.v.yatsi + 45 * DK, g.bas + 22 * 60 * DK), Math.max(y.bas + 60 * DK, g.v.yatsi + 90 * DK)],
     hatirlat: g => Math.max(g.v.yatsi + 45 * DK, g.bas + 22.5 * 60 * DK), ne_zaman: '22:30, yazın yatsıdan sonra', varsayilan: true
   },
   {
@@ -106,16 +114,16 @@ export const SUNNETLER = [
   },
   {
     id: 'beyaz', grup: 'oruc', ad: 'Aydınlık günler orucu', bildirim: 'Yarın aydınlık günler başlıyor',
-    ne: 'Her hicri ayın 13, 14 ve 15. günlerinde oruç tutmak (eyyâm ı bîd).',
+    ne: 'Her hicri ayın 13, 14 ve 15. günlerinde oruç tutmak (eyyâmı bîd).',
     kaynak: 'Tirmizî, Savm, 54', ne_zaman: 'Hicri ayın 12. günü akşamı',
     ...oruc(y => nafile(y) && y.h.gun === (y.h.ay === 12 ? 14 : 13)),
-    pencere: (g, o, y) => [g.v.aksam, y.v.aksam + (y.h.ay === 12 ? 1 : 2) * GUN]
+    pencere: (g, o, y) => [g.v.aksam, y.v.aksam + (y.h.ay === 12 ? 1 : 2) * GUN], uzun: 3
   },
   {
     id: 'asure', grup: 'oruc', ad: 'Aşure orucu', bildirim: 'Yarın 9 Muharrem',
     ne: 'Muharremin 9. ve 10. günlerinde oruç tutmak.',
     kaynak: 'Müslim, Sıyâm, 134; Tirmizî, Savm, 50', ne_zaman: '8 Muharrem akşamı',
-    ...oruc(y => y.h.ay === 1 && y.h.gun === 9), pencere: (g, o, y) => [g.v.aksam, y.v.aksam + GUN]
+    ...oruc(y => y.h.ay === 1 && y.h.gun === 9), pencere: (g, o, y) => [g.v.aksam, y.v.aksam + GUN], uzun: 2
   },
   {
     id: 'arefe', grup: 'oruc', ad: 'Arefe orucu', bildirim: 'Yarın Kurban Bayramı arefesi',
@@ -127,7 +135,7 @@ export const SUNNETLER = [
     id: 'sevval', grup: 'oruc', ad: 'Şevval orucu', bildirim: 'Şevval orucu başlıyor',
     ne: 'Ramazandan sonra şevval ayında altı gün oruç tutmak. Peş peşe olması gerekmez.',
     kaynak: 'Müslim, Sıyâm, 204', ne_zaman: 'Bayramın ilk günü akşamı',
-    ...oruc(y => y.h.ay === 10 && y.h.gun === 2), pencere: (g, o, y) => [g.v.aksam, y.v.aksam + 27 * GUN]
+    ...oruc(y => y.h.ay === 10 && y.h.gun === 2), pencere: (g, o, y) => [g.v.aksam, y.v.aksam + 27 * GUN], uzun: 28
   },
   {
     id: 'sahur', grup: 'ozel', ad: 'Sahura kalkmak', bildirim: 'Sahur vakti',
@@ -184,7 +192,8 @@ export function sunnetBildirimleri(yer, secim, ms, dil) {
   const en = dil === 'en', cevir = s => (en ? sunnetEn(s) : s);
   const [o, g, y] = [-1, 0, 1].map(d => gunBilgisi(yer, ms + d * GUN));
   const l = SUNNETLER.filter(s => secim.includes(s.id) && (!s.gun || s.gun(g, y)) && !s.sus?.(g)).map(cevir)
-    .map(s => ({ an: s.hatirlat(g, o, y), id: s.id, baslik: s.bildirim, metin: s.ne, sekme: 'sunnet' }));
+    .map(s => ({ an: Math.max(s.hatirlat(g, o, y), s.pencere(g, o, y)[0]), // kuzeyde kısa gecelerde vakit girmeden haber verilmesin
+      id: s.id, baslik: s.bildirim, metin: s.ne, sekme: 'sunnet' }));
   if (secim.includes('gunun')) {
     const s = cevir(gununSunneti(g));
     l.push({ an: Math.max(g.v.gunes + 30 * DK, g.bas + 9.5 * 60 * DK), id: 'gunun', baslik: `${en ? 'Sunnah of the day' : 'Günün sünneti'}: ${s.ad}`, metin: s.ne, sekme: 'sunnet' });

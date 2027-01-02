@@ -1,6 +1,7 @@
 import ActivityKit
 import AlarmKit
 import SwiftUI
+import UIKit
 import UserNotifications
 import WidgetKit
 
@@ -154,12 +155,13 @@ final class Bildirimler: NSObject, UNUserNotificationCenterDelegate {
 
     /// O namazın "vakti çıkıyor" uyarısı plandan düşer, web tarafı açılınca işareti alır.
     func kildi(_ n: String, _ g: String, _ bitti: @escaping () -> Void = { }) {
-        Bugun.isaretle(n, g); WidgetCenter.shared.reloadTimelines(ofKind: "bugun")
+        if !Bugun.isaretle(n, g) { d.set((d.array(forKey: "kildi") as? [[String: String]] ?? []) + [["namaz": n, "gun": g]], forKey: "kildi") }
+        WidgetCenter.shared.reloadTimelines(ofKind: "bugun")
         if var p = plan { p.liste.removeAll { $0.u != nil && $0.n == n && $0.g == g }; plan = p }
         dagit(bitti)
     }
     func kildiAl() -> String {
-        // Eski sürümün sakladıkları da alınır.
+        // Eski sürümün ve ortak klasöre yazılamayınca uygulamanın sakladıkları da alınır.
         let k = (d.array(forKey: "kildi") as? [[String: String]] ?? []) + Bugun.isaretler(); d.removeObject(forKey: "kildi"); Bugun.isaretSil()
         return (try? JSONEncoder().encode(k)).flatMap { String(data: $0, encoding: .utf8) } ?? "[]"
     }
@@ -170,7 +172,12 @@ final class Bildirimler: NSObject, UNUserNotificationCenterDelegate {
     func userNotificationCenter(_ c: UNUserNotificationCenter, didReceive r: UNNotificationResponse, withCompletionHandler h: @escaping () -> Void) {
         let b = r.notification.request.content.userInfo
         DispatchQueue.main.async {
-            if r.actionIdentifier == "kildim" { self.kildi(b["n"] as? String ?? "", b["g"] as? String ?? "", { DispatchQueue.main.async(execute: h) }); return }
+            if r.actionIdentifier == "kildim" {
+                self.kildi(b["n"] as? String ?? "", b["g"] as? String ?? "", { DispatchQueue.main.async(execute: h) })
+                // Uygulama açıkken basılırsa sayfa işareti hemen alsın.
+                if UIApplication.shared.applicationState == .active { self.ekran?.js("document.dispatchEvent(new Event('visibilitychange'))") }
+                return
+            }
             if r.actionIdentifier == UNNotificationDefaultActionIdentifier { self.git(b["s"] as? String ?? "vakit", b["ezan"] as? Bool ?? false, b["deneme"] as? Bool ?? false) }
             h()
         }

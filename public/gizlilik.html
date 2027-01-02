@@ -11,31 +11,36 @@
 <body><main>
 <nav><a href="./">Ufuk’a dön</a><a href="privacy.html" lang="en">English</a></nav>
 <h1>Ufuk gizlilik politikası</h1>
-<p class="t">Geliştirici: Numan AK. Uygulama: Ufuk (com.numanak.ufuk) ve web sürümü. Son güncelleme: 1 Ocak 2027.</p>
+<p class="t">Geliştirici: Numan AK. Uygulama: Ufuk (com.numanak.ufuk), Android, iPhone ve web sürümü. Son güncelleme: 2 Ocak 2027.</p>
 <p><b>Kısaca:</b> Ufuk hesap istemez, reklam göstermez, seni izlemez ve verini satmaz. Kayıtların cihazında durur.</p>
-<h2>Cihazından çıkmayanlar</h2>
-<p>Namaz takibi, kaza borcu, oruç, zikir, sünnet, hatim ve kayıtlı ayetlerin ile seçtiğin ayarlar yalnızca cihazında tutulur. Geliştirici bunları göremez. Telefon uygulamalarında bildirimleri, ezanı ve widget’ları telefonun kendisi verir, bunun için sunucuya bir şey gönderilmez.</p>
+<h2>Cihazında tutulanlar</h2>
+<p>Namaz takibi, kaza borcu, oruç, zikir, sünnet, hatim ve kayıtlı ayetlerin ile seçtiğin ayarlar cihazında tutulur. Geliştirici bunları göremez. Tek istisna, web sürümünde bildirimleri açanların o gün kıldım dediği vakitlerdir, aşağıda anlatılır.</p>
+<p>Telefon uygulamalarında bildirimleri, ezanı ve widget’ları telefonun kendisi verir, bunun için sunucuya bir şey gönderilmez. Bugün widget’ı kıldığın namazları ana ekranında gösterir, widget’tan ya da bildirimden verdiğin “kıldım” işareti de telefonda kalır. iPhone’da iCloud yedeği açıksa kayıtların telefonun kendi yedeğine girebilir.</p>
 <h2>Konum</h2>
-<p>Telefon uygulamaları konum iznini ilk açılışta ister. İzin verirsen, vakitler ve kıble doğru kalsın diye uygulamayı açtığında yerini yeniden okur. Şehrini listeden seçersen bunu yapmaz. Web sürümü izni yalnızca “Konumumu kullan” ya da “Yakındaki camiler” seçeneğini kullandığında ister. Konumun cihazında saklanır. Telefonundan yalnızca “Yakındaki camiler” bölümünü açtığında çıkar ve camileri bulmak için OpenStreetMap’e gönderilir. İzin vermezsen şehrini listeden seçebilirsin. Arka planda konum alınmaz. Android uygulaması yalnızca yaklaşık konumu, iPhone uygulaması izin verdiğin kesinlikteki konumu alır.</p>
+<p>Telefon uygulamaları konum iznini ilk açılışta ister. İzin verirsen, vakitler ve kıble doğru kalsın diye uygulamayı açtığında yerini yeniden okur. Şehrini listeden seçersen bunu yapmaz. Web sürümü izni yalnızca “Konumumu kullan” ya da “Yakındaki camiler” seçeneğini kullandığında ister. İzin vermezsen şehrini listeden seçebilirsin. Arka planda konum alınmaz. Android uygulaması yalnızca yaklaşık konumu, iPhone uygulaması izin verdiğin kesinlikteki konumu alır.</p>
+<p>Konumun cihazında saklanır. Telefon uygulamalarında cihazından yalnızca “Yakındaki camiler” bölümünü kullandığında çıkar ve camileri bulmak için OpenStreetMap’e gönderilir. Konum izni açıksa arama, bölümü açtığında başlar.</p>
 <h2>İnternetten alınanlar</h2>
-<p>Bazı özellikler dış hizmetlere bağlanır. Bu hizmetler her web isteğinde olduğu gibi internet adresini (IP) görür:</p>
+<p>Bazı özellikler dış hizmetlere doğrudan bağlanır. Bu hizmetler her web isteğinde olduğu gibi internet adresini (IP) ve istenen içeriği görür. Ufuk’un geliştiricisine bu isteklerden bir şey gelmez, hizmetlerin ne kadar kayıt tuttuğunu kendi gizlilik kuralları belirler.</p>
 <ul>
-<li><b>OpenStreetMap (Overpass):</b> Yakındaki camileri ararken bulunduğun yer bu hizmete gönderilir.</li>
-<li><b>Open-Meteo:</b> Şehir ararken yazdığın ad gönderilir.</li>
-<li><b>QuranEnc.com:</b> Meal metinleri.</li>
-<li><b>jsDelivr:</b> Okunuş ve tefsir metinleri.</li>
-<li><b>Islamic Network:</b> Kur’an kıraati.</li>
+<li><b>OpenStreetMap (overpass-api.de):</b> Yakındaki camileri ararken bulunduğun yer.</li>
+<li><b>Open-Meteo:</b> Şehir ararken yazdığın ad.</li>
+<li><b>QuranEnc.com:</b> Meal metinleri. Hangi surenin istendiği görülür.</li>
+<li><b>jsDelivr:</b> Okunuş ve tefsir metinleri. Hangi surenin ya da ayetin istendiği görülür.</li>
+<li><b>Islamic Network:</b> Kur’an kıraati. Dinlenen ayetler görülür.</li>
 </ul>
-<p>Bütün bağlantılar şifrelidir (HTTPS).</p>
+<p>Bütün bağlantılar şifrelidir (HTTPS). İnen meal, okunuş ve tefsir internetsiz de açılsın diye cihazında saklanır.</p>
+<p>Bir camiye dokununca Google Haritalar yol tarifi, tefsirdeki “Daha genişi” bağlantısına dokununca ilgili site açılır. Oralarda o sitelerin gizlilik kuralları geçerlidir.</p>
 <h2>Yalnızca web sürümünde</h2>
-<p>Hatırlatıcılar bölümünü açtığında bildirim sunucusuna ulaşılıp ulaşılamadığına bakılır. Tarayıcıda bildirimleri açarsan bildirim adresin, yaklaşık konumun (1 km), saat dilimin, bildirim seçimlerin ve o gün kıldım dediğin vakitler Cloudflare üzerindeki sunucuda tutulur. Bildirimleri kapatınca silinir. Web sayfası GitHub Pages’te durur, GitHub ziyaretlerin teknik kaydını tutabilir.</p>
+<p>Hatırlatıcılar bölümünü açtığında bildirim sunucusuna ulaşılıp ulaşılamadığına bakılır. Tarayıcıda bildirimleri açarsan şunlar Cloudflare üzerindeki sunucuda tutulur: tarayıcının verdiği bildirim adresi ve anahtarları, yaklaşık konumun (1 km), saat dilimin, hesap yöntemin, dilin, bildirim seçimlerin ve en son işaretlediğin günde kıldım dediğin vakitler. Bunlar yalnızca bildirimi doğru anda göndermek ve kıldığın namaz için uyarmamak içindir. Bildirim, şifrelenmiş olarak tarayıcının kendi bildirim hizmetinden (Google, Apple, Mozilla ya da Microsoft) geçer.</p>
+<p>Bildirimleri Ufuk’tan kapatınca bu kayıt hemen silinir. Tarayıcı izni kaldırılmış ya da adres geçersiz olmuşsa, bildirim ulaştırılamadığı anlaşılınca kendiliğinden silinir.</p>
+<p>Cloudflare sunucuya gelen isteklerin, GitHub da sayfanın durduğu GitHub Pages ziyaretlerinin teknik kaydını (internet adresi gibi) güvenlik için bir süre tutabilir.</p>
 <h2>Fotoğraflar ve paylaşım</h2>
 <p>Durum görseline kendi fotoğrafını koyarsan fotoğraf cihazında işlenir, hiçbir yere yüklenmez. Bir görseli yalnızca sen Paylaş’a basınca seçtiğin uygulamaya gönderir.</p>
-<h2>Verini silme</h2>
-<p>Uygulamayı kaldırınca ya da telefon ayarlarından verilerini temizleyince bütün kayıtlar silinir. Web sürümünde bildirimleri kapat ve sitenin verilerini tarayıcından temizle. Menü’den aldığın yedek dosyası sana aittir, istediğinde silebilirsin.</p>
+<h2>Saklama ve silme</h2>
+<p>Cihazındaki kayıtlar sen silene kadar durur. Uygulamayı kaldırınca ya da telefon ayarlarından verilerini temizleyince hepsi silinir. Web sürümünde önce bildirimleri kapat, sonra sitenin verilerini tarayıcından temizle. Menü’den aldığın yedek dosyası sana aittir, istediğinde silebilirsin. Hesap olmadığı için silinecek bir hesap yoktur.</p>
 <h2>Çocuklar</h2>
-<p>Ufuk çocuklardan bilerek kişisel veri toplamaz.</p>
+<p>Ufuk 13 yaş ve üstü içindir, çocuklara yönelik değildir ve çocuklardan bilerek kişisel veri toplamaz.</p>
 <h2>Değişiklikler ve iletişim</h2>
-<p>Bu metin değişirse yeni hali bu sayfada yayınlanır. Soruların için: <a href="https://github.com/numan-ak/ufuk/issues">github.com/numan-ak/ufuk/issues</a> ya da uygulamanın mağaza sayfasındaki e-posta adresi.</p>
+<p>Bu metin değişirse yeni hali, tarihiyle birlikte bu sayfada yayınlanır. Gizlilikle ilgili soru ve isteklerin için: <a href="mailto:hello@numanak.com">hello@numanak.com</a>. Hata ve önerileri <a href="https://github.com/numan-ak/ufuk/issues">github.com/numan-ak/ufuk/issues</a> adresine de yazabilirsin. Orası herkese açıktır, kişisel bilgi yazma.</p>
 </main></body>
 </html>

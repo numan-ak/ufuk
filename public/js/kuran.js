@@ -33,25 +33,28 @@ async function sakla(url) {
   const c = 'caches' in window ? await caches.open(DEPO).catch(() => null) : null;
   const eski = await c?.match(url);
   if (eski) return eski.json();
-  const r = await fetch(url, { signal: AbortSignal.timeout(20000) });
+  const r = await fetch(url, { signal: AbortSignal.timeout?.(20000) });
   if (!r.ok) throw new Error(r.status);
-  if (c) c.put(url, r.clone()).catch(() => {});
-  return r.json();
+  const veri = await r.clone().json(); // bozuk cevap saklanmasın, yoksa o sure bir daha hiç açılmaz
+  if (c) c.put(url, r).catch(() => {});
+  return veri;
 }
 const sade = s => s.toLocaleLowerCase('tr').normalize('NFD').replace(/[\u0300-\u036f’'\s-]/g, '').replace(/ı/g, 'i');
+/** Aranan sure adı: "Kehf suresi" ile "Surah Al-Kahf" yazan da bulsun. */
+export const sureAdi = a => { const s = sade(a); return s.replace(/^surah|sure(si)?$/g, '') || s; };
 
 // Cüz başlangıçları: sure, ayet
 const CUZ = [[1, 1], [2, 142], [2, 253], [3, 93], [4, 24], [4, 148], [5, 82], [6, 111], [7, 88], [8, 41], [9, 93], [11, 6], [12, 53], [15, 1], [17, 1], [18, 75], [21, 1], [23, 1], [25, 21], [27, 56], [29, 46], [33, 31], [36, 28], [39, 32], [41, 47], [46, 1], [51, 31], [58, 1], [67, 1], [78, 1]];
 const BOY = [-1, 4];
 
-export function kuranKur({ $, el, oku, yaz, ileti, bugun, ramazan, durum }) {
+export function kuranKur({ $, el, oku, yaz, ileti, bugun, ramazan, durum, sustur = () => {} }) {
   const d = oku('kuran', { meal: 'turkish_rwwad', tefsir: '', okunus: false, mealli: null, zemin: 'gece', son: null, boy: 0, liste: 'sure', kayit: [], hatim: null });
   if (!MEALLER.some(m => m[0] === d.meal)) d.meal = MEALLER[0][0]; // dil değiştiyse o dilin ilk meali
   if (!TEFSIRLER.some(t => t[0] === d.tefsir)) d.tefsir = TEFSIRLER[0][0];
   d.mealli ??= d.bicim === 'ayet'; delete d.bicim;
   // Okunuş da meal de kapalıysa mushaf sayfası, biri açıksa ayet ayet görünüm
   const bicim = () => (d.okunus || d.mealli ? 'ayet' : 'sayfa');
-  let liste = null, sayfalar = null, acik = null, metin = [], gozcu = null, calan = null, ayetNo = 0, sira = 0, geriVar = false, arama = null;
+  let liste = null, sayfalar = null, acik = null, metin = [], gozcu = null, calan = null, ayetNo = 0, sira = 0, geriVar = false, donuyor = false, arama = null;
   const ses = new Audio(), kok = $('kuran'), kutu = kok.querySelector('.kaydir');
   const kimlik = (no, n) => liste[no - 1][3] + n;
   const sayfaNo = i => sayfalar.findLastIndex(x => x <= i) + 1;
@@ -87,7 +90,7 @@ export function kuranKur({ $, el, oku, yaz, ileti, bugun, ramazan, durum }) {
       }) : [el('li', { className: 'bos', textContent: T('Kaydettiğin ayet yok. Okurken bir ayete dokun, sonra Kaydet’e bas.', 'No saved verses. Tap a verse while reading, then press Save.') })]));
       return;
     }
-    const sureler = liste.map((s, i) => ({ s, no: i + 1 })).filter(({ s, no }) => !a || (yer ? no === +yer[1] : sade(s[0]).includes(sade(a)) || (s[5] && sade(s[5]).includes(sade(a)))));
+    const ad = sureAdi(a), sureler = liste.map((s, i) => ({ s, no: i + 1 })).filter(({ s, no }) => !a || (yer ? no === +yer[1] : sade(s[0]).includes(ad) || (s[5] && sade(s[5]).includes(ad))));
     const mealde = !yer && a.length >= 3;
     if (mealde && arama?.q === a && arama.meal === d.meal) { sonucYaz(satir, sureler); return; }
     $('sureler').replaceChildren(...(sureler.length ? sureler.map(({ s, no }) => satir(no, s[0], T(`${s[2]} ayet, ${s[4]}`, `${s[5] ? s[5] + ', ' : ''}${s[2]} verses`), s[1], () => sureAc(no, +$('sure-ara').dataset.ayet || 1)))
@@ -140,9 +143,9 @@ export function kuranKur({ $, el, oku, yaz, ileti, bugun, ramazan, durum }) {
       el('div', { className: 'yan' }, oku_, ayar));
   }
   function hatimAyar() {
-    const h = d.hatim;
-    $('hatim-sure').replaceChildren(...kalanGunler().map(([g, ad]) => el('option', { value: g, textContent: ad })), ...(h?.bit ? [el('option', { value: 0, textContent: T('Süreyi değiştirme', 'Keep the same time') })] : []));
-    $('hatim-sure').value = h?.bit && hatimDurum(h, bugun()).kalanGun > 0 ? 0 : 30;
+    const h = d.hatim, suruyor = h?.bit && hatimDurum(h, bugun()).kalanGun > 0;
+    $('hatim-sure').replaceChildren(...kalanGunler().map(([g, ad]) => el('option', { value: g, textContent: ad })), ...(suruyor ? [el('option', { value: 0, textContent: T('Süreyi değiştirme', 'Keep the same time') })] : []));
+    $('hatim-sure').value = suruyor ? 0 : 30;
     $('hatim-sayfa').value = h?.sayfa || 0; $('hatim-birak').hidden = !h?.bit; $('hatim-kaydet').textContent = h?.bit ? T('Kaydet', 'Save') : T('Hatme başla', 'Start a khatm');
     hatimHesap(); $('d-hatim').showModal();
   }
@@ -223,7 +226,7 @@ export function kuranKur({ $, el, oku, yaz, ileti, bugun, ramazan, durum }) {
         const n = i + 1, yeniSp = sayfaNo(ilk + n);
         if (yeniSp !== sp) { if (sp) parcalar.push(el('p', { className: 'sayfa-no', textContent: T(`Sayfa ${yeniSp}, ${cuzNo(no, n)}. cüz`, `Page ${yeniSp}, juz ${cuzNo(no, n)}`) })); p = el('p', { className: 'mushaf', lang: 'ar', dir: 'rtl' }); parcalar.push(p); sp = yeniSp; }
         const a = el('span', { id: 'a' + n, className: 'ay', tabIndex: 0 }, ...isaretli(t, n));
-        a.setAttribute('role', 'button'); a.onclick = () => ayetAc(n); a.onkeydown = e => { if (e.key === 'Enter') ayetAc(n); };
+        a.setAttribute('role', 'button'); a.onclick = () => ayetAc(n); a.onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); ayetAc(n); } };
         p.append(a);
         if (biten(n)) parcalar.push(sayfaSonu(biten(n)));
       });
@@ -249,32 +252,35 @@ export function kuranKur({ $, el, oku, yaz, ileti, bugun, ramazan, durum }) {
   }
   function yerYaz(n) {
     $('okuma-yer').textContent = T(`Sayfa ${sayfaNo(kimlik(acik, n))}, ${cuzNo(acik, n)}. cüz`, `Page ${sayfaNo(kimlik(acik, n))}, juz ${cuzNo(acik, n)}`);
-    $('okuma').style.setProperty('--ilerle', n / metin.length);
+    ilerleme.style.setProperty('--ilerle', n / metin.length); // bütün okuma kabına yazılırsa uzun surede her ayette binlerce öge yeniden hesaplanır
   }
+  const ilerleme = $('okuma').querySelector('.okuma-ust i');
   function kaydir(n) { if (n > 1) $('a' + Math.min(n, metin.length)).scrollIntoView(); else kutu.scrollTop = 0; }
+  /** Geç gelen meal satırları uzatırken okunan ayet ekranda olduğu yerde kalır. */
+  function yerindeYaz(f) {
+    const a = $('a' + (d.son?.[0] === acik ? Math.min(d.son[1], metin.length) : 1)), once = a.getBoundingClientRect().top;
+    f(); kutu.scrollTop += a.getBoundingClientRect().top - once;
+  }
 
   async function mealAl(no) { return (await sakla(ACIK + d.meal + '/' + no)).result; }
   const okunusAl = async no => { const r = await sakla(OKUNUS(no)); return EN ? r.verses.map(v => okunusEn(v.transliteration)) : r.chapter.map(v => okunusTr(v.text)); };
   async function okunusYukle(no) {
     if (!d.okunus) return;
-    const yer = d.son?.[0] === no ? d.son[1] : 1;
     try {
       const l = await okunusAl(no);
       if (acik !== no) return;
-      l.forEach((t, i) => kok.querySelector(`#a${i + 1} .okunus`)?.replaceChildren(t));
+      yerindeYaz(() => l.forEach((t, i) => $('a' + (i + 1))?.querySelector('.okunus')?.replaceChildren(t)));
       if (!d.mealli) $('meal-kaynak').textContent = T('Okunuş yardımcıdır, Arapça harflerin yerini tam tutmaz.', 'Transliteration is only a guide and cannot fully replace the Arabic letters.');
-      kaydir(yer);
     } catch { if (acik === no) ileti(T('Okunuş yüklenemedi. İnternetini kontrol et.', 'Could not load the transliteration. Check your connection.')); }
   }
   async function mealYukle(no) {
     if (!d.mealli) return;
-    const m = MEALLER.find(x => x[0] === d.meal), secili = d.meal, yer = d.son?.[0] === no ? d.son[1] : 1;
+    const m = MEALLER.find(x => x[0] === d.meal), secili = d.meal;
     try {
       const r = await mealAl(no);
       if (acik !== no || d.meal !== secili || !d.mealli) return;
-      for (const x of r) kok.querySelector(`#a${x.aya} .meal`)?.replaceChildren(x.translation, ...(x.footnotes ? [el('small', { textContent: x.footnotes })] : []));
+      yerindeYaz(() => { for (const x of r) $('a' + x.aya)?.querySelector('.meal')?.replaceChildren(x.translation, ...(x.footnotes ? [el('small', { textContent: x.footnotes })] : [])); });
       $('meal-kaynak').textContent = T(`Meal: ${m[1]}, QuranEnc.com, sürüm ${m[2]}.`, `Translation: ${m[1]}, QuranEnc.com, version ${m[2]}.`);
-      kaydir(yer);
     } catch {
       if (acik === no) ileti(T('Meal yüklenemedi. İnternetini kontrol et.', 'Could not load the translation. Check your connection.')), $('meal-kaynak').textContent = T('Meal yüklenemedi. İnternet gelince sureyi yeniden aç. Açtığın mealler sonra internetsiz de okunur.', 'Could not load the translation. Open the surah again when you are online. Translations you have opened can be read offline later.');
     }
@@ -355,10 +361,15 @@ export function kuranKur({ $, el, oku, yaz, ileti, bugun, ramazan, durum }) {
   }
   function sus() { ses.pause(); calan = null; isaret(); }
   async function cal(n) {
+    if (!calan) sustur();
     calan = n; isaret();
     ses.src = `${SES}${kimlik(acik, n)}.mp3`;
-    try { await ses.play(); } catch (e) { if (e.name !== 'AbortError') { sus(); ileti(T('Kıraat yüklenemedi. İnternetini kontrol et.', 'Could not load the recitation. Check your connection.')); } }
+    try { await ses.play(); } catch (e) { if (e.name !== 'AbortError' && calan === n) koptu(); }
   }
+  function koptu() { sus(); ileti(T('Kıraat yüklenemedi. İnternetini kontrol et.', 'Could not load the recitation. Check your connection.')); }
+  ses.onerror = () => { if (calan) koptu(); }; // ayetin ortasında internet giderse
+  // Telefon (arama, başka uygulama, kilit ekranı) durdurduysa çubuk çalıyor gibi kalmasın.
+  ses.onpause = () => { if (calan && ses.paused && !ses.ended) sus(); };
   ses.onended = () => { if (calan && calan < metin.length) cal(calan + 1); else sus(); };
   $('sure-dinle').onclick = () => cal(1); $('calar-dur').onclick = sus;
   $('calar-ad').onclick = () => { if (calan) $('a' + calan)?.scrollIntoView({ block: 'center', behavior: 'smooth' }); };
@@ -367,12 +378,13 @@ export function kuranKur({ $, el, oku, yaz, ileti, bugun, ramazan, durum }) {
   $('sure-ara').onkeydown = e => { if (e.key === 'Enter') { e.preventDefault(); $('sureler').querySelector('button')?.click(); } };
   $('kaldigin').onclick = () => sureAc(...d.son);
   function listeyeDon() { sira++; sus(); acik = null; gozcu?.disconnect(); $('okuma').hidden = true; $('kuran-liste').hidden = false; delete document.body.dataset.okuma; listeYaz(); kutu.scrollTop = 0; }
-  addEventListener('popstate', () => { if (!geriVar) return; geriVar = false; for (const x of ['d-ayet', 'd-okuma', 'd-hatim']) $(x).close(); if (acik) listeyeDon(); });
-  $('sureler-don').onclick = () => (geriVar ? history.back() : listeyeDon());
+  addEventListener('popstate', () => { donuyor = false; if (!geriVar) return; geriVar = false; for (const x of ['d-ayet', 'd-okuma', 'd-hatim']) $(x).close(); if (acik) listeyeDon(); });
+  // Hızlı çift dokunuş iki kez geri gidip uygulamadan çıkarmasın.
+  $('sureler-don').onclick = () => { if (!geriVar) listeyeDon(); else if (!donuyor) { donuyor = true; history.back(); } };
   $('onceki').onclick = () => sureAc(acik - 1); $('sonraki').onclick = () => sureAc(acik + 1);
   gorunum();
   return {
-    ac() { if (acik) document.body.dataset.okuma = ''; else listeYaz().catch(() => ileti(T('Sure listesi yüklenemedi.', 'Could not load the surah list.'))); },
+    ac() { if (acik) { document.body.dataset.okuma = ''; if (geriVar) history.replaceState({ okuma: true }, ''); } else listeYaz().catch(() => ileti(T('Sure listesi yüklenemedi.', 'Could not load the surah list.'))); },
     zeminSec(z) { d.zemin = z; yaz('kuran', d); gorunum(); }, sus, kapat() { sus(); delete document.body.dataset.okuma; }, sureAc, async ayetGoster(no, n) { await sureAc(no, n); if (acik === no) ayetAc(Math.min(n, metin.length)); }
   };
 }

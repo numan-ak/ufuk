@@ -107,6 +107,14 @@ function resimCiz(c, r, W, H, z, ...bolge) {
   });
 }
 
+/** Telefon fotoğrafı 50 MB ve üstü bellek tutabilir: karta yetecek boya indirilir, büyüğü hemen bırakılır. */
+function kucult(r) {
+  const o = Math.min(1, Math.max(1080 / r.width, 1920 / r.height)), t = document.createElement('canvas');
+  t.width = Math.round(r.width * o); t.height = Math.round(r.height * o);
+  const c = t.getContext('2d'); c.imageSmoothingQuality = 'high'; c.drawImage(r, 0, 0, t.width, t.height); r.close?.();
+  return t;
+}
+
 const TEBRIK = { 'Ramazan başlangıcı': 'Hayırlı Ramazanlar', 'Kadir Gecesi': 'Kadir Geceniz mübarek olsun', 'Kurban Bayramı arefesi': 'Arefe Gününüz mübarek olsun', 'Hicri yılbaşı': 'Hicri yeni yılınız mübarek olsun', 'Aşure Günü': 'Aşure Gününüz mübarek olsun', 'Üç ayların başlangıcı': 'Üç aylarınız mübarek olsun' };
 /** Paylaşılan bağlantının adı: 'Miraç Kandili' için 'mirac-kandili' */
 export const kisaAd = ad => ad.toLocaleLowerCase('tr').normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/ı/g, 'i').replace(/[^a-z]+/g, '-');
@@ -121,7 +129,7 @@ export function durumKur({ $, el, oku, yaz, ileti, kaynaklar }) {
   const zeminSec = id => { d.zemin = id; if (id !== 'foto') yaz('durum', d); goster(); };
   $('durum-foto').onchange = async e => {
     const f = e.target.files[0]; e.target.value = ''; if (!f) return;
-    try { foto = await createImageBitmap(f); zeminSec('foto'); } catch { ileti(T('Bu fotoğraf açılamadı. Başka bir fotoğraf dene.', 'This photo could not be opened. Try another one.')); }
+    try { foto = kucult(await createImageBitmap(f)); zeminSec('foto'); } catch { ileti(T('Bu fotoğraf açılamadı. Başka bir fotoğraf dene.', 'This photo could not be opened. Try another one.')); }
   };
   let bag = '', liste = [], secili = null, n = 0, dosya = null, sira = 0;
   const sec = (kutu, ogeler, bu, f) => kutu.replaceChildren(...ogeler.map(([id, ad]) => { const b = el('button', { type: 'button', textContent: ad }); b.setAttribute('aria-pressed', id === bu); b.onclick = () => f(id); return b; }));

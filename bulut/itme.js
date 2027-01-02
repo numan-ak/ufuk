@@ -37,10 +37,11 @@ export async function kimlikBasligi(adres, konu, anahtar) {
 
 /** Bildirimi gönderir, itme servisinin durum kodunu döndürür (ulaşılamazsa 0). */
 export async function it(abonelik, icerik, konu, anahtar) {
-  const body = await sifrele(JSON.stringify(icerik), abonelik.keys);
+  let body;
+  try { body = await sifrele(JSON.stringify(icerik), abonelik.keys); } catch { return 400; } // alıcının anahtarı bozuk: kayıt sonunda silinsin
   const headers = { Authorization: await kimlikBasligi(abonelik.endpoint, konu, anahtar), 'Content-Encoding': 'aes128gcm', 'Content-Type': 'application/octet-stream', TTL: '600', Urgency: 'high' };
   try {
-    const r = await fetch(abonelik.endpoint, { method: 'POST', headers, body, signal: AbortSignal.timeout(10000) });
+    const r = await fetch(abonelik.endpoint, { method: 'POST', headers, body, redirect: 'manual', signal: AbortSignal.timeout(10000) });
     await r.body?.cancel();
     return r.status;
   } catch { return 0; }

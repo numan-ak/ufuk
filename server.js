@@ -58,9 +58,12 @@ function planla(a, sonra) { a.siradaki = siradaki(a.yer, a.tercih, sonra); }
 async function gonder(a, veri, omur = 600) {
   try {
     await webpush.sendNotification(a.abonelik, JSON.stringify(veri), { TTL: omur, urgency: 'high', timeout: 10000 });
+    a.hata = 0;
     return true;
   } catch (e) {
-    if (e.statusCode === 404 || e.statusCode === 410) { aboneler.delete(a.id); kaydet(); }
+    // Adres silinmişse ya da art arda yirmi kez reddedilmişse kayıt tutulmaz (bulut/index.js ile aynı).
+    a.hata = (a.hata || 0) + 1;
+    if (e.statusCode === 404 || e.statusCode === 410 || a.hata >= 20) { aboneler.delete(a.id); kaydet(); }
     else console.error('Bildirim gönderilemedi:', e.statusCode || e.message);
     return false;
   }
@@ -106,25 +109,27 @@ function govde(req) {
 
 const TUR = {
   '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8',
-  '.svg': 'image/svg+xml', '.png': 'image/png', '.woff2': 'font/woff2', '.mp3': 'audio/mpeg', '.wav': 'audio/wav', '.m4a': 'audio/mp4', '.json': 'application/json; charset=utf-8', '.webmanifest': 'application/manifest+json; charset=utf-8'
+  '.svg': 'image/svg+xml', '.png': 'image/png', '.jpg': 'image/jpeg', '.txt': 'text/plain; charset=utf-8', '.woff2': 'font/woff2', '.mp3': 'audio/mpeg', '.wav': 'audio/wav', '.m4a': 'audio/mp4', '.json': 'application/json; charset=utf-8', '.webmanifest': 'application/manifest+json; charset=utf-8'
 };
 const GUVENLIK = {
   'Content-Security-Policy': `default-src 'self'; img-src 'self' data:; connect-src 'self'${SUNUCU && ' ' + SUNUCU} https://overpass-api.de https://geocoding-api.open-meteo.com https://quranenc.com https://cdn.jsdelivr.net; media-src 'self' blob: https://cdn.islamic.network https://*.islamic.network; object-src 'none'; base-uri 'none'; frame-ancestors 'none'`,
   'X-Content-Type-Options': 'nosniff', 'Referrer-Policy': 'no-referrer'
 };
+// Gizlilik ve paylaşım sayfalarının biçimi kendi içindedir. Uygulamanın sayfası bu izni almaz.
+const ICTEN = { 'Content-Security-Policy': GUVENLIK['Content-Security-Policy'] + "; style-src 'self' 'unsafe-inline'" };
 // Uygulama başka adresteyse (GitHub Pages) yalnızca izin verilen adreslerden istek kabul edilir.
 const KOKENLER = new Set((process.env.IZINLI_KOKEN || '').split(',').map(s => s.trim().replace(/\/$/, '')).filter(Boolean));
 const json = (res, kod, v) => { res.writeHead(kod, { 'Content-Type': 'application/json', 'Cache-Control': 'no-store', ...GUVENLIK }); res.end(JSON.stringify(v)); };
 
 const depo = new Map();
 function dosya(yol) {
-  if (depo.has(yol)) return depo.get(yol);
-  const tam = path.join(KOK, yol);
+  const tam = path.join(KOK, yol); // "//index.html" gibi yazımlar aynı kaydı kullanır, bellek şişmez
+  if (depo.has(tam)) return depo.get(tam);
   if (!tam.startsWith(KOK + path.sep) || !fs.existsSync(tam) || !fs.statSync(tam).isFile()) return null;
   const uz = path.extname(tam), ham = fs.readFileSync(tam);
-  const f = { ham, tur: TUR[uz] || 'application/octet-stream', etag: `"${crypto.createHash('sha1').update(ham).digest('hex').slice(0, 16)}"`, uz };
+  const f = { ham, tur: TUR[uz] || 'application/octet-stream', etag: `"${crypto.createHash('sha1').update(ham).digest('hex').slice(0, 16)}"`, uz, icten: uz === '.html' && tam !== path.join(KOK, 'index.html') };
   if (/html|js|css|svg|webmanifest|json/.test(uz)) f.gz = zlib.gzipSync(ham);
-  if (process.env.NODE_ENV !== 'development') depo.set(yol, f);
+  if (process.env.NODE_ENV !== 'development') depo.set(tam, f);
   return f;
 }
 
@@ -179,7 +184,7 @@ const sunucu = http.createServer(async (req, res) => {
     if (req.method !== 'GET' && req.method !== 'HEAD') { res.writeHead(405); return res.end(); }
     const f = dosya(yol === '/' ? 'index.html' : yol.slice(1));
     if (!f) { res.writeHead(404, { 'Content-Type': 'text/plain; charset=utf-8', ...GUVENLIK }); return res.end('Sayfa bulunamadı'); }
-    const baslik = { 'Content-Type': f.tur, ETag: f.etag, Vary: 'Accept-Encoding', ...GUVENLIK, 'Cache-Control': f.uz === '.woff2' ? 'public, max-age=31536000' : 'no-cache' };
+    const baslik = { 'Content-Type': f.tur, ETag: f.etag, Vary: 'Accept-Encoding', ...GUVENLIK, ...(f.icten && ICTEN), 'Cache-Control': f.uz === '.woff2' ? 'public, max-age=31536000' : 'no-cache' };
     if (req.headers['if-none-match'] === f.etag) { res.writeHead(304, baslik); return res.end(); }
     const gz = f.gz && /\bgzip\b/.test(req.headers['accept-encoding'] || '');
     if (gz) baslik['Content-Encoding'] = 'gzip';

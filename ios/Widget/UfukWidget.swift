@@ -22,7 +22,7 @@ struct WidgetGorunum: View {
     let k: Kayit
     var body: some View {
         Group {
-            if let v = k.v {
+            if let v = k.v, v.sonraki(k.date) != nil {
                 switch boy {
                 case .systemMedium: OrtaGorunum(v: v, an: k.date)
                 case .systemLarge: BuyukGorunum(v: v, an: k.date)
@@ -39,7 +39,7 @@ struct WidgetGorunum: View {
                     }
                 default: KucukGorunum(v: v, an: k.date)
                 }
-            } else { AcYazisi() }
+            } else if let v = k.v { AcYazisi(dil: v.dil) } else { AcYazisi() }
         }
         .containerBackground(for: .widget) {
             if boy == .accessoryCircular { AccessoryWidgetBackground() } else if boy == .systemSmall || boy == .systemMedium || boy == .systemLarge { WidgetZemini(v: k.v, an: k.date, boy: boy == .systemSmall ? .kucuk : boy == .systemMedium ? .orta : .buyuk) }

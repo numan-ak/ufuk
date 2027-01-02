@@ -20,8 +20,9 @@ public class AlarmAlici extends BroadcastReceiver {
                 catch (JSONException e) { throw new IllegalStateException(e); }
                 break;
             case Alarmlar.SUS: EzanServisi.sus(); break;
+            case Alarmlar.SES_SUS: AnaEkran.sesSus(); break;
             case Alarmlar.KILDI:
-                EzanServisi.sus();
+                EzanServisi.kildi();
                 Bildirim.sil(c);
                 Alarmlar.kildi(c, i.getStringExtra("n"), i.getStringExtra("g"));
                 VakitWidget.yenile(c, goAsync());

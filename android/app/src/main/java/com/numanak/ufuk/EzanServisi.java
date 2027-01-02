@@ -29,18 +29,28 @@ public class EzanServisi extends Service {
     private MediaPlayer calar;
     private AudioFocusRequest odak;
     private JSONObject x;
+    private boolean sil;
 
     static boolean caliyor() { return calisan != null; }
     static void sus() { EzanServisi s = calisan; if (s != null) s.el.post(s::bitir); }
+    /** "Kıldım": susar, geriye bildirim bırakmaz. Ön plan bildirimini dışarıdan silmeye telefon izin vermez. */
+    static void kildi() { EzanServisi s = calisan; if (s != null) s.el.post(() -> { s.sil = true; s.bitir(); }); }
 
     @Override public IBinder onBind(Intent i) { return null; }
 
     @Override public int onStartCommand(Intent i, int bayrak, int no) {
-        birak();
+        birak(); sil = false;
         try { x = new JSONObject(i.getStringExtra("x")); } catch (JSONException e) { x = new JSONObject(); }
         Bildirim.kanallar(this);
-        if (Build.VERSION.SDK_INT >= 29) startForeground(Bildirim.NO_VAKIT, Bildirim.yap(this, x, "ezan", true), ServiceInfo.FOREGROUND_SERVICE_TYPE_MEDIA_PLAYBACK);
-        else startForeground(Bildirim.NO_VAKIT, Bildirim.yap(this, x, "ezan", true));
+        try {
+            if (Build.VERSION.SDK_INT >= 29) startForeground(Bildirim.NO_VAKIT, Bildirim.yap(this, x, "ezan", true), ServiceInfo.FOREGROUND_SERVICE_TYPE_MEDIA_PLAYBACK);
+            else startForeground(Bildirim.NO_VAKIT, Bildirim.yap(this, x, "ezan", true));
+        } catch (IllegalStateException e) { // Android 15 açılıştan hemen sonra izin vermeyebilir: ezan yerine bildirim
+            Log.w("Ufuk", "ezan öne alınamadı", e);
+            Bildirim.ver(this, x, false);
+            stopSelf();
+            return START_NOT_STICKY;
+        }
         calisan = this;
         oku();
         return START_NOT_STICKY;
@@ -74,7 +84,8 @@ public class EzanServisi extends Service {
         if (calisan != this) return;
         calisan = null;
         birak();
-        stopForeground(STOP_FOREGROUND_DETACH);
+        stopForeground(sil ? STOP_FOREGROUND_REMOVE : STOP_FOREGROUND_DETACH);
+        if (sil) { Bildirim.sil(this); stopSelf(); return; }
         // Kaydırıp kapatılmadıysa düğmesiz hâli kalsın
         boolean duruyor = false;
         for (android.service.notification.StatusBarNotification b : Bildirim.yonetici(this).getActiveNotifications()) if (b.getId() == Bildirim.NO_VAKIT) duruyor = true;

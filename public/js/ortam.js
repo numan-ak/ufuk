@@ -18,11 +18,15 @@ export function ortamKur({ hazir, sakla, tik, degisti }) {
         if (c.acik && a.duration - a.currentTime <= GEC && b.paused) { b.currentTime = 0; b.play().catch(() => {}); }
       };
       // Telefon başka bir ses için durdurduysa düğme de kapalı görünsün.
-      a.onpause = () => { if (c.acik && !a.ended && b.paused) { c.acik = false; degisti(); } };
+      a.onpause = () => { if (c.acik && a.paused && !a.ended && b.paused) { c.acik = false; bittiMi(); } };
+      // Uzunluğu bilinmeyen ya da arkada geciken kayıtta geçiş kaçarsa ses bitip düğme açık kalmasın.
+      a.onended = () => { if (c.acik && b.paused) { b.currentTime = 0; b.play().catch(() => { if (c.acik) { kapat(c); bittiMi(); } }); } };
     });
     return calar[id] = c;
   }
   const kapat = c => { c.acik = false; c.ikili.forEach(a => a.pause()); };
+  /** Çalan kalmadıysa uyku sayacı da durur, sonra açılan sesi kesmesin. */
+  const bittiMi = () => { if (Object.values(calar).some(x => x.acik)) degisti(); else sus(); };
   function sus() { bitis = 0; clearTimeout(sayac); Object.values(calar).forEach(kapat); degisti(); }
   return {
     acikMi: id => !!calar[id]?.acik,
@@ -32,13 +36,13 @@ export function ortamKur({ hazir, sakla, tik, degisti }) {
     /** Dokunuşun içinde, beklemeden çağrılmalı: iPhone sesi ancak öyle açar. */
     async degistir(id) {
       const c = al(id), [a, b] = c.ikili;
-      if (c.acik) { kapat(c); if (!Object.values(calar).some(x => x.acik)) sus(); degisti(); return true; }
+      if (c.acik) { kapat(c); bittiMi(); return true; }
       const url = hazir(id) || `ses/${id}.mp3`;
       if (a.src !== new URL(url, location.href).href) a.src = b.src = url;
       c.acik = true; degisti();
       const p = a.play(); b.play().then(() => {}, () => {}); b.pause();
       a.currentTime = 0;
-      try { await p; } catch (e) { if (c.acik && e.name !== 'AbortError') { kapat(c); degisti(); return false; } }
+      try { await p; } catch (e) { if (c.acik && e.name !== 'AbortError') { kapat(c); bittiMi(); return false; } }
       sakla(id); return true;
     },
     sure(dk) { clearTimeout(sayac); bitis = dk ? Date.now() + dk * 60000 : 0; if (dk) sayac = setTimeout(sus, dk * 60000); degisti(); }
