@@ -51,7 +51,7 @@ export function zikirKur({ oku, yaz, ileti, sakin }) {
     if (!d.ses) return;
     tonAc(); tonHazirla('imame');
     // Her tane biraz farklı duyulur, aynı sesin tekrarı kulağı yorar.
-    cal('tane', { perde: .93 + Math.random() * .14, guc: .75 + Math.random() * .25 });
+    cal('boncuk', { perde: .93 + Math.random() * .14, guc: .75 + Math.random() * .25 });
     if (buyuk) { cal('imame', { bekle: .12 }); if (durum().bitti) cal('imame', { perde: .86, bekle: .62, guc: .9 }); }
   }
   function cek() {

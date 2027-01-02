@@ -3,7 +3,7 @@
 // kip: [frekans, güç, sönme süresi (sn)]
 const SES = {
   // Tesbih: tane ipte kısacık kayar, öncekine değer ve hafifçe seker. Sesi çekirdek gibi serttir, hemen söner.
-  tane: { sure: .2, tepe: .5, vur: .0006, giris: .0004, oda: .05, kay: .034, temas: [[.036, 1], [.049, .3], [.058, .1]], kip: [[1380, .5, .0085], [2460, 1, .006], [3890, .6, .0038], [5650, .28, .0022], [640, .2, .012]] },
+  boncuk: { sure: .2, tepe: .5, vur: .0006, giris: .0004, oda: .05, kay: .034, temas: [[.036, 1], [.049, .3], [.058, .1]], kip: [[1380, .5, .0085], [2460, 1, .006], [3890, .6, .0038], [5650, .28, .0022], [640, .2, .012]] },
   // İmame: otuz üçün sonunda art arda toplanan birkaç tane, sonuncusu daha iri
   imame: { sure: .5, tepe: .5, vur: .0007, giris: .0004, oda: .07, kay: .05, temas: [[.052, .45], [.088, .38], [.117, .5], [.16, 1], [.174, .3]], kip: [[1040, .7, .012], [1830, 1, .0085], [2940, .5, .005], [4300, .2, .003], [470, .32, .018]] },
   tahta: { sure: .2, tepe: .4, vur: .0014, giris: .001, oda: .12, temas: [[0, 1]], kip: [[415, 1, .042], [955, .5, .02], [1690, .16, .01]] },

@@ -1,6 +1,5 @@
 import AVFoundation
 import CoreLocation
-import SwiftUI
 import UIKit
 import WebKit
 import WidgetKit
@@ -44,7 +43,6 @@ final class Ekran: UIViewController, WKUIDelegate, WKNavigationDelegate, WKScrip
         web.isInspectable = true
         #endif
         view.addSubview(web)
-        vakitKur()
         cubukKur()
         konumcu.delegate = self
         konumcu.desiredAccuracy = kCLLocationAccuracyHundredMeters
@@ -63,7 +61,7 @@ final class Ekran: UIViewController, WKUIDelegate, WKNavigationDelegate, WKScrip
     private static let sekmeler = [("vakit", "sun.horizon"), ("kuran", "book"), ("sunnet", "leaf"), ("zikir", "circle.dotted"), ("kible", "location.north.line"), ("daha", "line.3.horizontal")]
     private var cubukBoy: CGFloat = 0, ustAydin = false
 
-    private struct Durum: Codable { let sekme: String, adlar: [String], gizli: Bool, aydin: Bool, ust: Bool, renk: String; var yerel: Bool? }
+    private struct Durum: Codable { let sekme: String, adlar: [String], gizli: Bool, aydin: Bool, ust: Bool, renk: String }
 
     private func cubukKur() {
         cubuk.delegate = self
@@ -93,32 +91,10 @@ final class Ekran: UIViewController, WKUIDelegate, WKNavigationDelegate, WKScrip
         if let r = UInt32(d.renk.trimmingCharacters(in: CharacterSet(charactersIn: "# ")), radix: 16) { cubuk.tintColor = UIColor(red: CGFloat(r >> 16 & 255) / 255, green: CGFloat(r >> 8 & 255) / 255, blue: CGFloat(r & 255) / 255, alpha: 1) }
         if cubuk.isHidden, !d.gizli { cubukBoyu(true) }
         cubuk.isHidden = d.gizli
-        vakitGoster(d.yerel == true && !d.gizli)
     }
     func tabBar(_ t: UITabBar, didSelect o: UITabBarItem) {
         UISelectionFeedbackGenerator().selectionChanged()
         js("document.querySelector('nav [data-git=\(Self.sekmeler[o.tag].0)]').click()")
-    }
-
-    // MARK: Vakit ekranı
-
-    /// Vakit sekmesi iPhone'un kendi ekranıdır. Pencere açılınca, ezan okunurken ve öbür temalarda sayfanın ekranı görünür.
-    let vakitVeri = VakitVeri()
-    private lazy var vakit = UIHostingController(rootView: VakitEkrani(veri: vakitVeri))
-    private func vakitKur() {
-        vakitVeri.bas = { [weak self] s in self?.js("document.querySelector(\(self?.dizi(s) ?? "''"))?.click()") }
-        addChild(vakit)
-        vakit.view.backgroundColor = .clear
-        vakit.view.frame = view.bounds; vakit.view.autoresizingMask = [.flexibleWidth, .flexibleHeight]
-        vakit.additionalSafeAreaInsets.bottom = 49
-        vakit.view.isHidden = true
-        view.addSubview(vakit.view); vakit.didMove(toParent: self)
-    }
-    private func vakitGoster(_ ac: Bool) {
-        let g = ac && vakitVeri.v != nil
-        guard vakit.view.isHidden == g else { return }
-        if g { vakit.view.alpha = 0; vakit.view.isHidden = false; UIView.animate(withDuration: 0.22) { self.vakit.view.alpha = 1 } } else { vakit.view.isHidden = true }
-        web.accessibilityElementsHidden = g
     }
 
     func js(_ s: String) { web?.evaluateJavaScript(s) }
@@ -158,10 +134,8 @@ final class Ekran: UIViewController, WKUIDelegate, WKNavigationDelegate, WKScrip
         case "izinIste": Bildirimler.tek.izinIste { [self] in js("window.ufukIzin && ufukIzin('\(Bildirimler.tek.izin)')") }
         case "ayarlar": UIApplication.shared.open(URL(string: UIApplication.openNotificationSettingsURLString)!)
         case "sessizde": Bildirimler.tek.sessizdeYap(b(1)) { [self] oldu in if !oldu { js("ufukSessizOlmadi()") } }
-        case "widget": if Vakitler.yaz(s(1)) { vakitVeri.v = Vakitler.oku(); WidgetCenter.shared.reloadAllTimelines(); CanliSayim.tazele(baslat: true) }
+        case "widget": if Vakitler.yaz(s(1)) { WidgetCenter.shared.reloadAllTimelines(); CanliSayim.tazele(baslat: true) }
         case "sekme": cubukYaz(s(1))
-        case "vakit": if let d = s(1).data(using: .utf8).flatMap({ try? JSONDecoder().decode(VakitDurumu.self, from: $0) }), d != vakitVeri.d { vakitVeri.d = d }
-        case "ileti": vakitVeri.goster(s(1), a.count > 2 ? a[2] as? Double ?? 3500 : 3500)
         case "canli":
             CanliSayim.yap(b(1))
             if b(1), !CanliSayim.izinli { js("ufukCanliKapali()") }
