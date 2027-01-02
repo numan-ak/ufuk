@@ -41,6 +41,8 @@ const bildirim = () => sh('dumpsys notification --noredact').split('Notification
 
 const dugme = ad => { sh('uiautomator dump /sdcard/u.xml'); const x = sh('cat /sdcard/u.xml'), m = [...x.matchAll(/text="([^"]*)"[^>]*?bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]"/g)].find(m => m[1].toLowerCase() === ad.toLowerCase()); if (!m) return false; sh(`input tap ${(+m[2] + +m[4]) / 2} ${(+m[3] + +m[5]) / 2}`); return true; };
 async function dene() {
+// Öykünücüdeki başka uygulamaların "yanıt vermiyor" penceresi tuşları yutmasın. Ufuk'un çökmesi aşağıda kayıttan bakılır.
+sh('settings put global hide_error_dialogs 1'); sh('am force-stop com.google.android.apps.messaging'); sh('am broadcast -a android.intent.action.CLOSE_SYSTEM_DIALOGS || true');
 sh(`pm grant ${PK} android.permission.ACCESS_COARSE_LOCATION`);
 await ac();
 bak('açılış', await js('window.ufukHazir'), await js('location.href+" "+navigator.userAgent'));
