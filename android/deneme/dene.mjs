@@ -56,7 +56,7 @@ bak('bildirim açıldı', await js("JSON.parse(localStorage['ufuk.alarm']).acik"
 const plan = JSON.parse(sh(`run-as ${PK} cat /data/user_de/0/${PK}/files/plan.json`)), l = plan.liste;
 bak('60 günlük plan', l.length > 400 && l.at(-1).an - l[0].an > 58 * 864e5, `${l.length} satır, ezan ${l.filter(x => x.e).length}`);
 const alarm = sh('dumpsys alarm'); bak('alarm kuruldu', alarm.includes('com.numanak.ufuk.VAKIT'), alarm.split('\n').filter(x => x.includes(PK)).slice(0, 3).join(' | '));
-for (const s of ['kuran', 'sunnet', 'zikir', 'vakit']) { await js(`document.querySelector('nav [data-git=${s}]').click()`); await bekle(1800); resim('2-' + s); }
+for (const s of ['kuran', 'sunnet', 'zikir', 'vakit']) { await js(`document.querySelector('nav [data-git=${s}]').click()`); await bekle(1800); console.log('ekran', s); resim('2-' + s); }
 // Pusula: telefon yatık, manyetik kuzey önce üst kenarda, sonra sağ kenarda (üst kenar batıya bakar)
 await js("window.yonler=[];addEventListener('deviceorientation',e=>{if(typeof e.webkitCompassHeading==='number')yonler.push(e.webkitCompassHeading)});document.querySelector('nav [data-git=kible]').click()");
 adb('emu', 'sensor', 'set', 'acceleration', '0:0:9.81'); adb('emu', 'sensor', 'set', 'magnetic-field', '0:25:-40'); await bekle(9000);

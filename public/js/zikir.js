@@ -123,7 +123,7 @@ export function zikirKur({ oku, yaz, ileti, sakin }) {
   let murekkep = '255,236,205', W = 0, H = 0, M = 0, O = 0, konum = 0, hiz = 0, kareVar = false, yol = [], puskul = 60;
   const IMAME = 17; // imamenin ipte kapladığı yarım boy
   function boyut() {
-    const k = tuval.getBoundingClientRect(), p = Math.min(3, devicePixelRatio || 1);
+    const k = tuval.getBoundingClientRect(), p = Math.min(/Android/.test(navigator.userAgent) ? 2 : 3, devicePixelRatio || 1);
     W = k.width; H = k.height; if (!W || !H) return;
     murekkep = getComputedStyle(tuval).getPropertyValue('--murekkep').trim() || murekkep;
     tuval.width = W * p; tuval.height = H * p; c.setTransform(p, 0, 0, p, 0, 0);

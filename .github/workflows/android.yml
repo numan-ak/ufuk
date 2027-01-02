@@ -47,6 +47,7 @@ jobs:
       - name: Test on emulator
         id: test
         continue-on-error: true
+        timeout-minutes: 18
         uses: reactivecircus/android-emulator-runner@v2
         with:
           api-level: 36
