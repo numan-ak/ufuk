@@ -19,6 +19,8 @@ import java.io.File;
 import java.io.FileOutputStream;
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
+import java.util.HashSet;
+import java.util.Set;
 
 /**
  * Web tarafının hazırladığı 60 günlük bildirim planını saklar ve sıradaki an için telefonun alarmını kurar.
@@ -126,6 +128,16 @@ final class Alarmlar {
             for (int i = 0; i < l.length(); i++) { JSONObject x = l.getJSONObject(i); if (!(x.has("u") && namaz.equals(x.optString("n")) && gun.equals(x.optString("g")))) yeni.put(x); }
             kur(c, p.put("liste", yeni).toString());
         } catch (JSONException e) { Log.e("Ufuk", "kıldım yazılamadı", e); }
+    }
+
+    /** Web tarafının henüz almadığı işaretler: widget onları da göstersin. */
+    static synchronized Set<String> kildiBak(Context c, String gun) {
+        Set<String> s = new HashSet<>();
+        try {
+            JSONArray k = new JSONArray(ayar(c).getString("kildi", "[]"));
+            for (int i = 0; i < k.length(); i++) if (gun.equals(k.getJSONObject(i).optString("gun"))) s.add(k.getJSONObject(i).optString("namaz"));
+        } catch (JSONException e) { Log.e("Ufuk", "kıldım okunamadı", e); }
+        return s;
     }
 
     static synchronized String kildiAl(Context c) {

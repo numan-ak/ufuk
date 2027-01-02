@@ -19,6 +19,11 @@
     <string name="widget_kucuk_ne">The next prayer and the time left</string>
     <string name="widget_genis_ne">The time left and all six times of the day</string>
     <string name="widget_serit_ne">The next prayer and the time left in one row</string>
+    <string name="widget_bugun">Today</string>
+    <string name="widget_bugun_ne">Your prayers, the sunnah of the day and your tree</string>
+    <string name="widget_ornek_dugme">I prayed Asr</string>
+    <string name="widget_ornek_sunnet">Sunnah of the day</string>
+    <string name="widget_ornek_sunnet_ad">Smiling</string>
     <string name="widget_ac">Open Ufuk to see prayer times</string>
     <string name="widget_oku">Next is %1$s at %2$s. %3$s.</string>
     <string name="widget_ornek_yer">Istanbul</string>

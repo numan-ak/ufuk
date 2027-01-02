@@ -6,6 +6,7 @@ import UIKit
 
     func application(_ u: UIApplication, didFinishLaunchingWithOptions s: [UIApplication.LaunchOptionsKey: Any]? = nil) -> Bool {
         Bildirimler.tek.basla()
+        KildimIslem.uygula = { Bildirimler.tek.kildi($0, $1) }
         // Uygulama açılmasa da arada bir çalışır, bildirim kuyruğunu saklanan 60 günlük plandan tazeler.
         BGTaskScheduler.shared.register(forTaskWithIdentifier: Self.gorev, using: .main) { g in
             Self.gorevKur()
@@ -39,7 +40,11 @@ final class Sahne: UIResponder, UIWindowSceneDelegate {
         window?.makeKeyAndVisible()
         Bildirimler.tek.ekranVer(e)
         if let k = options.shortcutItem { Bildirimler.tek.sekmeyeGit(k.type) }
+        adres(options.urlContexts)
     }
+    /// Widget'taki ağaca dokununca sünnet sekmesi açılır.
+    private func adres(_ l: Set<UIOpenURLContext>) { if l.contains(where: { $0.url.absoluteString == "ufuk://sunnet" }) { Bildirimler.tek.sekmeyeGit("sunnet") } }
+    func scene(_ s: UIScene, openURLContexts l: Set<UIOpenURLContext>) { adres(l) }
     func windowScene(_ s: UIWindowScene, performActionFor k: UIApplicationShortcutItem, completionHandler c: @escaping (Bool) -> Void) { Bildirimler.tek.sekmeyeGit(k.type); c(true) }
     func sceneDidBecomeActive(_ s: UIScene) { CanliSayim.tazele(baslat: true) }
     func sceneDidEnterBackground(_ s: UIScene) { Uygulama.gorevKur() }

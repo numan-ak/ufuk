@@ -88,10 +88,19 @@ bak('konum', true, await js("new Promise(t=>navigator.geolocation.getCurrentPosi
 await js("document.dispatchEvent(new Event('visibilitychange'))"); await bekle(1500);
 const wv = JSON.parse(sh(`run-as ${PK} cat files/vakitler.json`)); bak('widget verisi', wv.liste.length === 246 && wv.tz, `${wv.yer} ${wv.liste.length}`);
 bak('widget eklenebiliyor', await js('UfukAndroid.widgetVar()'));
-await js('UfukAndroid.widgetEkle()'); await bekle(3500); resim('8-widget-ekle');
+await js('UfukAndroid.widgetEkle(false)'); await bekle(3500); resim('8-widget-ekle');
 const eklendi = ['Add to home screen', 'Add', 'Add automatically', 'Add widget'].some(t => dugme(t)); await bekle(2500);
 sh('input keyevent 3'); await bekle(2500); resim('8-widget');
 bak('widget ana ekranda', eklendi && sh('dumpsys appwidget').split('\n').some(x => x.includes('WidgetGenis') && x.includes('provider=')), sh('dumpsys appwidget').split('\n').filter(x => x.includes(PK)).slice(0, 4).join(' | '));
+// "Bugün" widget'ı: eklenir, üstündeki düğmeyle kılındı denir, işaret uygulamaya geçer
+await ac(); await js("document.dispatchEvent(new Event('visibilitychange'))"); await bekle(1500);
+const bv = JSON.parse(sh(`run-as ${PK} cat files/bugun.json`)); bak('bugün verisi', Object.keys(bv.sunnet).length === 41 && bv.agac.length > 1000, `${bv.gun} ${bv.kilinan}`);
+await js('UfukAndroid.widgetEkle(true)'); await bekle(3500); resim('9-bugun-ekle');
+['Add to home screen', 'Add', 'Add automatically', 'Add widget'].some(t => dugme(t)); await bekle(2500);
+sh('input keyevent 3'); await bekle(2500); resim('9-bugun');
+const bast = Object.values(bv.dugme).some(t => dugme(t)); await bekle(3000); resim('9-bugun-kildim');
+await ac(); await bekle(1500); await js("document.dispatchEvent(new Event('visibilitychange'))"); await bekle(1500);
+const bt = await js("localStorage['ufuk.takip']"); bak('widgettan kıldım', bast && JSON.parse(bt || '{}').toplam > 0, String(bt));
 bak('widget alarmı', sh('dumpsys alarm').includes('com.numanak.ufuk.WIDGET')); await ac();
 
 // 1. Uygulama kapalı, ekran sönükken ezan

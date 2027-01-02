@@ -183,5 +183,5 @@ export function dahaKur({ $, el, oku, yaz, al, ileti, kildiDegisti, ayetDurum, a
     }, e => { b.disabled = false; d.textContent = e.code === 1 ? A ? T('Konum izni kapalı. Telefon ayarlarından açıp yeniden dene.', 'Location permission is off. Turn it on in your phone settings and try again.') : T('Konum izni kapalı. Tarayıcı ayarından açıp yeniden dene.', 'Location permission is off. Turn it on in your browser settings and try again.') : T('Konum bulunamadı. Açık alanda yeniden dene.', 'Location not found. Try again in an open area.'); }, { enableHighAccuracy: true, timeout: 15000, maximumAge: 120000 });
   };
 
-  return { dunEksik() { yazTakip(); return !$('dun').hidden; }, ac() { yazTakip(); ayetYaz(); ramazanOzet(); }, kilinan, isaretle, bekleyenler };
+  return { dunEksik() { yazTakip(); return !$('dun').hidden; }, ac() { yazTakip(); ayetYaz(); ramazanOzet(); }, kilinan, isaretle, bekleyenler, toplam: () => takip.toplam };
 }

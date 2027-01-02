@@ -66,6 +66,20 @@ final class Vakitler {
         return -1;
     }
 
+    /** Takibin günü imsakta başlar: gece yarısından sonra kılınan yatsı bir önceki güne yazılır. */
+    String takipGunu(long an) {
+        long b = an;
+        for (Vakit v : liste) { if (v.an > an) break; if (v.id.equals("imsak")) b = v.an; }
+        return DateTimeFormatter.ISO_LOCAL_DATE.format(Instant.ofEpochMilli(b).atZone(tz));
+    }
+
+    /** Son girmiş namaz. Güneş doğduktan öğleye kadar sabahtır. Bilinmiyorsa null */
+    String sonNamaz(long an) {
+        String s = null;
+        for (Vakit v : liste) { if (v.an > an) break; if (Bugun.SIRA.contains(v.id)) s = v.id; }
+        return s;
+    }
+
     /** Telefonun değil, yerin saatiyle */
     String saat(Vakit v) { return SAAT.format(Instant.ofEpochMilli(v.an).atZone(tz)); }
 }

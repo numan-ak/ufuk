@@ -135,6 +135,7 @@ final class Ekran: UIViewController, WKUIDelegate, WKNavigationDelegate, WKScrip
         case "ayarlar": UIApplication.shared.open(URL(string: UIApplication.openNotificationSettingsURLString)!)
         case "sessizde": Bildirimler.tek.sessizdeYap(b(1)) { [self] oldu in if !oldu { js("ufukSessizOlmadi()") } }
         case "widget": if Vakitler.yaz(s(1)) { WidgetCenter.shared.reloadAllTimelines(); CanliSayim.tazele(baslat: true) }
+        case "bugun": if Bugun.yaz(s(1)) { WidgetCenter.shared.reloadTimelines(ofKind: "bugun") }
         case "sekme": cubukYaz(s(1))
         case "canli":
             CanliSayim.yap(b(1))

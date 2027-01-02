@@ -66,7 +66,7 @@ struct Gok: View {
     }
 }
 
-private struct Yildizlar: View {
+struct Yildizlar: View {
     var body: some View {
         Canvas { c, b in
             var s: UInt64 = 11

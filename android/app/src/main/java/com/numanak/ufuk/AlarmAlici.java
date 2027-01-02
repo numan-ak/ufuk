@@ -24,6 +24,7 @@ public class AlarmAlici extends BroadcastReceiver {
                 EzanServisi.sus();
                 Bildirim.sil(c);
                 Alarmlar.kildi(c, i.getStringExtra("n"), i.getStringExtra("g"));
+                VakitWidget.yenile(c, goAsync());
                 break;
             default:
         }

@@ -12,7 +12,8 @@ const rasgele = tohum => () => (tohum = (tohum * 48271) % 2147483647) / 21474836
 // Android'de yazılımla çizilir: bazı telefonların çizim birimi çok parçalı tuvalde takılıyor.
 export const tuvalAc = t => t.getContext('2d', /Android/.test(navigator.userAgent) ? { willReadFrequently: true } : undefined);
 function hazirla(t) {
-  const W = t.clientWidth, H = t.clientHeight, p = Math.min(2, devicePixelRatio || 1); if (!W) return null;
+  const W = t.clientWidth || +t.dataset.en, H = t.clientHeight || +t.dataset.boy, p = t.dataset.en ? 2 : Math.min(2, devicePixelRatio || 1); // data-en: ekranda olmayan tuval (widget resmi)
+  if (!W) return null;
   t.width = W * p; t.height = H * p; const c = tuvalAc(t); c.setTransform(p, 0, 0, p, 0, 0); c.clearRect(0, 0, W, H); return { c, W, H };
 }
 

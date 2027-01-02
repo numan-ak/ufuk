@@ -39,6 +39,7 @@
 <symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h10"/></symbol>
 <symbol id="i-zil" viewBox="0 0 24 24"><path d="M6 16.500V11a6 6 0 0 1 12 0v5.500l1.5 1.500h-15zM10 21h4"/></symbol>
 <symbol id="i-zilsiz" viewBox="0 0 24 24"><path d="M8 6.500A6 6 0 0 1 18 11v4M6 10.500v6L4.5 18H16M10 21h4M4 3l16 18"/></symbol>
+<symbol id="i-yildiz" viewBox="0 0 24 24"><path d="M12 3.6l2.5 5.3 5.8 .7-4.3 4 1.1 5.7L12 16.5l-5.1 2.8L8 13.6l-4.3-4 5.8-.7z"/></symbol>
 <symbol id="i-tik" viewBox="0 0 24 24"><path d="M5 12.500l4.7 4.700L19 7.5" stroke-width="2.6"/></symbol>
 <symbol id="i-takvim" viewBox="0 0 24 24"><path d="M4 6h16v14H4zM4 10.500h16M8 3.500V7M16 3.500V7"/></symbol>
 <symbol id="i-yer" viewBox="0 0 24 24"><path d="M12 21.500C8 16.8 5.5 13.3 5.5 9.800a6.5 6.5 0 0 1 13 0c0 3.5-2.5 7-6.5 11.700z"/><circle cx="12" cy="9.8" r="2.2"/></symbol>
@@ -95,7 +96,6 @@
     <div id="gun">
       <ol id="ozet"></ol>
       <div id="eylem">
-        <button id="kildim" type="button" aria-pressed="false" hidden><svg class="ik" aria-hidden="true"><use href="#i-tik"/></svg><span></span></button>
         <button id="liste-ac" type="button" aria-expanded="false" aria-controls="vakitler"><span></span><svg class="ik" aria-hidden="true"><use href="#i-geri"/></svg></button>
       </div>
       <i id="serit" aria-hidden="true"></i>
@@ -372,12 +372,15 @@
 
 <dialog id="d-widget" aria-labelledby="d-widget-b">
   <form method="dialog"><h2 id="d-widget-b" tabindex="-1" autofocus>Widget ve canlı sayaç</h2><button class="kapat">Kapat</button></form>
-  <p>Sıradaki vakti ve kalan süreyi uygulamayı açmadan gör.</p>
+  <p>Sıradaki vakti ve kalan süreyi uygulamayı açmadan gör. Bugün widget’ında kıldığın namazı da işaretleyebilirsin.</p>
+  <div id="w-android" class="menu" hidden><button type="button" id="w-vakit"><svg class="ik" aria-hidden="true"><use href="#i-v-gunes"/></svg><span>Vakitler ve kalan süre</span></button><button type="button" id="w-bugun"><svg class="ik" aria-hidden="true"><use href="#i-yildiz"/></svg><span>Bugün: namaz ve sünnet</span></button></div>
+  <div id="w-ios">
   <div class="h"><span>Canlı geri sayım<small>Kilit ekranında ve Dynamic Island’da görünür. Ufuk’u açınca başlar, telefon 8 saat sonra kapatabilir.</small></span><label class="anahtar"><input id="h-canli" type="checkbox" role="switch" aria-label="Canlı geri sayım"></label></div>
   <h3>Ana ekran</h3>
   <ol><li>Ana ekranda boş bir yere basılı tut.</li><li>Sol üstteki Düzenle’ye, sonra Widget Ekle’ye dokun.</li><li>Ufuk’u ara, boyunu seç ve ekle.</li></ol>
   <h3>Kilit ekranı</h3>
   <ol><li>Kilit ekranına basılı tut, Özelleştir’e dokun.</li><li>Saatin altındaki alana dokun ve Ufuk’u seç.</li></ol>
+  </div>
 </dialog>
 
 <dialog id="d-hakkinda" aria-labelledby="d-hakkinda-b">
@@ -407,7 +410,7 @@
     <a id="gizlilik" href="https://numanak.com/ufuk/gizlilik.html" target="_blank" rel="noopener"><svg class="ik" aria-hidden="true"><use href="#i-bilgi"/></svg><span>Gizlilik politikası</span></a>
     <a href="https://github.com/numan-ak/ufuk/issues" target="_blank" rel="noopener"><svg class="ik" aria-hidden="true"><use href="#i-bilgi"/></svg><span>Hata bildir ya da öneri yaz</span></a>
   </div>
-  <p class="kucuk">Sürüm <span id="surum">3.16.0</span> <a href="https://github.com/numan-ak/ufuk" target="_blank" rel="noopener">Kaynak kodu</a></p>
+  <p class="kucuk">Sürüm <span id="surum">3.17.0</span> <a href="https://github.com/numan-ak/ufuk" target="_blank" rel="noopener">Kaynak kodu</a></p>
 </dialog>
 
 <dialog id="d-zikir" aria-labelledby="d-zikir-b">

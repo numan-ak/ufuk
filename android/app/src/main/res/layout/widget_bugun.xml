@@ -1,0 +1,46 @@
+<!-- Zemini Manzara.java çizer, buradaki resim yalnızca widget seçicideki örnekte görünür -->
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@android:id/background"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent">
+    <ImageView android:id="@+id/gok" android:layout_width="match_parent" android:layout_height="match_parent" android:contentDescription="@null" android:scaleType="fitXY" android:src="@drawable/zemin_bugun" />
+    <LinearLayout android:layout_width="match_parent" android:layout_height="match_parent" android:paddingHorizontal="15dp" android:paddingVertical="13dp">
+        <LinearLayout android:layout_width="0dp" android:layout_weight="60" android:layout_height="match_parent" android:orientation="vertical">
+            <LinearLayout android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="22">
+                <TextView android:id="@+id/baslik" style="@style/WidgetYazi" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:autoSizeMaxTextSize="16sp" android:gravity="start|center_vertical" android:textColor="#ffd58f" android:text="@string/widget_bugun" />
+                <TextView android:id="@+id/sayi" style="@style/WidgetBuyuk" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:autoSizeMaxTextSize="18sp" android:gravity="end|center_vertical" android:text="2 / 5" />
+            </LinearLayout>
+            <LinearLayout android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="48" android:paddingVertical="5dp">
+                <LinearLayout android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:orientation="vertical">
+                    <ImageView android:id="@+id/y0" android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="60" android:scaleType="fitCenter" android:src="@drawable/yildiz_dolu" android:contentDescription="@null" />
+                    <TextView android:id="@+id/ad0" style="@style/WidgetAd" android:layout_weight="40" android:autoSizeMaxTextSize="12sp" android:text="@string/widget_ornek_0" />
+                </LinearLayout>
+                <LinearLayout android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:orientation="vertical">
+                    <ImageView android:id="@+id/y1" android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="60" android:scaleType="fitCenter" android:src="@drawable/yildiz_dolu" android:contentDescription="@null" />
+                    <TextView android:id="@+id/ad1" style="@style/WidgetAd" android:layout_weight="40" android:autoSizeMaxTextSize="12sp" android:text="@string/widget_ornek_2" />
+                </LinearLayout>
+                <LinearLayout android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:orientation="vertical">
+                    <ImageView android:id="@+id/y2" android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="60" android:scaleType="fitCenter" android:src="@drawable/yildiz_bos" android:contentDescription="@null" />
+                    <TextView android:id="@+id/ad2" style="@style/WidgetAd" android:layout_weight="40" android:autoSizeMaxTextSize="12sp" android:text="@string/widget_ornek_3" />
+                </LinearLayout>
+                <LinearLayout android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:orientation="vertical">
+                    <ImageView android:id="@+id/y3" android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="60" android:scaleType="fitCenter" android:src="@drawable/yildiz_bos" android:contentDescription="@null" />
+                    <TextView android:id="@+id/ad3" style="@style/WidgetAd" android:layout_weight="40" android:autoSizeMaxTextSize="12sp" android:text="@string/widget_ornek_4" />
+                </LinearLayout>
+                <LinearLayout android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:orientation="vertical">
+                    <ImageView android:id="@+id/y4" android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="60" android:scaleType="fitCenter" android:src="@drawable/yildiz_bos" android:contentDescription="@null" />
+                    <TextView android:id="@+id/ad4" style="@style/WidgetAd" android:layout_weight="40" android:autoSizeMaxTextSize="12sp" android:text="@string/widget_ornek_5" />
+                </LinearLayout>
+            </LinearLayout>
+            <FrameLayout android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="30">
+                <TextView android:id="@+id/kildim" style="@style/WidgetYazi" android:layout_width="match_parent" android:layout_height="match_parent" android:autoSizeMaxTextSize="15sp" android:background="@drawable/widget_dugme" android:gravity="center" android:paddingHorizontal="10dp" android:paddingVertical="6dp" android:shadowColor="#00000000" android:textColor="#2a1d05" android:text="@string/widget_ornek_dugme" />
+                <TextView android:id="@+id/bitti" style="@style/WidgetYazi" android:layout_width="match_parent" android:layout_height="match_parent" android:autoSizeMaxTextSize="14sp" android:gravity="center" android:paddingVertical="6dp" android:visibility="gone" />
+            </FrameLayout>
+        </LinearLayout>
+        <LinearLayout android:id="@+id/sunnet" android:layout_width="0dp" android:layout_height="match_parent" android:layout_marginStart="12dp" android:layout_weight="40" android:orientation="vertical">
+            <ImageView android:id="@+id/agac" android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="60" android:contentDescription="@null" android:scaleType="fitCenter" android:src="@drawable/widget_agac" />
+            <TextView android:id="@+id/sunnet_baslik" style="@style/WidgetYazi" android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="15" android:autoSizeMaxTextSize="12sp" android:gravity="center" android:textColor="#ffd58f" android:text="@string/widget_ornek_sunnet" />
+            <TextView android:id="@+id/sunnet_ad" style="@style/WidgetYazi" android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="25" android:autoSizeMaxTextSize="14sp" android:gravity="center" android:maxLines="2" android:text="@string/widget_ornek_sunnet_ad" />
+        </LinearLayout>
+    </LinearLayout>
+</FrameLayout>

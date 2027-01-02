@@ -43,7 +43,9 @@ final class Kopru {
 
     /** Ana ekran widget'ının verisi: {yer, tz, dil, liste:[{an, id, ad, kalan}]} */
     @JavascriptInterface public void widget(String json) { VakitWidget.yaz(e, json); }
+    /** "Bugün" widget'ının verisi: kılınanlar, günün sünneti, ağacın resmi */
+    @JavascriptInterface public void bugun(String json) { VakitWidget.bugunYaz(e, json); }
     /** Telefon uygulama içinden widget eklemeye izin veriyor mu? */
     @JavascriptInterface public boolean widgetVar() { return VakitWidget.eklenir(e); }
-    @JavascriptInterface public void widgetEkle() { e.runOnUiThread(() -> VakitWidget.ekle(e)); }
+    @JavascriptInterface public void widgetEkle(boolean bugun) { e.runOnUiThread(() -> VakitWidget.ekle(e, bugun)); }
 }

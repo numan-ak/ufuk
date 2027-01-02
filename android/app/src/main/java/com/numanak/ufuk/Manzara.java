@@ -75,6 +75,19 @@ final class Manzara {
         return b;
     }
 
+    /** "Bugün" widget'ının gece göğü */
+    static Bitmap gece(int en, int boy, float o, float kose) {
+        Bitmap b = Bitmap.createBitmap(Math.max(1, Math.round(en * o)), Math.max(1, Math.round(boy * o)), Bitmap.Config.ARGB_8888);
+        Canvas c = new Canvas(b);
+        c.scale(o, o);
+        Paint p = new Paint(Paint.ANTI_ALIAS_FLAG);
+        p.setShader(new LinearGradient(0, 0, 0, boy, new int[]{0xFF0A1030, 0xFF17234F, 0xFF2A3A6B}, null, Shader.TileMode.CLAMP));
+        c.drawRoundRect(new RectF(0, 0, en, boy), kose, kose, p);
+        p.setShader(null);
+        yildizlar(c, p, en, boy, .35f);
+        return b;
+    }
+
     private static void yildizlar(Canvas c, Paint p, float en, float boy, float guc) {
         long s = 11;
         for (int i = (int) (en * boy / 620); i > 0; i--) {

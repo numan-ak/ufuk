@@ -2,6 +2,7 @@ import ActivityKit
 import AlarmKit
 import SwiftUI
 import UserNotifications
+import WidgetKit
 
 /// Web tarafının 60 günlük planını saklar, en yakınlarını telefona verir. iOS en çok 64 bekleyen bildirim tutar, ses en çok 30 saniyedir.
 final class Bildirimler: NSObject, UNUserNotificationCenterDelegate {
@@ -153,12 +154,13 @@ final class Bildirimler: NSObject, UNUserNotificationCenterDelegate {
 
     /// O namazın "vakti çıkıyor" uyarısı plandan düşer, web tarafı açılınca işareti alır.
     func kildi(_ n: String, _ g: String, _ bitti: @escaping () -> Void = { }) {
-        var k = d.array(forKey: "kildi") as? [[String: String]] ?? []; k.append(["namaz": n, "gun": g]); d.set(k, forKey: "kildi")
+        Bugun.isaretle(n, g); WidgetCenter.shared.reloadTimelines(ofKind: "bugun")
         if var p = plan { p.liste.removeAll { $0.u != nil && $0.n == n && $0.g == g }; plan = p }
         dagit(bitti)
     }
     func kildiAl() -> String {
-        let k = d.array(forKey: "kildi") as? [[String: String]] ?? []; d.removeObject(forKey: "kildi")
+        // Eski sürümün sakladıkları da alınır.
+        let k = (d.array(forKey: "kildi") as? [[String: String]] ?? []) + Bugun.isaretler(); d.removeObject(forKey: "kildi"); Bugun.isaretSil()
         return (try? JSONEncoder().encode(k)).flatMap { String(data: $0, encoding: .utf8) } ?? "[]"
     }
 

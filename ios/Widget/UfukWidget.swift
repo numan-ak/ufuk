@@ -98,7 +98,37 @@ struct CanliWidget: Widget {
 }
 
 @main struct UfukWidgetlar: WidgetBundle {
-    var body: some Widget { UfukWidget(); CanliWidget() }
+    var body: some Widget { UfukWidget(); BugunWidget(); CanliWidget() }
+}
+
+struct BugunKayit: TimelineEntry { let date: Date, v: Vakitler?, b: Bugun? }
+
+struct BugunSaglayici: TimelineProvider {
+    func placeholder(in c: Context) -> BugunKayit { BugunKayit(date: .now, v: Vakitler.oku(), b: Bugun.oku()) }
+    func getSnapshot(in c: Context, completion: @escaping (BugunKayit) -> Void) { completion(placeholder(in: c)) }
+    /// Her vakit girişinde düğme sıradaki namaza geçer, imsakta yeni gün başlar.
+    func getTimeline(in c: Context, completion: @escaping (Timeline<BugunKayit>) -> Void) {
+        let k = placeholder(in: c)
+        completion(Timeline(entries: [k] + (k.v?.liste.map(\.tarih).filter { $0 > k.date }.prefix(18) ?? []).map { BugunKayit(date: $0, v: k.v, b: k.b) }, policy: .atEnd))
+    }
+}
+
+/// Yalnızca ana ekranda: ibadet kaydı kilit ekranında görünmesin.
+struct BugunWidget: Widget {
+    private struct Ic: View {
+        @Environment(\.widgetFamily) private var boy
+        let k: BugunKayit
+        var body: some View {
+            if let v = k.v, let b = k.b, v.sonraki(k.date) != nil { BugunGorunum(v: v, b: b, an: k.date, genis: boy == .systemMedium) } else { AcYazisi() }
+        }
+    }
+    var body: some WidgetConfiguration {
+        let tr = Locale.current.language.languageCode?.identifier == "tr"
+        return StaticConfiguration(kind: "bugun", provider: BugunSaglayici()) { Ic(k: $0).containerBackground(for: .widget) { BugunZemini() } }
+            .configurationDisplayName(tr ? "Bugün" : "Today")
+            .description(tr ? "Kıldığın namazlar, günün sünneti ve ağacın" : "Your prayers, the sunnah of the day and your tree")
+            .supportedFamilies([.systemSmall, .systemMedium])
+    }
 }
 
 struct UfukWidget: Widget {

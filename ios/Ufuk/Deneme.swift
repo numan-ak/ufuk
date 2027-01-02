@@ -82,6 +82,23 @@ enum Deneme {
                 }
             }
         }
+        let bg = Bugun.oku(), bt = Date()
+        bak("bugün verisi", bg?.sunnet.count == 41 && bg?.resim != nil, "\(bg?.gun ?? "yok") \(bg?.kilinan ?? [])")
+        if let v, let bg, let n = v.sonNamaz(bt) {
+            func ciz(_ ek: String) {
+                for (ad, en, genis) in [("kucuk", 170.0, false), ("orta", 364.0, true)] {
+                    let c = ImageRenderer(content: BugunGorunum(v: v, b: bg, an: bt, genis: genis).padding(16).frame(width: en, height: 170).background { BugunZemini() }.clipShape(RoundedRectangle(cornerRadius: 24)))
+                    c.scale = 2; try? c.uiImage?.pngData()?.write(to: klasor.appendingPathComponent("widget-\(ad)-bugun-\(ek).png"))
+                }
+            }
+            ciz("once")
+            _ = try? await KildimIslem(namaz: n, gun: v.takipGunu(bt)).perform()
+            bak("widget kıldım", bg.kilinanlar(v.takipGunu(bt)).contains(n), "\(n) \(v.takipGunu(bt))")
+            for x in ["imsak", "ogle"] { Bugun.isaretle(x, v.takipGunu(bt)) }
+            ciz("sonra")
+            let w2 = await js(w, "document.dispatchEvent(new Event('visibilitychange'));await new Promise(t=>setTimeout(t,1500));return localStorage['ufuk.takip']")
+            bak("widget işareti uygulamaya geçti", w2.contains(n) && Bugun.isaretler().isEmpty, w2)
+        }
         let y = UILabel(frame: CGRect(x: 20, y: 80, width: 200, height: 30)); y.text = "deneme bitti"; e.view.addSubview(y)
     }
 }

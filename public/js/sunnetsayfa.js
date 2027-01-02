@@ -23,7 +23,7 @@ export function gununAkisi(yer, simdi) {
   return l.sort((x, y) => x.bas - y.bas || x.bitis - y.bitis);
 }
 
-export function sunnetKur({ $, el, oku, yaz, al, git, durum: durumYap, hatirlatici, hatirlaticiAcik }) {
+export function sunnetKur({ $, el, oku, yaz, al, git, durum: durumYap, hatirlatici, hatirlaticiAcik, degisti }) {
   const d = oku('sunnet', { gunler: {} });
   d.toplam ??= Object.values(d.gunler).reduce((a, l) => a + l.length, 0); // günler otuz günde silinir, ağaç küçülmesin
   let acikSatir = '', buyuyen = null;
@@ -35,7 +35,7 @@ export function sunnetKur({ $, el, oku, yaz, al, git, durum: durumYap, hatirlati
     d.toplam = Math.max(0, d.toplam + (evet ? 1 : -1));
     d.gunler[bugun()] = [...l];
     for (const k of Object.keys(d.gunler).sort().slice(0, -30)) delete d.gunler[k];
-    yaz('sunnet', d);
+    yaz('sunnet', d); degisti?.();
     if (evet) navigator.vibrate?.(18);
     ac(evet);
   }
@@ -104,5 +104,5 @@ export function sunnetKur({ $, el, oku, yaz, al, git, durum: durumYap, hatirlati
     for (const [g, ad] of Object.entries(GRUP)) { const l = kalan.filter(s => s.grup === g); if (l.length) kutu.push(el('h4', { textContent: ad }), kart(l.map(s => satir(s, { alt: s.ne_zaman, isaret: false })))); }
     $('sunnet-diger').replaceChildren(el('summary', { textContent: T('Başka günlerin sünnetleri', 'Sunnahs for other days') }), ...kutu);
   }
-  return { ac: () => ac(false), sayi: () => yapilan().length };
+  return { ac: () => ac(false), sayi: () => ({ bugun: yapilan().length, toplam: d.toplam }) };
 }
