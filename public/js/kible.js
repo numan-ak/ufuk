@@ -1,5 +1,6 @@
 import { YEREL, T } from './dil.js';
 import { A } from './android.js';
+import { cal, tonAc, tonAcik } from './ton.js';
 import { gunes, kible, kibleSaati, farkAci, saat } from './vakit.js';
 
 const NS = 'http://www.w3.org/2000/svg', R = Math.PI / 180;

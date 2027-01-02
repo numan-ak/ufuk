@@ -63,6 +63,8 @@ adb('emu', 'sensor', 'set', 'acceleration', '0:0:9.81'); adb('emu', 'sensor', 's
 const y1 = await js('yonler.at(-1)'), yazi1 = await js("document.getElementById('kible-yon').textContent"); resim('2-kible');
 adb('emu', 'sensor', 'set', 'magnetic-field', '25:0:-40'); await bekle(12000);
 const y2 = await js('yonler.at(-1)'), uzak = (a, b) => Math.abs((a - b + 540) % 360 - 180);
+const yazi2 = await js("document.getElementById('kible-yon').textContent"), tur = await js("document.querySelector('#kadran').getAttribute('transform')");
+bak('pusula ekranda dönüyor', yazi1 !== yazi2 && /\d/.test(yazi2), `${yazi1} -> ${yazi2}, ${tur}`.replaceAll('\n', ' '));
 bak('pusula', uzak(y1, 0) < 20 && uzak(y2, 270) < 25 && await js('UfukAndroid.pusulaVar()'), `${await js('yonler.length')} olay, ${y1} -> ${y2}, ${yazi1}`);
 await js("document.querySelector('nav [data-git=vakit]').click()"); await bekle(800); const n1 = await js('yonler.length'); await bekle(1500);
 bak('pusula kıble kapanınca susuyor', await js('yonler.length') === n1);
