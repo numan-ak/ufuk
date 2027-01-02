@@ -5,6 +5,7 @@ import { AYET_EN } from './ayeten.js';
 import { gunVakitleri, hicri, saat, gunBasi, namazAni, GUN } from './vakit.js';
 import { NAMAZ, gunAdi } from './hatirlat.js';
 import { AYETLER } from './ayet.js';
+import { GOKADA, basamak, gokadaCiz } from './buyume.js';
 
 const KAZA = [...NAMAZ, ['vitir', T('Vitir', 'Witr')], ['oruc', T('Oruç', 'Fasting')]];
 
@@ -12,6 +13,7 @@ export const gununAyeti = (yer, n = 0) => AYETLER[(Math.floor((gunBasi(Date.now(
 
 export function dahaKur({ $, el, oku, yaz, al, ileti, kildiDegisti, ayetDurum, ayetAc }) {
   const takip = oku('takip', { gunler: {}, kaza: {}, oruc: {}, gecildi: '' });
+  takip.toplam ??= Object.values(takip.gunler).reduce((a, l) => a + l.length, 0); // günler iki ayda silinir, yıldızlar kalır
   const kaydet = () => yaz('takip', takip);
   const bugun = () => gunAdi(namazAni(al().yer, Date.now()), al().yer.tz);
   const kilinan = (g = bugun()) => takip.gunler[g] || [];
@@ -19,6 +21,7 @@ export function dahaKur({ $, el, oku, yaz, al, ileti, kildiDegisti, ayetDurum, a
   function isaretle(id, evet, g = bugun()) {
     const l = new Set(kilinan(g));
     evet ? l.add(id) : l.delete(id);
+    takip.toplam = Math.max(0, takip.toplam + l.size - kilinan(g).length);
     takip.gunler[g] = [...l];
     // İki aydan eski günleri tutma.
     for (const k of Object.keys(takip.gunler).sort().slice(0, -62)) delete takip.gunler[k];
@@ -51,6 +54,7 @@ export function dahaKur({ $, el, oku, yaz, al, ileti, kildiDegisti, ayetDurum, a
         b.onclick = () => { isaretle(id, !evet, gun); yazTakip(); $('hafta').querySelector(`[aria-label="${b.getAttribute('aria-label')}"]`)?.focus(); };
         return b;
       }))));
+    gokadaYaz(hafta, gunler.filter(g => kilinan(gunAdi(g, yer.tz)).length >= 5).length);
     const dun = gunAdi(gunBasi(namazAni(yer, simdi), yer.tz) - GUN / 2, yer.tz), dl = kilinan(dun), eksik = NAMAZ.filter(([id]) => !dl.includes(id));
     const goster = dl.length && eksik.length && takip.gecildi !== dun;
     $('dun').hidden = !goster;
@@ -66,6 +70,14 @@ export function dahaKur({ $, el, oku, yaz, al, ileti, kildiDegisti, ayetDurum, a
     $('kaza-ozet').textContent = [hafta ? T(`Son 7 günde ${hafta} namaz`, `${cogul(hafta, 'prayer')} in 7 days`) : T('Kıldıkça işaretle', 'Mark as you pray'), top && T(`${top.toLocaleString(YEREL)} kaza`, `${top.toLocaleString(YEREL)} missed`)].filter(Boolean).join(', ');
   }
 
+  /** Kılınan her namaz bir yıldız. Basamaklar yarış için değil, devamlılığı görmek için. */
+  function gokadaYaz(hafta, tam) {
+    const b = basamak(GOKADA, takip.toplam);
+    $('gokada-ad').textContent = b.ad; $('gokada-oran').style.setProperty('--d', b.oran);
+    $('gokada-alt').textContent = b.sonra ? T(`${takip.toplam.toLocaleString(YEREL)} yıldız. Sıradaki: ${b.sonra}, ${b.kalan.toLocaleString(YEREL)} namaz kaldı.`, `${cogul(takip.toplam, 'star')}. Next: ${b.sonra}, ${cogul(b.kalan, 'prayer')} to go.`) : T(`${takip.toplam.toLocaleString(YEREL)} yıldız.`, `${cogul(takip.toplam, 'star')}.`);
+    $('hafta-hedef').textContent = T(`Son yedi günde ${hafta} / 35 namaz${tam ? `, beş vakti tam ${tam} gün` : ''}`, `${hafta} / 35 prayers in the last seven days${tam ? `, ${cogul(tam, 'full day')}` : ''}`); $('hafta-oran').style.setProperty('--d', hafta / 35);
+    if ($('d-kaza').open) gokadaCiz($('gokada'), takip.toplam, kilinan().length);
+  }
   function ayetYaz() {
     const { yer } = al(), a = gununAyeti(yer), dugmeler = el('div', { className: 'yan' }), d = el('button', { type: 'button', className: 'yumusak', textContent: T('Durum yap', 'Make a status') }), g = el('button', { type: 'button', className: 'yumusak', textContent: T('Kur’an’da aç', 'Open in Quran') });
     d.onclick = () => ayetDurum(); g.onclick = () => ayetAc(...a.yer.split('/').map(Number)); dugmeler.append(d, g);
@@ -78,13 +90,15 @@ export function dahaKur({ $, el, oku, yaz, al, ileti, kildiDegisti, ayetDurum, a
   /* Kaza borcu */
   function kazaYaz() {
     $('kaza-liste').replaceChildren(...KAZA.map(([id, ad]) => {
-      const g = el('input', { type: 'number', min: 0, max: 99999, inputMode: 'numeric', value: takip.kaza[id] || 0 });
+      const g = el('input', { type: 'number', min: 0, max: 99999, inputMode: 'numeric', placeholder: '0', value: takip.kaza[id] || '' });
       g.setAttribute('aria-label', T(`${ad} kaza borcu`, `Missed: ${ad}`));
-      const ayarla = n => { takip.kaza[id] = Math.min(99999, Math.max(0, Math.round(n) || 0)); g.value = takip.kaza[id]; kaydet(); yazTakip(); };
-      g.onchange = () => ayarla(+g.value);
+      const ayarla = n => { takip.kaza[id] = Math.min(99999, Math.max(0, Math.round(n) || 0)); g.value = takip.kaza[id] || ''; kaydet(); yazTakip(); };
+      g.onchange = () => ayarla(+g.value); g.onfocus = () => g.select();
+      const arti = el('button', { type: 'button', className: 'cizgili arti', textContent: '+' }); arti.setAttribute('aria-label', T(`${ad} kaza borcuna bir ekle`, `Add one missed: ${ad}`));
+      arti.onclick = () => { ayarla(+g.value + 1); navigator.vibrate?.(12); };
       const eksi = el('button', { type: 'button', className: 'cizgili', textContent: id === 'oruc' ? T('Tuttum', 'Made up') : T('Kıldım', 'Made up') });
       eksi.onclick = () => { if (+g.value > 0) { ayarla(+g.value - 1); navigator.vibrate?.(12); } };
-      return el('div', { className: 'h' }, el('span', { textContent: ad }), el('div', { className: 'yan' }, g, eksi));
+      return el('div', { className: 'h' }, el('span', { textContent: ad }), el('div', { className: 'yan' }, g, arti, eksi));
     }));
   }
   $('kaza-yil').onsubmit = e => {
@@ -95,7 +109,7 @@ export function dahaKur({ $, el, oku, yaz, al, ileti, kildiDegisti, ayetDurum, a
     $('yil').value = ''; kaydet(); kazaYaz(); yazTakip();
     ileti(T(`${y.toLocaleString(YEREL)} yıl eklendi. Sayıları elle düzeltebilirsin.`, `Added ${y.toLocaleString(YEREL)} years. You can adjust the numbers by hand.`));
   };
-  $('ac-kaza').onclick = () => { yazTakip(); kazaYaz(); $('d-kaza').showModal(); navigator.storage?.persist?.(); };
+  $('ac-kaza').onclick = () => { kazaYaz(); $('d-kaza').showModal(); yazTakip(); navigator.storage?.persist?.(); };
 
   /* Ramazan */
   let ramazanBellek = null;

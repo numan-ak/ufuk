@@ -184,17 +184,6 @@ body>header{grid-row:1}main{grid-row:2}#calar{grid-row:3}#ezan-kutu{grid-row:4}b
 #kuran,#daha,#sunnet{min-height:0}
 /* Sünnet: zeytin dalı ve günün akışı */
 .dal-kutu{padding:2px 0 6px}
-[data-bos]>#dal svg{max-width:210px}
-[data-bos]>#dal-yazi{font-size:22px;margin-top:2px}
-#dal svg{display:block;width:100%;max-width:440px;height:auto;overflow:visible}
-#dal .dal,#dal .sap{fill:none;stroke:#8a7a5c;stroke-width:3;stroke-linecap:round}
-#dal .sap{stroke-width:1.6}
-#dal .yp{fill:#7f9160}#dal .yp.acik{fill:#a9b684}
-#dal .damar{stroke:rgba(255,255,255,.28);stroke-width:1;fill:none}
-#dal .zeytin{fill:#59683a}
-#dal .tomurcuk{fill:var(--soluk);opacity:.4}
-#dal .acan{animation:yaprak .9s cubic-bezier(.2,1.3,.4,1)}
-@keyframes yaprak{from{transform:scale(0)}}
 #dal-yazi{font-size:28px;font-weight:500;letter-spacing:-.02em;margin-top:8px}
 #dal-alt{color:var(--soluk);font-size:15px;max-width:42ch}
 #sunnet h3{font-weight:600;font-size:18px;margin:28px 0 10px}
@@ -588,8 +577,7 @@ html[data-aydin]{color-scheme:light}
 [data-aydin] #gun[data-acik]{box-shadow:0 -1px 0 var(--cizgi)}
 [data-aydin] dialog::backdrop{background:rgba(14,28,52,.42)}
 [data-aydin] #kaldigin small{opacity:.9}
-[data-aydin] #dal .damar{stroke:rgba(255,255,255,.55)}
-@media (min-width:900px){[data-aydin] #gun[data-acik]{background:var(--liste);box-shadow:-1px 0 0 var(--cizgi)}}
+[data-aydin] @media (min-width:900px){[data-aydin] #gun[data-acik]{background:var(--liste);box-shadow:-1px 0 0 var(--cizgi)}}
 /* Karşılama ve karanlık zikir her temada kendi gecesinde kalır */
 :is(#d-karsila,#karanlik){--yazi:#fff;--soluk:rgba(255,255,255,.8);--cizgi:rgba(255,255,255,.2);--yumusak:rgba(255,255,255,.13);--amber:#f2b861;color:var(--yazi)}
 /* iPhone uygulamada saat ve pil hep beyaz yazılır: açık zeminde arkasına koyu bir şerit gelir */
@@ -672,6 +660,20 @@ html[data-aydin]{color-scheme:light}
 @media (max-height:760px) and (max-width:899px){#gun[data-acik]{align-self:start}}
 .vkt i{display:grid;margin-right:2px;color:var(--soluk)}.vkt .ik{width:21px;height:21px}
 .vkt span{flex:1}[data-simdi] .vkt i{color:inherit}
+/* Büyüyen ağaç ve gökada */
+.oran{display:block;height:4px;border-radius:2px;margin:9px 0;background:linear-gradient(var(--amber),var(--amber)) 0/calc(var(--d,0)*100%) 100% no-repeat var(--cizgi);transition:background-size .5s}
+#dal{display:block;width:100%;height:clamp(150px,24vh,220px)}
+#dal-oran{max-width:440px;background-image:linear-gradient(var(--zeytin),var(--zeytin))}
+.gokada{position:relative;overflow:hidden;border-radius:22px;background:#0a1030;color:#fff;margin-top:8px}
+.gokada canvas{display:block;width:100%;height:210px}
+.gokada>div{padding:2px 18px 16px}.gokada b{font-size:20px;font-weight:600}.gokada small{font-size:14px;color:rgba(255,255,255,.78)}
+.gokada .oran{background-color:rgba(255,255,255,.18);background-image:linear-gradient(#ffd58f,#ffd58f)}
+#hafta-hedef{font-size:15px;color:var(--soluk)}
+#kaza-liste input{width:84px;text-align:center}#kaza-liste input::placeholder{color:var(--soluk);opacity:.6}
+#kaza-liste .yan{flex-wrap:nowrap;gap:8px}.arti{width:44px;padding:0;font-size:22px;font-weight:500;line-height:1}
+#zikir-liste li{display:flex;align-items:center;border-top:1px solid var(--cizgi)}#zikir-liste li>button:first-child{border-top:0;flex:1;min-width:0}
+#zikir-liste .zikir-sil{width:auto;min-width:44px;min-height:44px;display:grid;place-items:center;padding:0 12px;border:0;border-radius:22px;background:var(--yumusak);font-size:22px;color:var(--soluk)}
+#zikir-liste .zikir-sil[data-sor]{font-size:15px;font-weight:600;background:#a3323a;color:#fff}
 @media (max-width:360px){#g-tema{gap:7px}#g-tema button{font-size:12.5px}[data-yazi=buyuk] #ortam-sure button{font-size:14px;padding:0 3px}}
 @media (max-width:399px){[data-yazi=buyuk] #ozet{margin-inline:-7px}[data-yazi=buyuk] #ozet time{font-size:17px}[data-yazi=buyuk] #ozet span{font-size:14.5px}}
 @media (max-width:340px){[data-yazi=buyuk] #ozet time{font-size:14.5px}[data-yazi=buyuk] #ozet span{font-size:13px}}

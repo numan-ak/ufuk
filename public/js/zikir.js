@@ -1,6 +1,7 @@
 // Zikir bölümü: sayının çevresinde dönen halka tesbih.
 import { YEREL, T } from './dil.js';
 import { cal, tonAc, tonHazirla } from './ton.js';
+import { tuvalAc } from './buyume.js';
 // adım: Arapça, okunuş, hedef, kısa anlam
 const TAKIM = [
   { id: 'namaz', ad: T('Namaz tesbihi', 'Tasbih after prayer'), adim: [
@@ -15,10 +16,12 @@ export const taneSayisi = h => (!h ? 33 : h <= 40 ? h : Math.ceil(h / Math.ceil(
 
 export function zikirKur({ oku, yaz, ileti, sakin }) {
   const $ = id => document.getElementById(id);
-  const d = oku('zikir', { takim: 'namaz', sayilar: {}, ses: false, ozel: { ad: 'Kendi zikrim', hedef: 0 }, gun: '', bugun: 0 });
+  const d = oku('zikir', { takim: 'namaz', sayilar: {}, ses: false, ozeller: [], gun: '', bugun: 0 });
+  // Eskiden tek bir özel zikir tutuluyordu: varsa listeye geçer, sayısı korunur.
+  if (d.ozel) { if (d.ozel.ad !== 'Kendi zikrim' || d.ozel.hedef) { d.ozeller.push({ id: 'o1', ad: d.ozel.ad, hedef: d.ozel.hedef }); d.sayilar.o1 = d.sayilar.serbest || 0; delete d.sayilar.serbest; if (d.takim === 'serbest') d.takim = 'o1'; } delete d.ozel; yaz('zikir', d); }
   let gecmis = null, kilit = null, acik = false, parla = 0;
-  const ozelAd = () => (d.ozel.ad === 'Kendi zikrim' ? T('Kendi zikrim', 'My own dhikr') : d.ozel.ad);
-  const hepsi = () => [...TAKIM, { id: 'serbest', ad: ozelAd(), adim: [['', ozelAd(), d.ozel.hedef, '']] }];
+  const SERBEST = T('Serbest sayaç', 'Free counter');
+  const hepsi = () => [...TAKIM, ...d.ozeller.map(o => ({ id: o.id, ad: o.ad, ozel: true, adim: [['', o.ad, o.hedef, '']] })), { id: 'serbest', ad: SERBEST, adim: [['', SERBEST, 0, '']] }];
   const takim = () => hepsi().find(t => t.id === d.takim) || TAKIM[0];
   const n = () => d.sayilar[d.takim] || 0;
   const toplam = t => t.adim.reduce((a, x) => a + x[2], 0);
@@ -98,7 +101,7 @@ export function zikirKur({ oku, yaz, ileti, sakin }) {
   cik.addEventListener('click', e => { if (e.detail === 0) kapa(); });
 
   /* Zikir seçme penceresi */
-  $('zikir-ac').onclick = () => {
+  function listele() {
     $('zikir-bugun').textContent = d.gun === gunNo() && d.bugun ? T(`Bugün toplam ${d.bugun.toLocaleString(YEREL)} zikir çektin.`, `You have counted ${d.bugun.toLocaleString(YEREL)} today.`) : T('Hangisini çekmek istersin?', 'Which one would you like?');
     $('zikir-liste').replaceChildren(...hepsi().map(t => {
       const b = document.createElement('button'), ad = document.createElement('b'), alt = document.createElement('small'), ar = document.createElement('span');
@@ -107,19 +110,28 @@ export function zikirKur({ oku, yaz, ileti, sakin }) {
       alt.textContent = [t.adim.length > 1 ? T('33 sübhânallah, 33 elhamdülillah, 33 Allahu ekber, 1 tevhid', '33 SubhanAllah, 33 Alhamdulillah, 33 Allahu Akbar, 1 tahlil') : t.adim[0][3] || (top ? T(`Hedef ${top}`, `Goal ${top}`) : T('Sınırsız sayar', 'Counts without limit')), s && (!top || s < top) && T(`${s} çekildi`, `${s} counted`)].filter(Boolean).join(', ');
       b.setAttribute('aria-pressed', t.id === takim().id); b.append(ad, ...(ar.textContent ? [ar] : []), alt);
       b.onclick = () => { sec(t.id); $('d-zikir').close(); };
-      const li = document.createElement('li'); li.append(b); return li;
+      const li = document.createElement('li'); li.append(b);
+      if (t.ozel) { // kendi eklediği silinir: ilk dokunuş sorar, ikincisi siler
+        const x = document.createElement('button'); x.type = 'button'; x.className = 'zikir-sil'; x.textContent = '×'; x.setAttribute('aria-label', T(`${t.ad} zikrini sil`, `Delete ${t.ad}`));
+        x.onclick = () => {
+          if (!('sor' in x.dataset)) { x.dataset.sor = ''; x.textContent = T('Sil', 'Delete'); setTimeout(() => { delete x.dataset.sor; x.textContent = '×'; }, 3500); return; }
+          d.ozeller = d.ozeller.filter(o => o.id !== t.id); delete d.sayilar[t.id]; if (d.takim === t.id) sec('namaz'); yaz('zikir', d); listele(); ileti(T('Zikir silindi.', 'Dhikr deleted.'));
+        };
+        li.append(x);
+      }
+      return li;
     }));
-    $('ozel-ad').value = d.ozel.ad === 'Kendi zikrim' ? '' : d.ozel.ad; $('ozel-hedef').value = d.ozel.hedef || '';
-    $('d-zikir').showModal();
-  };
+  }
+  $('zikir-ac').onclick = () => { listele(); $('ozel-ad').value = $('ozel-hedef').value = ''; $('d-zikir').showModal(); };
   $('ozel').onsubmit = e => {
     e.preventDefault();
-    d.ozel = { ad: $('ozel-ad').value.trim().slice(0, 60) || 'Kendi zikrim', hedef: Math.min(9999, Math.max(0, Math.round(+$('ozel-hedef').value) || 0)) };
-    d.sayilar.serbest = 0; sec('serbest'); $('d-zikir').close();
+    const ad = $('ozel-ad').value.trim().slice(0, 60), hedef = Math.min(9999, Math.max(0, Math.round(+$('ozel-hedef').value) || 0));
+    if (!ad) { $('ozel-ad').focus(); ileti(T('Önce zikrin adını yaz.', 'Write the name of the dhikr first.')); return; }
+    const id = 'o' + Date.now(); d.ozeller = [...d.ozeller, { id, ad, hedef }].slice(-40); sec(id); $('d-zikir').close();
   };
 
   /* Tesbih: ipte dizili taneler, altta imame ve püskül. Çekilen tane boşluğu geçip ötekilerin yanına kayar. */
-  const tuval = $('tesbih'), c = tuval.getContext('2d');
+  const tuval = $('tesbih'), c = tuvalAc(tuval);
   let murekkep = '255,236,205', W = 0, H = 0, M = 0, O = 0, konum = 0, hiz = 0, kareVar = false, yol = [], puskul = 60;
   const IMAME = 17; // imamenin ipte kapladığı yarım boy
   function boyut() {
@@ -159,8 +171,8 @@ export function zikirKur({ oku, yaz, ileti, sakin }) {
   function taneYap(r) {
     if (taneYap.boy === r) return; taneYap.boy = r; const p = 3, B = Math.ceil(r + 3) * 2;
     taneYap.resim = [BEKLEYEN, KEHRIBAR].map(renk => {
-      const t = document.createElement('canvas'); t.width = t.height = B * p; const k = t.getContext('2d'); k.scale(p, p);
-      k.shadowColor = 'rgba(0,0,0,.4)'; k.shadowBlur = 3 * p; k.shadowOffsetY = 1.2 * p; k.fillStyle = renk[2]; k.beginPath(); k.arc(B / 2, B / 2, r * .96, 0, 7); k.fill(); k.shadowColor = 'transparent';
+      const t = document.createElement('canvas'); t.width = t.height = B * p; const k = tuvalAc(t); k.scale(p, p);
+      const g = k.createRadialGradient(B / 2, B / 2 + 1.2, r * .8, B / 2, B / 2 + 1.2, r + 2.4); g.addColorStop(0, 'rgba(0,0,0,.42)'); g.addColorStop(1, 'rgba(0,0,0,0)'); k.fillStyle = g; k.fillRect(0, 0, B, B);
       tane(k, B / 2, B / 2, r, renk); return t;
     });
     taneYap.en = B;

@@ -133,7 +133,7 @@
 
   <section id="sunnet" aria-label="Sünnet" hidden>
     <div class="kaydir">
-      <div class="dal-kutu"><div id="dal"></div><h2 id="dal-yazi"></h2><p id="dal-alt"></p><div id="dal-hafta" aria-hidden="true" hidden></div></div>
+      <div class="dal-kutu"><canvas id="dal" role="img"></canvas><h2 id="dal-yazi"></h2><i id="dal-oran" class="oran" aria-hidden="true"></i><p id="dal-alt"></p><div id="dal-hafta" aria-hidden="true" hidden></div></div>
       <h3>Şimdi</h3>
       <div id="sunnet-simdi"></div>
       <div id="sunnet-sonra"></div>
@@ -265,8 +265,11 @@
 
 <dialog id="d-kaza" aria-labelledby="d-kaza-b">
   <form method="dialog"><h2 id="d-kaza-b" tabindex="-1" autofocus>Namaz takibi</h2><button class="kapat">Kapat</button></form>
-  <p>Son yedi gün. Unuttuğun olduysa üstüne dokunup işaretle.</p>
+  <div class="gokada"><canvas id="gokada" aria-hidden="true"></canvas><div><b id="gokada-ad"></b><i id="gokada-oran" class="oran" aria-hidden="true"></i><small id="gokada-alt"></small></div></div>
+  <h3>Son yedi gün</h3>
+  <p id="hafta-hedef"></p><i id="hafta-oran" class="oran" aria-hidden="true"></i>
   <div id="hafta"></div>
+  <p class="kucuk">Unuttuğun olduysa üstüne dokunup işaretle. Yalnızca sen görürsün.</p>
   <div id="dun" hidden></div>
   <h3>Kaza borcu</h3>
   <div id="kaza-liste"></div>
@@ -404,7 +407,7 @@
     <a id="gizlilik" href="https://numanak.com/ufuk/gizlilik.html" target="_blank" rel="noopener"><svg class="ik" aria-hidden="true"><use href="#i-bilgi"/></svg><span>Gizlilik politikası</span></a>
     <a href="https://github.com/numan-ak/ufuk/issues" target="_blank" rel="noopener"><svg class="ik" aria-hidden="true"><use href="#i-bilgi"/></svg><span>Hata bildir ya da öneri yaz</span></a>
   </div>
-  <p class="kucuk">Sürüm <span id="surum">3.15.0</span> <a href="https://github.com/numan-ak/ufuk" target="_blank" rel="noopener">Kaynak kodu</a></p>
+  <p class="kucuk">Sürüm <span id="surum">3.16.0</span> <a href="https://github.com/numan-ak/ufuk" target="_blank" rel="noopener">Kaynak kodu</a></p>
 </dialog>
 
 <dialog id="d-zikir" aria-labelledby="d-zikir-b">

@@ -1,8 +1,9 @@
-// Sünnet bölümü: günün akışı ve yapılan her sünnetle yaprak açan zeytin dalı.
+// Sünnet bölümü: günün akışı ve yapılan her sünnetle büyüyen zeytin ağacı.
 import { YEREL, T } from './dil.js';
 import { SUNNETLER, HER_AN, gunBilgisi, gununSunneti } from './sunnet.js';
 import { saat, namazAni, gunBasi, GUN } from './vakit.js';
 import { gunAdi } from './hatirlat.js';
+import { AGAC, basamak, agacCiz } from './buyume.js';
 
 const GRUP = { cuma: T('Cuma günü', 'Fridays'), oruc: T('Nafile oruçlar', 'Voluntary fasts'), ozel: T('Ramazan ve bayram', 'Ramadan and Eid'), gunluk: T('Her gün', 'Every day') };
 const YAPRAK = '<svg class="yap" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19C4 10 9.500 4.500 20 4c.3 10.500-5.500 15.700-13.500 14.500M5 20.500C7.500 14.500 11 11 15 9"/></svg>'.replace(/(\.\d)00/g, '$1');
@@ -22,30 +23,16 @@ export function gununAkisi(yer, simdi) {
   return l.sort((x, y) => x.bas - y.bas || x.bitis - y.bitis);
 }
 
-/* Dal: yerleri sabit on dört yaprak. */
-const DAL = Array.from({ length: 14 }, (_, i) => {
-  const t = .1 + i * .064, x = 14 + t * 330, y = 112 - 66 * Math.sin(t * 1.9) + 14 * t, ust = i % 2 === 0;
-  return { x, y, aci: (ust ? -58 : 34) + t * 22, boy: 56 - 16 * t + (i * 7 % 6) };
-});
-function dalCiz(kutu, n, yeni) {
-  let p = ''; for (let t = 0; t <= 1.001; t += .05) p += `${p ? 'L' : 'M'}${(14 + t * 330).toFixed(1)} ${(112 - 66 * Math.sin(t * 1.9) + 14 * t).toFixed(1)}`;
-  const yaprak = b => `M0 0C${b * .25} ${-b * .2} ${b * .7} ${-b * .19} ${b} 0C${b * .7} ${b * .15} ${b * .25} ${b * .15} 0 0Z`;
-  kutu.innerHTML = `<svg viewBox="6 0 352 128" role="img" aria-label="${T(`Zeytin dalı, ${n} yaprak`, `Olive branch, ${n} leaves`)}"><path class="dal" d="${p}"/>${DAL.map((d, i) => {
-    const var_ = i < n, son = i === n - 1 && yeni;
-    return `<g transform="translate(${d.x.toFixed(1)} ${d.y.toFixed(1)}) rotate(${d.aci.toFixed(0)})">${var_
-      ? `<g class="${son ? 'acan' : ''}"><path class="yp${i % 3 ? '' : ' acik'}" d="${yaprak(d.boy)}"/><path class="damar" d="M2 0H${(d.boy * .8).toFixed(0)}"/></g>`
-      : '<circle class="tomurcuk" cx="5" r="2.4"/>'}</g>${var_ && i % 5 === 4 ? `<g class="${son ? 'acan' : ''}"><path class="sap" d="M${d.x} ${d.y}q3 6 2 11"/><ellipse class="zeytin" cx="${d.x + 2}" cy="${d.y + 18}" rx="6" ry="8"/></g>` : ''}`;
-  }).join('')}</svg>`;
-}
-
 export function sunnetKur({ $, el, oku, yaz, al, git, durum: durumYap, hatirlatici, hatirlaticiAcik }) {
   const d = oku('sunnet', { gunler: {} });
-  let acikSatir = '';
+  d.toplam ??= Object.values(d.gunler).reduce((a, l) => a + l.length, 0); // günler otuz günde silinir, ağaç küçülmesin
+  let acikSatir = '', buyuyen = null;
   const bugun = () => gunAdi(namazAni(al().yer, Date.now()), al().yer.tz);
   const yapilan = () => d.gunler[bugun()] || [];
   function isaretle(id) {
     const l = new Set(yapilan()), evet = !l.has(id);
     evet ? l.add(id) : l.delete(id);
+    d.toplam = Math.max(0, d.toplam + (evet ? 1 : -1));
     d.gunler[bugun()] = [...l];
     for (const k of Object.keys(d.gunler).sort().slice(0, -30)) delete d.gunler[k];
     yaz('sunnet', d);
@@ -86,18 +73,26 @@ export function sunnetKur({ $, el, oku, yaz, al, git, durum: durumYap, hatirlati
     return k;
   }
 
+  /** Yeni yaprak açılırken büyür, gerisi durur. */
+  function agac(n, yeni) {
+    cancelAnimationFrame(buyuyen); const t = $('dal'); t.setAttribute('aria-label', T(`Zeytin ağacı, ${d.toplam} yaprak`, `Olive tree, ${d.toplam} leaves`));
+    if (!yeni || matchMedia('(prefers-reduced-motion: reduce)').matches) { agacCiz(t, d.toplam, n); return; }
+    const t0 = performance.now(), kare = z => { const k = Math.min(1, Math.max(0, (z - t0) / 650)), e = 1 + 2.2 * (k - 1) ** 3 + 1.2 * (k - 1) ** 2; agacCiz(t, d.toplam, n, e); if (k < 1) buyuyen = requestAnimationFrame(kare); };
+    buyuyen = requestAnimationFrame(kare);
+  }
+  addEventListener('resize', () => { if (!$('sunnet').hidden) agac(yapilan().length); });
   function ac(yeni) {
     const { yer } = al(), simdi = Date.now(), akis = gununAkisi(yer, simdi), n = yapilan().length;
     const st = a => saat(a, yer.tz);
     const simdiki = akis.filter(x => x.bas <= simdi && simdi < x.bitis).sort((a, b) => (a.bitis - a.bas) - (b.bitis - b.bas)), sonra = akis.filter(x => x.bas > simdi), gecen = akis.filter(x => x.bitis <= simdi);
-    dalCiz($('dal'), Math.min(14, n), yeni);
+    agac(n, yeni);
     const orta = gunBasi(namazAni(yer, simdi), yer.tz) + GUN / 2, gunler = [6, 5, 4, 3, 2, 1, 0].map(i => [orta - i * GUN, (d.gunler[gunAdi(orta - i * GUN, yer.tz)] || []).length]), hafta = gunler.reduce((a, g) => a + g[1], 0);
     // Son yedi gün: her gün bir daire, yaprak arttıkça dolar.
     $('dal-hafta').hidden = !hafta;
     $('dal-hafta').replaceChildren(...gunler.map(([g, k], i) => { const x = el('span', {}, el('i', { textContent: k || '' }), el('small', { textContent: new Intl.DateTimeFormat(YEREL, { timeZone: yer.tz, weekday: 'short' }).format(g) })); x.style.setProperty('--d', Math.min(1, k / 6)); if (i === 6) x.dataset.bugun = ''; return x; }));
-    $('dal').parentElement.toggleAttribute('data-bos', !n);
-    $('dal-yazi').textContent = n ? T(`Bugün ${n} yaprak`, `${n} ${n === 1 ? 'leaf' : 'leaves'} today`) : T('Dalın bugün boş', 'Your branch is bare today');
-    $('dal-alt').textContent = n ? (hafta > n ? T(`Son yedi günde ${hafta}. Yalnızca sen görürsün.`, `${hafta} in the last seven days. Only you can see this.`) : T('Yaptığın her sünnet bir yaprak. Yalnızca sen görürsün.', 'Every sunnah you do is a leaf. Only you can see this.')) : T('Bir sünnet yap, yaprağına dokun. Az da olsa devamlısı makbul.', 'Do a sunnah and tap its leaf. Small but constant is best.');
+    const b = basamak(AGAC, d.toplam);
+    $('dal-yazi').textContent = b.ad; $('dal-oran').style.setProperty('--d', b.oran);
+    $('dal-alt').textContent = [n ? T(`Bugün ${n} yaprak.`, `${n} ${n === 1 ? 'leaf' : 'leaves'} today.`) : T('Bir sünnet yap, yaprağına dokun.', 'Do a sunnah and tap its leaf.'), b.sonra ? T(`Sıradaki: ${b.sonra}, ${b.kalan} yaprak kaldı.`, `Next: ${b.sonra}, ${b.kalan} ${b.kalan === 1 ? 'leaf' : 'leaves'} to go.`) : T(`Toplam ${d.toplam.toLocaleString(YEREL)} yaprak.`, `${d.toplam.toLocaleString(YEREL)} leaves in all.`)].join(' ');
     const kadar = b => (b - simdi > 20 * 3600000 ? T('', 'until the evening of ') + new Intl.DateTimeFormat(YEREL, { timeZone: yer.tz, day: 'numeric', month: 'long' }).format(b) + T(' akşamına kadar', '') : T(`${st(b)} saatine kadar`, `until ${st(b)}`));
     const gunun = gununSunneti(gunBilgisi(yer, orta));
     $('sunnet-simdi').replaceChildren(...[...simdiki.map(x => satir(x.s, { alt: kadar(x.bitis), durum: 'simdi', ozet: true })), satir(gunun, { alt: T('Günün sünneti', 'Sunnah of the day'), durum: 'simdi', ozet: true })].map(x => kart([x])));

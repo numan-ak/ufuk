@@ -8,8 +8,8 @@ import { gunes, ayEvresi, gunBasi, GUN } from './vakit.js';
 const RENK = [
   [-24, '050818', '0b1233', '1a2450', '0a1130', '060a1e'],
   [-17, '080d2a', '141c4a', '33346b', '0f1638', '080c24'],
-  [-10, '101a48', '30397a', '8a5f8f', '171d46', '0b1130'],
-  [-5, '1c2e68', '5a5490', 'd98276', '222654', '0f1538'],
+  [-10, '0e1540', '35306f', 'a06a86', '1a1c48', '080c24'],
+  [-5, '1a2358', '63507f', 'f0956c', '2a2654', '0d1030'],
   [-0.8, '27457f', '8d7196', 'f3a66c', '2d3560', '131a40'],
   [5, '2a5793', '54779f', 'f6cc93', '27466f', '122447'],
   [15, '1f5c9c', '3a78aa', 'b9d3df', '1c4f7c', '0f2c50'],
@@ -133,7 +133,12 @@ export function sahneKur(tuval, { sakin: sakinIstek }) {
         c.beginPath(); c.arc(x * W, y * u, r, 0, 7); c.fill();
       }
       c.globalAlpha = 1;
-      if (s.egri > .02 && s.ayGoster) ay(dar ? W - 58 : en() * .8, dar ? (s.mahya ? u - 30 : s.gokUst + 34) : u * .3, dar ? (s.mahya ? 15 : 24) : 34, gece * s.egri);
+      // Ay, akşamdan güneşin doğuşuna kadar göğü bir uçtan öbürüne geçer.
+      if (s.egri > .02 && s.ayGoster && v.length && !s.mahya) {
+        const ak = v[4].an <= s.an ? v[4].an : v[4].an - GUN, t = Math.min(1, Math.max(0, (s.an - ak) / (v[1].an + (v[4].an <= s.an ? GUN : 0) - ak))), x = en() * (.1 + .8 * t), y = u - Math.sin(Math.PI * t) * s.gokOda * .78 - 16;
+        const h = c.createRadialGradient(x, y, 8, x, y, 105); h.addColorStop(0, `rgba(246,227,189,${.3 * gece * s.egri})`); h.addColorStop(1, 'rgba(246,227,189,0)'); c.fillStyle = h; c.fillRect(x - 105, y - 105, 210, 210);
+        ay(x, y, 21, gece * s.egri);
+      } else if (s.egri > .02 && s.ayGoster) ay(dar ? W - 58 : en() * .8, dar ? (s.mahya ? u - 30 : s.gokUst + 34) : u * .3, dar ? (s.mahya ? 15 : 24) : 34, gece * s.egri);
     }
     // Mahya kandil temasında da asılır, orası zaten kandil ışığının dünyası.
     const mahyaVar = !!s.mahya && (!sade || s.tema === 'kandil');
@@ -161,15 +166,10 @@ export function sahneKur(tuval, { sakin: sakinIstek }) {
     }
     if (dogdu && s.egri > .02 && !sade) {
       c.globalAlpha = s.egri;
-      const h = c.createRadialGradient(gx, gy, 0, gx, gy, 90);
-      h.addColorStop(0, 'rgba(255,240,205,.5)'); h.addColorStop(.25, 'rgba(255,226,170,.2)'); h.addColorStop(1, 'rgba(255,220,160,0)');
-      c.fillStyle = h; c.fillRect(gx - 90, gy - 90, 180, 180);
+      const h = c.createRadialGradient(gx, gy, 0, gx, gy, 118);
+      h.addColorStop(0, 'rgba(255,243,208,.62)'); h.addColorStop(.4, 'rgba(255,232,180,.24)'); h.addColorStop(1, 'rgba(255,220,160,0)');
+      c.fillStyle = h; c.fillRect(gx - 118, gy - 118, 236, 236);
       c.globalAlpha = 1;
-    }
-    // Ufukta cami: güneşin doğduğu ve battığı yerin arasında, temanın renginde
-    if (s.egri > .02 && v.length) {
-      const a = xOf(v[1].an), b = xOf(v[4].an), cw = Math.min(300, (b - a) * .62, (u - s.gokUst) * .9), k = cw / 600;
-      if (cw > 90) { c.save(); c.globalAlpha = s.egri; c.translate((a + b) / 2 - cw / 2, u - 150 * k + .5); c.scale(k, k); c.fillStyle = sabit?.cami || css(dUst); c.fill(camiYol ||= new Path2D(SILUET)); c.restore(); }
     }
     const cizgi = (alttan) => {
       c.beginPath();
@@ -186,8 +186,10 @@ export function sahneKur(tuval, { sakin: sakinIstek }) {
     if (sabit) {
       if (s.egri > .02) sabit.yol(c, e, s.yol.map((y, i) => [xOf(s.bas + i * 600000), yOf(y)]));
     } else {
-      cizgi(false);
-      if (dogdu) { c.fillStyle = '#fff6df'; c.beginPath(); c.arc(gx, gy, dar ? 17 : 15, 0, 7); c.fill(); }
+      // Gökyüzü temasında yol çizilmez: güneş kıyıdaki caminin arkasından geçer.
+      if (dogdu) { c.fillStyle = '#fff3d0'; c.beginPath(); c.arc(gx, gy, 21, 0, 7); c.fill(); }
+      const cw = Math.min(300, en() * .6, (u - s.gokUst) * 1.6), k = cw / 600;
+      if (cw > 110) { c.translate(en() - cw - 6, u - 150 * k + .5); c.scale(k, k); c.fillStyle = css(dUst); c.fill(camiYol ||= new Path2D(SILUET)); }
     }
     c.restore(); c.globalAlpha = 1;
 
@@ -216,7 +218,7 @@ export function sahneKur(tuval, { sakin: sakinIstek }) {
     }
     c.fillStyle = `rgba(${sabit?.cizgi || '255,255,255'},${sade ? .3 : .5 - .28 * gece})`; c.fillRect(0, u, W, 1);
 
-    if (s.egri > .02) {
+    if (s.egri > .02 && sabit) {
       c.globalAlpha = s.egri;
       c.save(); c.beginPath(); c.rect(0, u + 1, W, H); c.clip(); cizgi(true);
       if (!dogdu) {

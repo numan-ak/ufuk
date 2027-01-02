@@ -942,7 +942,7 @@ const BICIM = {
   yer: d => typeof d.ad === 'string' && Number.isFinite(d.lat) && Math.abs(d.lat) <= 65 && Number.isFinite(d.lng) && (() => { try { new Intl.DateTimeFormat(YEREL, { timeZone: d.tz }); return !!d.tz; } catch { return false; } })(),
   tercih2: d => Array.isArray(d.vakit) && Array.isArray(d.sunnet) && ONCE.includes(d.once), gorunum: d => nesne(d) && ['ezanlar'].every(k => d[k] === undefined || Array.isArray(d[k])),
   takip: d => diziler(d.gunler) && sayilar(d.kaza) && diziler(d.oruc), sunnet: d => diziler(d.gunler),
-  zikir: d => sayilar(d.sayilar) && (d.ozel === undefined || nesne(d.ozel) && (typeof d.ozel.ad === 'string' && Number.isFinite(d.ozel.hedef))),
+  zikir: d => sayilar(d.sayilar) && [...(d.ozel === undefined ? [] : [d.ozel]), ...(d.ozeller === undefined ? [] : Array.isArray(d.ozeller) ? d.ozeller : [0])].every(o => nesne(o) && typeof o.ad === 'string' && Number.isFinite(o.hedef)),
   kuran: d => (d.son == null || (Array.isArray(d.son) && d.son.length === 2 && d.son.every(Number.isInteger) && d.son[0] >= 1 && d.son[0] <= 114 && d.son[1] >= 1))
     && (d.kayit == null || (Array.isArray(d.kayit) && d.kayit.every(x => Array.isArray(x) && Number.isInteger(x[0]) && x[0] >= 1 && x[0] <= 114 && Number.isInteger(x[1]) && x[1] >= 1 && x[1] <= 286)))
     && (d.hatim == null || (nesne(d.hatim) && (!d.hatim.bit || (Number.isInteger(d.hatim.sayfa) && d.hatim.sayfa >= 0 && d.hatim.sayfa < 604 && Number.isFinite(Date.parse(d.hatim.bit)) && nesne(d.hatim.gun)))))
