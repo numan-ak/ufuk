@@ -118,43 +118,87 @@ export function zikirKur({ oku, yaz, ileti, sakin }) {
     d.sayilar.serbest = 0; sec('serbest'); $('d-zikir').close();
   };
 
-  /* Halka: üstteki işaretin altından her dokunuşta bir tane geçer. */
+  /* Tesbih: ipte dizili taneler, altta imame ve püskül. Çekilen tane boşluğu geçip ötekilerin yanına kayar. */
   const tuval = $('tesbih'), c = tuval.getContext('2d');
-  let murekkep = '255,236,205', W = 0, konum = 0, hiz = 0, kareVar = false;
+  let murekkep = '255,236,205', W = 0, H = 0, M = 0, O = 0, konum = 0, hiz = 0, kareVar = false, yol = [], puskul = 60;
+  const IMAME = 17; // imamenin ipte kapladığı yarım boy
   function boyut() {
-    const k = tuval.getBoundingClientRect(), p = Math.min(2, devicePixelRatio || 1);
-    W = k.width; if (!W) return;
+    const k = tuval.getBoundingClientRect(), p = Math.min(3, devicePixelRatio || 1);
+    W = k.width; H = k.height; if (!W || !H) return;
     murekkep = getComputedStyle(tuval).getPropertyValue('--murekkep').trim() || murekkep;
-    tuval.width = tuval.height = W * p; c.setTransform(p, 0, 0, p, 0, 0); ciz();
+    tuval.width = W * p; tuval.height = H * p; c.setTransform(p, 0, 0, p, 0, 0);
+    puskul = Math.min(92, Math.max(26, H * .17));
+    const b = Math.min(W / 2 - 18, (H - puskul - 46) / 2.1, 176); M = W / 2; c.clearRect(0, 0, W, H);
+    if (b < 44) { yol = []; $('halka').style.setProperty('--orta', '0px'); return; } // uzun zikir, küçük ekran: yalnızca sayı
+    O = Math.max(b + 16, (H - puskul - b * .1) / 2 - 6);
+    // İp, imameye doğru damla gibi toplanır. Noktalar eşit aralıklı yürümek için uzunluğuyla saklanır.
+    yol = []; let u = 0;
+    for (let i = 0; i <= 480; i++) {
+      const t = i / 480 * Math.PI * 2, f = Math.min(t, Math.PI * 2 - t), e = Math.exp(-((f / .42) ** 2)), x = M - Math.sin(t) * b * (1 - .5 * e), y = O + Math.cos(t) * b + b * .1 * e;
+      if (i) u += Math.hypot(x - yol[i - 1][0], y - yol[i - 1][1]); yol.push([x, y, u]);
+    }
+    $('halka').style.setProperty('--orta', `${O - H / 2}px`); taneYap.boy = 0; ciz();
   }
   new ResizeObserver(() => { if (acik) boyut(); }).observe($('halka'));
   const hedefKonum = () => durum().sayi;
+  const nokta = u => {
+    let a = 0, b = yol.length - 1; while (b - a > 1) { const o = a + b >> 1; yol[o][2] < u ? a = o : b = o; }
+    const [x, y, v] = yol[a], [q, w, z] = yol[b], f = z > v ? (u - v) / (z - v) : 0; return [x + (q - x) * f, y + (w - y) * f];
+  };
+  // Işık sol üstten gelir: kehribarın içi alttan aydınlanır, üstünde küçük bir parıltı durur.
+  function tane(c, x, y, r, [acikR, orta, koyu, ic]) {
+    let g = c.createRadialGradient(x - r * .32, y - r * .38, r * .08, x, y, r * 1.02);
+    g.addColorStop(0, acikR); g.addColorStop(.48, orta); g.addColorStop(1, koyu);
+    c.fillStyle = g; c.beginPath(); c.arc(x, y, r, 0, 7); c.fill();
+    g = c.createRadialGradient(x + r * .25, y + r * .45, 0, x + r * .25, y + r * .45, r * .75);
+    g.addColorStop(0, ic); g.addColorStop(1, 'rgba(0,0,0,0)'); c.fillStyle = g; c.beginPath(); c.arc(x, y, r, 0, 7); c.fill();
+    c.fillStyle = 'rgba(255,255,255,.62)'; c.beginPath(); c.ellipse(x - r * .36, y - r * .44, r * .24, r * .14, -.7, 0, 7); c.fill();
+  }
+  const KEHRIBAR = ['#ffd894', '#d98d33', '#7d4210', 'rgba(255,196,96,.55)'], BEKLEYEN = ['#94774f', '#5b432a', '#2a1c10', 'rgba(190,140,80,.22)'];
+  /** Aynı tane her karede yeniden hesaplanmasın diye iki renkte bir kez çizilir. */
+  function taneYap(r) {
+    if (taneYap.boy === r) return; taneYap.boy = r; const p = 3, B = Math.ceil(r + 3) * 2;
+    taneYap.resim = [BEKLEYEN, KEHRIBAR].map(renk => {
+      const t = document.createElement('canvas'); t.width = t.height = B * p; const k = t.getContext('2d'); k.scale(p, p);
+      k.shadowColor = 'rgba(0,0,0,.4)'; k.shadowBlur = 3 * p; k.shadowOffsetY = 1.2 * p; k.fillStyle = renk[2]; k.beginPath(); k.arc(B / 2, B / 2, r * .96, 0, 7); k.fill(); k.shadowColor = 'transparent';
+      tane(k, B / 2, B / 2, r, renk); return t;
+    });
+    taneYap.en = B;
+  }
+  function imameCiz() {
+    const [x, y0] = yol[0], y = y0 - 4, k = Math.min(1, puskul / 70);
+    c.save(); c.translate(x, y); c.scale(k, k);
+    const g = c.createLinearGradient(-7, 0, 7, 0); g.addColorStop(0, '#8a4c14'); g.addColorStop(.35, '#f3bd6a'); g.addColorStop(.6, '#cf8430'); g.addColorStop(1, '#6d390d');
+    // püskül
+    const ip = c.createLinearGradient(0, 40, 0, 92); ip.addColorStop(0, '#e9cf9d'); ip.addColorStop(1, '#a07b45'); c.strokeStyle = ip; c.lineWidth = 1.15; c.lineCap = 'round';
+    const sal = Math.sin(konum * .9) * Math.min(1, Math.abs(hiz) * 6) * 5;
+    for (let i = -6; i <= 6; i++) { c.beginPath(); c.moveTo(i * .5, 44); c.quadraticCurveTo(i * 1.15 + sal * .3, 62, i * 1.25 + sal, 88 - Math.abs(i) * .7); c.stroke(); }
+    c.fillStyle = '#f0d9a8'; c.beginPath(); c.roundRect(-4.5, 40, 9, 6, 2.5); c.fill();
+    // imame: boğumlu, uzun gövde
+    c.fillStyle = g; c.beginPath(); c.moveTo(-4, -6); c.bezierCurveTo(-9, 2, -8, 16, -4, 30); c.lineTo(4, 30); c.bezierCurveTo(8, 16, 9, 2, 4, -6); c.closePath(); c.fill();
+    c.beginPath(); c.ellipse(0, -7, 6.5, 2.6, 0, 0, 7); c.fill(); c.beginPath(); c.ellipse(0, 31, 6, 2.4, 0, 0, 7); c.fill();
+    c.restore(); tane(c, x, y + 37 * k, 4.6 * k, KEHRIBAR);
+  }
   function ciz() {
-    if (!W) return;
-    const s = durum(), B = taneSayisi(s.adim[2]), r = Math.min(13, Math.PI * W * .43 / B * .86), M = W / 2, Y = M - r - 9;
-    c.clearRect(0, 0, W, W);
+    if (!W || !yol.length) return;
+    const s = durum(), B = taneSayisi(s.adim[2]), bas = IMAME, L = yol.at(-1)[2] - 2 * IMAME, w = Math.min(30, L / (B + 2.4)), r = Math.round(w * 4.9) / 10, bos = L - B * w;
+    c.clearRect(0, 0, W, H); taneYap(r);
     if (parla > .02) {
-      const g = c.createRadialGradient(M, M, Y * .4, M, M, M);
-      g.addColorStop(0, 'rgba(242,184,97,0)'); g.addColorStop(.75, `rgba(242,184,97,${.2 * parla})`); g.addColorStop(1, 'rgba(242,184,97,0)');
-      c.fillStyle = g; c.fillRect(0, 0, W, W);
+      const g = c.createRadialGradient(M, O, O * .35, M, O, O * 1.05);
+      g.addColorStop(0, 'rgba(242,184,97,0)'); g.addColorStop(.72, `rgba(242,184,97,${.24 * parla})`); g.addColorStop(1, 'rgba(242,184,97,0)');
+      c.fillStyle = g; c.fillRect(0, 0, W, H);
     }
-    c.beginPath(); c.arc(M, M, Y, 0, 7); c.strokeStyle = `rgba(${murekkep},.2)`; c.lineWidth = 1.5; c.stroke();
-    const tur = Math.floor(Math.max(0, konum - .001) / B) * B;
-    for (let i = 0; i < B; i++) {
-      const a = (i - konum + .5) / B * Math.PI * 2 - Math.PI / 2, x = M + Math.cos(a) * Y, y = M + Math.sin(a) * Y;
-      const dolu = Math.min(1, Math.max(0, konum - tur - i));
-      if (i === 0) { // imame
-        c.save(); c.translate(x, y); c.rotate(a + Math.PI / 2); c.fillStyle = '#d9c39a'; c.beginPath(); c.ellipse(-r * 1.15, 0, 2.2, r * .95, 0, 0, 7); c.fill(); c.restore();
-      }
-      c.beginPath(); c.arc(x, y, r, 0, 7);
-      c.fillStyle = `rgba(${murekkep},.09)`; c.fill(); c.strokeStyle = `rgba(${murekkep},.34)`; c.lineWidth = 1.2; c.stroke();
-      if (dolu > 0) {
-        const g = c.createRadialGradient(x - r * .3, y - r * .35, r * .1, x, y, r);
-        g.addColorStop(0, '#edbd78'); g.addColorStop(.55, '#c98638'); g.addColorStop(1, '#84501d');
-        c.globalAlpha = dolu; c.fillStyle = g; c.beginPath(); c.arc(x, y, r * (.6 + .4 * dolu), 0, 7); c.fill(); c.globalAlpha = 1;
-      }
+    c.beginPath(); yol.forEach(([x, y], i) => (i ? c.lineTo(x, y) : c.moveTo(x, y))); c.strokeStyle = '#a5804b'; c.lineWidth = 1.6; c.stroke();
+    const tur = Math.floor(Math.max(0, konum - .001) / B) * B, ic = konum - tur;
+    // Yeni tura girerken bütün taneler boşluk kadar geri kayar: tesbih elde döner.
+    const geri = tur ? Math.min(1, ic * 1.6) : 1, { resim, en } = taneYap;
+    for (let i = B - 1; i >= 0; i--) {
+      const t = Math.min(1, Math.max(0, ic - i)), dolu = t * t * (3 - 2 * t), [x, y] = nokta(bas + (i + .5) * w + bos * (1 - dolu) * geri);
+      const renk = Math.max(dolu, 1 - geri);
+      if (renk < 1) c.drawImage(resim[0], x - en / 2, y - en / 2, en, en);
+      if (renk > 0) { c.globalAlpha = renk; c.drawImage(resim[1], x - en / 2, y - en / 2, en, en); c.globalAlpha = 1; }
     }
-    c.fillStyle = `rgba(${murekkep},.8)`; c.beginPath(); c.moveTo(M, M - Y + r + 5); c.lineTo(M - 5, M - Y + r + 13); c.lineTo(M + 5, M - Y + r + 13); c.fill();
+    imameCiz();
   }
   function kare() {
     kareVar = false;

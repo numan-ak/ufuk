@@ -42,7 +42,7 @@ let mahyaDk = 0, bakis = null, bakisSon = 0, sekme = 'vakit', bugun = null, notH
 
 let iletiSayac;
 // Açık pencere sayfanın üstünde durur, ileti onun içine taşınmazsa görünmez.
-function ileti(m, sure = 3500) { ([...document.querySelectorAll('dialog[open]')].pop() || document.body).append($('ileti')); $('ileti').textContent = m; $('ileti').classList.add('acik'); clearTimeout(iletiSayac); iletiSayac = setTimeout(() => $('ileti').classList.remove('acik'), sure); }
+function ileti(m, sure = 3500) { if (IOS && !document.querySelector('dialog[open]')) A.ileti(m, sure); ([...document.querySelectorAll('dialog[open]')].pop() || document.body).append($('ileti')); $('ileti').textContent = m; $('ileti').classList.add('acik'); clearTimeout(iletiSayac); iletiSayac = setTimeout(() => $('ileti').classList.remove('acik'), sure); }
 
 const sahne = sahneKur($('sahne'), { sakin });
 const kible = kibleKur({ al: () => ({ yer, simdi: Date.now() }), oku, yaz, isik: v => { sahne.s.isikHedef = v; sahne.yenile(); } });
@@ -196,6 +196,18 @@ function vakitYaz() {
   Object.assign(sahne.s, { an: bakis ?? simdi, simdi, secili: suanki });
 }
 
+/** iPhone'un vakit ekranı (ios/Ufuk/VakitEkrani.swift) yalnızca sayfanın bildiği şeyleri buradan alır. */
+let sonVakit = '';
+function vakitVer() {
+  if (!IOS) return;
+  const k = $('kildim'), nt = [...$('not').childNodes], n = JSON.stringify({
+    miladi: $('tarih-miladi').textContent, hicri: $('tarih-hicri').textContent, simdi: $('yol-sol').textContent, kildim: k.lastElementChild.textContent, kilindi: k.getAttribute('aria-pressed') === 'true', kildimVar: NAMAZ.some(x => x[0] === satirSimdi),
+    notKalin: nt[0]?.textContent || '', notEk: nt.slice(1).map(x => x.textContent).join(''), ad: { zil: T('bildirim', 'notification'), kil: T('kıldım', 'prayed') },
+    satirlar: [...$('vakitler').children].filter(x => x.children[2]).map(x => ({ id: x.dataset.id, zil: x.children[1].getAttribute('aria-pressed') === 'true', kil: x.children[2].getAttribute('aria-pressed') === 'true' }))
+  });
+  if (n !== sonVakit) A.vakit(sonVakit = n);
+}
+if (IOS) addEventListener('DOMContentLoaded', () => { const g = new MutationObserver(vakitVer); for (const x of ['vakitler', 'kildim', 'not', 'tarih', 'yol-sol']) g.observe($(x), { attributes: true, childList: true, subtree: true, characterData: true }); });
 function notYaz() {
   const simdi = Date.now(), n = $('not');
   if (!gorunum.goruldu && !abonelikVar) {

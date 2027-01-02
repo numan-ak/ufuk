@@ -26,6 +26,10 @@ struct Gok: View {
     let id: String
     /// Güneşin (gece ayın) yolculuğu: 0 doğuş, 1 batış
     var yol: Double? = nil
+    /// Yolun yatayda kapladığı aralık ve tepesinin yüksekliği: widget'ta yazının arkasına denk gelmesin
+    var alan: ClosedRange<CGFloat> = 0.1...0.9
+    var tepe: CGFloat = 0.72
+    var olcek: CGFloat = 1
     var ufuk: CGFloat = 0.66
     var cami: CGFloat = 0
     static func deniz(_ id: String) -> Color { Gok(id: id).renk.1 }
@@ -47,7 +51,7 @@ struct Gok: View {
                 LinearGradient(colors: renk.0, startPoint: .top, endPoint: .bottom).frame(height: y)
                 if gece { Yildizlar().frame(width: w, height: y * 0.8).opacity(id == "yatsi" ? 0.9 : 0.45) }
                 if let t = yol {
-                    let c = CGPoint(x: w * (0.1 + 0.8 * t), y: y - sin(.pi * min(1, max(0, t))) * y * 0.72 - 3), r: CGFloat = gece ? 9 : 11
+                    let c = CGPoint(x: w * (alan.lowerBound + (alan.upperBound - alan.lowerBound) * t), y: y - sin(.pi * min(1, max(0, t))) * y * tepe - 3), r: CGFloat = (gece ? 9 : 11) * olcek
                     Circle().fill(RadialGradient(colors: [k.opacity(gece ? 0.3 : 0.6), k.opacity(0)], center: .center, startRadius: r * 0.6, endRadius: r * 5)).frame(width: r * 10, height: r * 10).position(c)
                     if gece {
                         Circle().fill(k).frame(width: 2 * r, height: 2 * r).mask { ZStack { Rectangle(); Circle().frame(width: 2 * r, height: 2 * r).offset(x: r * 0.72, y: -r * 0.3).blendMode(.destinationOut) }.compositingGroup() }.position(c)
@@ -82,14 +86,14 @@ struct Sayac: View {
 }
 
 private let altin = Color(0xffd58f)
-private func simge(_ id: String) -> String { ["imsak": "moon.haze.fill", "gunes": "sunrise.fill", "ogle": "sun.max.fill", "ikindi": "sun.min.fill", "aksam": "sunset.fill"][id] ?? "moon.stars.fill" }
+func vakitSimge(_ id: String) -> String { ["imsak": "moon.haze.fill", "gunes": "sunrise.fill", "ogle": "sun.max.fill", "ikindi": "sun.min.fill", "aksam": "sunset.fill"][id] ?? "moon.stars.fill" }
 
 /// Gökyüzünün widget'a yerleşimi: ufkun yüksekliği ve caminin boyu büyüklüğe göre değişir.
 struct WidgetZemini: View {
     enum Boy { case kucuk, orta, buyuk }
     let v: Vakitler?, an: Date, boy: Boy
     var body: some View {
-        Gok(id: v?.suanki(an)?.id ?? "yatsi", yol: v?.yol(an), ufuk: boy == .kucuk ? 0.76 : boy == .orta ? 0.63 : 0.4, cami: boy == .kucuk ? 92 : boy == .orta ? 132 : 168)
+        Gok(id: v?.suanki(an)?.id ?? "yatsi", yol: v?.yol(an), alan: boy == .kucuk ? 0.64...0.94 : 0.5...0.94, tepe: boy == .kucuk ? 0.3 : 0.56, ufuk: boy == .kucuk ? 0.76 : boy == .orta ? 0.63 : 0.4, cami: boy == .kucuk ? 92 : boy == .orta ? 132 : 168)
     }
 }
 
@@ -165,7 +169,7 @@ struct BuyukGorunum: View {
                     ForEach(v.gun(an), id: \.an) { x in
                         let bu = x.an == s.an
                         HStack(spacing: 12) {
-                            Image(systemName: simge(x.id)).font(.system(size: 14)).frame(width: 22)
+                            Image(systemName: vakitSimge(x.id)).font(.system(size: 14)).frame(width: 22)
                             Text(x.ad); Spacer(); Text(v.saat(x)).monospacedDigit()
                         }
                         .font(.system(size: 16.5, weight: bu ? .semibold : .regular))

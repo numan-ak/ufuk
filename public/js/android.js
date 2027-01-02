@@ -45,13 +45,16 @@ if (A) {
       if (sirada) return; sirada = true;
       requestAnimationFrame(() => {
         sirada = false;
-        const b = document.body, n = JSON.stringify({ sekme: b.dataset.sekme || 'vakit', adlar: [...document.querySelectorAll('nav [data-git]')].map(x => x.textContent.trim()), gizli: 'okuma' in b.dataset || !!document.querySelector('dialog[open]'), aydin: kok.hasAttribute('data-aydin'), ust: !document.querySelector('dialog[open]') && ('okuma' in b.dataset ? b.dataset.zemin === 'kagit' : kok.hasAttribute('data-aydin')), renk: getComputedStyle(kok).getPropertyValue('--amber').trim() });
+        const b = document.body, n = JSON.stringify({ sekme: b.dataset.sekme || 'vakit', adlar: [...document.querySelectorAll('nav [data-git]')].map(x => x.textContent.trim()), gizli: 'okuma' in b.dataset || !!document.querySelector('dialog[open]'), aydin: kok.hasAttribute('data-aydin'), ust: !document.querySelector('dialog[open]') && ('okuma' in b.dataset ? b.dataset.zemin === 'kagit' : kok.hasAttribute('data-aydin')), renk: getComputedStyle(kok).getPropertyValue('--amber').trim(),
+          // Vakit sekmesini uygulama kendisi çizer: gökyüzü temasında, ezan ya da kıraat çubuğu görünmüyorken
+          yerel: (b.dataset.sekme || 'vakit') === 'vakit' && kok.dataset.arka === 'gok' && ['ezan-kutu', 'calar'].every(x => document.getElementById(x).hidden) });
         if (n !== son) A.sekme(son = n);
       });
     };
     addEventListener('DOMContentLoaded', () => {
       const g = new MutationObserver(cubuk);
       g.observe(document.body, { attributes: true, attributeFilter: ['data-sekme', 'data-okuma', 'data-zemin', 'open'], subtree: true });
+      for (const x of ['ezan-kutu', 'calar']) g.observe(document.getElementById(x), { attributes: true, attributeFilter: ['hidden'] });
       g.observe(kok, { attributes: true, attributeFilter: ['data-aydin', 'data-arka', 'lang'] });
       cubuk();
     });

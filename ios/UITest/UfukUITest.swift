@@ -98,6 +98,16 @@ final class UfukUITest: XCTestCase {
         for t in ["Allow", "İzin Ver"] where sb.buttons[t].exists { sb.buttons[t].tap(); sleep(2); resim("11-kilit-izin") }
     }
 
+    /// Yerel vakit ekranı: kart, kıldım, güneşi gezdirme, pencere açılınca çekilme
+    func test4Vakit() {
+        let a = ac("localStorage.setItem('ufuk.takip','{}')"); sleep(8); resim("13-vakit")
+        XCTAssertTrue(a.buttons["yer"].waitForExistence(timeout: 20), "yerel vakit ekranı yok")
+        a.coordinate(withNormalizedOffset: CGVector(dx: 0.2, dy: 0.42)).press(forDuration: 0.1, thenDragTo: a.coordinate(withNormalizedOffset: CGVector(dx: 0.75, dy: 0.42))); resim("13-vakit-gez"); sleep(5)
+        let k = a.buttons.matching(NSPredicate(format: "identifier BEGINSWITH 'kil-' AND enabled == true")).firstMatch
+        if k.exists { k.tap(); sleep(2); resim("13-vakit-kildim"); XCTAssertTrue(k.isSelected, "kıldım işaretlenmedi") }
+        a.buttons["tarih"].tap(); sleep(3); resim("13-vakit-takvim"); XCTAssertFalse(a.buttons["yer"].exists && a.buttons["yer"].isHittable, "pencere açıkken yerel ekran duruyor")
+    }
+
     func test8Icerden() {
         _ = ac(); sleep(30); resim("12-isinma") // simülatör yeni açıldı, ilk açılış ağırdır
         let a = ac("", ["UFUK_DENEME": "1"])

@@ -85,12 +85,10 @@ export function ciz(tuval, kart, zemin = 'aksam', kare = false, resim = null) {
   c.textAlign = 'center'; c.textBaseline = 'alphabetic';
   for (const s of yer.l) { c.font = s.font; c.direction = s.yon; c.fillStyle = z[s.renk]; c.fillText(s.s, W / 2, bas + s.y); }
   // İmza
-  const y = imza, m = kare ? 62 : 78; c.direction = 'ltr'; c.textAlign = 'left';
-  c.font = `600 ${m * .62}px ${METIN}`; const a = c.measureText('Ufuk').width; c.font = `400 ${m * .4}px ${METIN}`; const adres = 'numanak.com/ufuk', b = c.measureText(adres).width;
-  const yaziEn = Math.max(a, b); let x = (W - yaziEn - m * 1.2) / 2;
+  const y = imza, m = kare ? 66 : 84; c.direction = 'ltr'; c.textAlign = 'left'; c.textBaseline = 'middle';
+  c.font = `600 ${m * .66}px ${METIN}`; const x = (W - c.measureText('Ufuk').width - m * 1.16) / 2;
   c.save(); c.translate(x, y - m / 2); c.scale(m / 350, m / 350); c.translate(-82, -88); c.fillStyle = z.vurgu; c.fill(new Path2D(MARKA)); c.restore();
-  x += m * 1.2; c.fillStyle = z.yazi; c.font = `600 ${m * .62}px ${METIN}`; c.fillText('Ufuk', x, y + m * .06);
-  c.fillStyle = z.soluk; c.font = `400 ${m * .4}px ${METIN}`; c.fillText(adres, x, y + m * .56);
+  c.fillStyle = z.yazi; c.fillText('Ufuk', x + m * 1.16, y + m * .04);
   return { sigdi: true, arapcasiz };
 }
 /** Resmi kırpıp yerleştirir, yazının ve imzanın altını okunacak kadar karartır. */

@@ -53,10 +53,11 @@ export function sunnetKur({ $, el, oku, yaz, al, git, durum: durumYap, hatirlati
     ac(evet);
   }
 
-  function satir(s, { sol = '', alt = '', durum = '', isaret = true } = {}) {
+  const kart = (l, sinif = '') => el('div', { className: 'sn-kart ' + sinif }, ...l);
+  function satir(s, { sol = '', alt = '', durum = '', isaret = true, ozet = false } = {}) {
     const id = kimlik(s), evet = yapilan().includes(id), no = 'sn-' + id.replace(/\W/g, '_') + (isaret ? '' : '-d');
     const k = el('article', { className: 'sn' + (durum ? ' ' + durum : '') });
-    const bas = el('button', { type: 'button', className: 'sn-bas' }, ...(sol ? [el('time', { textContent: sol })] : []), el('span', {}, el('b', { textContent: s.ad }), ...(alt ? [el('small', { textContent: alt })] : [])));
+    const bas = el('button', { type: 'button', className: 'sn-bas' }, ...(sol ? [el('time', { textContent: sol })] : []), el('span', {}, el('b', { textContent: s.ad }), ...(alt ? [el('small', { textContent: alt })] : []), ...(ozet ? [el('em', { textContent: s.ne })] : [])));
     const ic = el('div', { className: 'sn-ic', id: no, hidden: acikSatir !== no }, el('p', { textContent: s.ne }), el('p', { className: 'kaynak', textContent: s.kaynak }));
     bas.setAttribute('aria-expanded', acikSatir === no); bas.setAttribute('aria-controls', no);
     bas.onclick = () => {
@@ -90,19 +91,22 @@ export function sunnetKur({ $, el, oku, yaz, al, git, durum: durumYap, hatirlati
     const st = a => saat(a, yer.tz);
     const simdiki = akis.filter(x => x.bas <= simdi && simdi < x.bitis).sort((a, b) => (a.bitis - a.bas) - (b.bitis - b.bas)), sonra = akis.filter(x => x.bas > simdi), gecen = akis.filter(x => x.bitis <= simdi);
     dalCiz($('dal'), Math.min(14, n), yeni);
-    let hafta = 0; const orta = gunBasi(namazAni(yer, simdi), yer.tz) + GUN / 2;
-    for (let i = 0; i < 7; i++) hafta += (d.gunler[gunAdi(orta - i * GUN, yer.tz)] || []).length;
+    const orta = gunBasi(namazAni(yer, simdi), yer.tz) + GUN / 2, gunler = [6, 5, 4, 3, 2, 1, 0].map(i => [orta - i * GUN, (d.gunler[gunAdi(orta - i * GUN, yer.tz)] || []).length]), hafta = gunler.reduce((a, g) => a + g[1], 0);
+    // Son yedi gün: her gün bir daire, yaprak arttıkça dolar.
+    $('dal-hafta').hidden = !hafta;
+    $('dal-hafta').replaceChildren(...gunler.map(([g, k], i) => { const x = el('span', {}, el('i', { textContent: k || '' }), el('small', { textContent: new Intl.DateTimeFormat(YEREL, { timeZone: yer.tz, weekday: 'short' }).format(g) })); x.style.setProperty('--d', Math.min(1, k / 6)); if (i === 6) x.dataset.bugun = ''; return x; }));
     $('dal').parentElement.toggleAttribute('data-bos', !n);
     $('dal-yazi').textContent = n ? T(`Bugün ${n} yaprak`, `${n} ${n === 1 ? 'leaf' : 'leaves'} today`) : T('Dalın bugün boş', 'Your branch is bare today');
     $('dal-alt').textContent = n ? (hafta > n ? T(`Son yedi günde ${hafta}. Yalnızca sen görürsün.`, `${hafta} in the last seven days. Only you can see this.`) : T('Yaptığın her sünnet bir yaprak. Yalnızca sen görürsün.', 'Every sunnah you do is a leaf. Only you can see this.')) : T('Bir sünnet yap, yaprağına dokun. Az da olsa devamlısı makbul.', 'Do a sunnah and tap its leaf. Small but constant is best.');
     const kadar = b => (b - simdi > 20 * 3600000 ? T('', 'until the evening of ') + new Intl.DateTimeFormat(YEREL, { timeZone: yer.tz, day: 'numeric', month: 'long' }).format(b) + T(' akşamına kadar', '') : T(`${st(b)} saatine kadar`, `until ${st(b)}`));
     const gunun = gununSunneti(gunBilgisi(yer, orta));
-    $('sunnet-simdi').replaceChildren(...simdiki.map(x => satir(x.s, { alt: kadar(x.bitis), durum: 'simdi' })), satir(gunun, { alt: T('Günün sünneti', 'Sunnah of the day'), durum: 'simdi' }));
-    $('sunnet-sonra').replaceChildren(...(sonra.length ? [el('h3', { textContent: T('Günün devamı', 'Later today') }), ...sonra.map(x => satir(x.s, { sol: st(x.bas), durum: 'sonra' }))] : []));
-    $('sunnet-gecen').replaceChildren(...(gecen.length ? [el('h3', { textContent: T('Vakti geçenler', 'Earlier today') }), ...gecen.map(x => satir(x.s, { sol: st(x.bas), durum: 'gecti' }))] : []));
-    $('sunnet-heran').replaceChildren(el('h3', { textContent: T('Günün her anında', 'Any time of day') }), ...HER_AN.filter(s => s !== gunun).map(s => satir(s)));
+    $('sunnet-simdi').replaceChildren(...[...simdiki.map(x => satir(x.s, { alt: kadar(x.bitis), durum: 'simdi', ozet: true })), satir(gunun, { alt: T('Günün sünneti', 'Sunnah of the day'), durum: 'simdi', ozet: true })].map(x => kart([x])));
+    $('sunnet-sonra').replaceChildren(...(sonra.length ? [el('h3', { textContent: T('Günün devamı', 'Later today') }), kart(sonra.map(x => satir(x.s, { sol: st(x.bas), durum: 'sonra' })))] : []));
+    $('sunnet-gecen').hidden = !gecen.length;
+    $('sunnet-gecen').replaceChildren(el('summary', {}, el('span', { textContent: T('Vakti geçenler', 'Earlier today') }), el('small', { textContent: T(`${gecen.length} sünnet`, `${gecen.length} sunnahs`) })), kart(gecen.map(x => satir(x.s, { sol: st(x.bas), durum: 'gecti' }))));
+    $('sunnet-heran').replaceChildren(el('h3', { textContent: T('Günün her anında', 'Any time of day') }), kart(HER_AN.filter(s => s !== gunun).map(s => satir(s)), 'sn-izgara'));
     const kalan = SUNNETLER.filter(s => !akis.some(x => x.s === s)), kutu = [];
-    for (const [g, ad] of Object.entries(GRUP)) { const l = kalan.filter(s => s.grup === g); if (l.length) kutu.push(el('h4', { textContent: ad }), ...l.map(s => satir(s, { alt: s.ne_zaman, isaret: false }))); }
+    for (const [g, ad] of Object.entries(GRUP)) { const l = kalan.filter(s => s.grup === g); if (l.length) kutu.push(el('h4', { textContent: ad }), kart(l.map(s => satir(s, { alt: s.ne_zaman, isaret: false })))); }
     $('sunnet-diger').replaceChildren(el('summary', { textContent: T('Başka günlerin sünnetleri', 'Sunnahs for other days') }), ...kutu);
   }
   return { ac: () => ac(false), sayi: () => yapilan().length };
